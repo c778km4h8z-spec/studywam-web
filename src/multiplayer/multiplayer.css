@@ -1,0 +1,95 @@
+/* Multiplayer rooms (docs/MULTIPLAYER_PLAN.md, batch 5): built on the teammates chat and page styles. */
+.msc-rooms { display: grid; gap: 12px; width: min(100%, 44rem); margin-inline: auto; padding: 8px 4px 24px; color: var(--ink); font-family: var(--ui); }
+.msc-rooms h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
+.msc-rooms p { margin: 0; }
+.msc-rooms-safety { padding-left: 8px; border-left: 2px solid var(--pen); color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.msc-rooms-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.msc-rooms-actions .msc-btn { min-height: var(--tap); }
+.msc-rooms-form small { display: block; margin-top: 4px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.msc-rooms-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+
+.msc-room { flex: 1 1 auto; width: 100%; }
+.msc-room-head .msc-mates-pill small { margin-left: 6px; color: var(--ink-soft); font-weight: 400; font-size: 12px; }
+/* The members panel is a drawer over the chat: a bottom sheet on phones, a right-hand drawer from 768px. */
+.msc-room-drawer { position: fixed; inset: 0; z-index: var(--z-room-drawer); }
+.msc-room-scrim { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: var(--scrim); cursor: default; }
+.msc-room-panel {
+  position: absolute; right: 0; bottom: 0; left: 0; display: grid; align-content: start; gap: 12px; box-sizing: border-box; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 16px max(16px, var(--msc-safe-bottom, env(safe-area-inset-bottom, 0px))); border-top: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper, var(--vellum)); color: var(--ink);
+}
+/* The head stays put while the list scrolls, so the close button is always in reach. */
+.msc-room-panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -12px -16px 0; padding: 12px 16px 8px; background: var(--paper, var(--vellum)); }
+.msc-room-panel-close { min-width: var(--tap); min-height: var(--tap); padding: 0; }
+@media (min-width: 768px) {
+  /* Full height from the top edge: keep the head below the status bar (iPad PWA / landscape safe area). */
+  .msc-room-panel { top: 0; left: auto; width: min(26rem, 100%); max-height: none; border-top: 0; border-left: 1px solid var(--rule); border-radius: var(--radius);
+    padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-right: calc(16px + env(safe-area-inset-right, 0px)); padding-bottom: 16px; }
+  .msc-room-panel-head { margin-top: calc(-12px - env(safe-area-inset-top, 0px)); padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+}
+.msc-room-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.msc-room-members { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.msc-room-members > li { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.msc-room-member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.msc-room-online { width: 8px; height: 8px; border-radius: var(--radius-own); background: var(--pen); }
+.msc-room-mates { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink-soft); font-size: 13px; }
+.msc-room-mate { display: inline-flex; align-items: center; gap: 4px; }
+.msc-room-mate .msc-speaker-badge { width: 20px; height: 20px; font-size: 12px; }
+.msc-room-member-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.msc-room-member-actions .msc-btn { min-height: var(--tap); gap: 4px; font-size: 13px; }
+.msc-room-ai > strong small { margin-left: 6px; color: var(--ink-faint); font-weight: 400; }
+.msc-room-human > strong { color: var(--ink-soft); }
+.msc-teammates-message.is-sending { opacity: .6; }
+.msc-room-thinking { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.msc-room-hidden { font-size: 13px; }
+.msc-room-report fieldset { display: grid; gap: 4px; border: 0; margin: 0; padding: 0; }
+.msc-room .msc-teammates-foot .msc-teammates-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 767px) {
+  .msc-rooms { padding-inline: 0; }
+  /* Phone bottom sheet rises in; the right-hand drawer from 768px does not. */
+  .msc-room-panel { animation: msc-sheet-rise var(--spring-settle-dur) var(--spring-settle) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-room-panel { animation: none; }
+}
+.msc-teammates-message.is-mentioned { padding-left: 8px; border-left: 2px solid var(--pen); background: var(--vellum); }
+.msc-room-mentioned { align-self: flex-start; min-height: var(--tap); font-weight: 600; }
+.msc-room-teacher { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.msc-room-teacher > .msc-meta { margin: 0; }
+
+/* Tablet / desktop parent-child layout: the rooms in the left column, the room or the form on the right. */
+.msc-rooms-section { display: grid; gap: 2px; }
+.msc-rooms-section .msc-mates-faces { color: var(--ink-soft); }
+.msc-rooms-section .msc-rooms-new .msc-mates-row-copy strong { font-weight: 600; }
+
+.msc-room-cap { display: grid; gap: var(--space); width: 100%; }
+.msc-room-cap input[type="number"] { max-width: 100%; min-height: var(--tap); }
+.msc-room-cap .msc-mates-check { min-height: var(--tap); }
+
+.msc-room-attachments { display: flex; flex-wrap: wrap; gap: var(--space); }
+.msc-room-attachment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space); padding: var(--space); border: 1px solid var(--rule); border-radius: var(--radius-hand); }
+.msc-room-attachment > .msc-image-viewer-trigger { grid-column: 1 / -1; }
+.msc-room-attachment > .msc-image-viewer-trigger > img { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius-hand); }
+.msc-room-attachment [role="status"] { color: var(--ink-soft); font-size: 12px; }
+.msc-room-attachment .msc-btn { min-height: var(--tap); }
+.msc-room-attachment-preview { position: relative; grid-column: 1 / -1; overflow: hidden; border-radius: var(--radius-hand); }
+.msc-room-attachment-preview[aria-busy="true"] img { filter: blur(3px); opacity: 0.6; }
+.msc-room-attachment-loader { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--ink); }
+
+/* 联机房间：间距、按下态、空态。 */
+.msc-rooms { gap: 16px; padding: 12px 6px 28px; }
+.msc-rooms-actions { gap: 10px; row-gap: 8px; }
+.msc-rooms-list { gap: 6px; }
+.msc-rooms-section { gap: 6px; }
+.msc-room-panel { gap: 14px; padding: 14px 18px max(18px, var(--msc-safe-bottom, env(safe-area-inset-bottom, 0px))); }
+.msc-room-panel-head { gap: 10px; padding: 14px 18px 10px; }
+.msc-room-members { gap: 12px; }
+.msc-room-members > li { gap: 6px; padding-bottom: 12px; }
+.msc-room-member-actions { gap: 6px; }
+.msc-room-invite { gap: 10px; }
+.msc-rooms .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-rooms .msc-btn:not(:disabled):active,
+.msc-room-panel-close:not(:disabled):active,
+.msc-room-mentioned:not(:disabled):active {
+  transform: scale(var(--press-scale-soft));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

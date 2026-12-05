@@ -1,0 +1,106 @@
+.help-onboarding-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-onboarding);
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  background: var(--vellum);
+  background: var(--scrim);
+}
+
+.help-onboarding-dialog {
+  width: min(100%, 600px);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  font-family: var(--ui);
+}
+
+.help-onboarding-header,
+.help-onboarding-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+}
+
+.help-onboarding-header { border-bottom: 1px solid var(--rule); }
+.help-onboarding-footer { border-top: 1px solid var(--rule); }
+.help-onboarding-progress { margin: 0; color: var(--ink-faint); font: 12px var(--meas); font-variant-numeric: tabular-nums; }
+.help-onboarding-step { padding: 24px; }
+.help-onboarding-step h2 { margin: 0 0 16px; font-size: 24px; font-family: var(--voice); line-height: 1.5; overflow-wrap: anywhere; }
+.help-onboarding-body { margin: 0 0 16px; font-size: 16px; line-height: 1.8; }
+.help-onboarding-detail { margin: 12px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+.help-onboarding-storage { margin: 0; padding: 12px 24px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+.help-onboarding-next { margin-inline-start: auto; }
+.help-onboarding-dialog .msc-btn,
+.help-onboarding-account .msc-btn,
+.help-onboarding-notice .msc-btn { min-width: 46px; min-height: 46px; height: auto; white-space: normal; }
+.help-onboarding-nodes { display: flex; flex-wrap: wrap; gap: 16px 24px; padding: 0; margin: 24px 0 12px; list-style: none; }
+.help-onboarding-nodes .msc-node-mark { position: static; inset: auto; display: inline-flex; align-items: center; transform: none; }
+.help-onboarding-nodes .msc-node-confirm { animation: none; }
+.help-onboarding-account-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.help-onboarding-notice {
+  position: fixed;
+  inset-inline: 20px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: var(--z-onboarding-notice);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(calc(100% - 40px), 600px);
+  margin-inline: auto;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+.help-onboarding-notice p { margin: 0; flex: 1; font-size: 14px; line-height: 1.8; }
+.help-onboarding-dialog :focus-visible,
+.help-onboarding-account :focus-visible,
+.help-onboarding-notice :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.help-onboarding-layer[data-presence="enter"],
+.help-onboarding-layer[data-presence="enter"] > .help-onboarding-dialog,
+.help-onboarding-notice[data-presence="enter"],
+.help-onboarding-step { animation: help-onboarding-in var(--dur-fast) var(--ease) both; }
+.help-onboarding-layer[data-presence="exit"],
+.help-onboarding-layer[data-presence="exit"] > .help-onboarding-dialog,
+.help-onboarding-notice[data-presence="exit"] { animation: help-onboarding-out var(--dur) var(--ease) both; }
+
+@keyframes help-onboarding-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes help-onboarding-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 480px) {
+  .help-onboarding-layer { padding-inline: 16px; }
+  .help-onboarding-step { padding: 20px; }
+  .help-onboarding-header, .help-onboarding-footer, .help-onboarding-storage { padding-inline: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-onboarding-layer, .help-onboarding-layer > .help-onboarding-dialog,
+  .help-onboarding-step, .help-onboarding-notice { animation: none !important; transition: none !important; }
+}
+
+/* 新手引导：间距、按下态、空态。 */
+.help-onboarding-step { padding: 28px; }
+.help-onboarding-step h2 { margin-bottom: 20px; }
+.help-onboarding-body { margin-bottom: 20px; }
+.help-onboarding-header,
+.help-onboarding-footer { gap: 14px; padding: 14px 24px; }
+.help-onboarding-nodes { gap: 18px 28px; margin: 28px 0 16px; }
+.help-onboarding-account-actions { gap: 14px; }
+.help-onboarding-dialog .msc-btn:not(:disabled):active,
+.help-onboarding-notice .msc-btn:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.help-onboarding-detail:only-child { padding: 24px 8px; text-align: center; }

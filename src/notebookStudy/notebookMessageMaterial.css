@@ -1,0 +1,7 @@
+.msc-message-material { margin-block-start: 8px; }
+.msc-message-material-editor { display: grid; gap: 10px; margin-block: 10px; padding: 12px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.msc-message-material-editor > label { display: grid; gap: 6px; }
+.msc-message-material-previews { display: flex; flex-wrap: wrap; gap: 12px; }
+.msc-message-material-previews label { display: flex; align-items: center; gap: 8px; }
+.msc-message-material-previews img { display: block; width: min(180px,55vw); height: 220px; max-width: min(180px,55vw); max-height: 220px; object-fit: contain; background: var(--vellum); }
+.msc-message-material-actions { display: flex; flex-wrap: wrap; gap: var(--btn-gap); align-items: center; }

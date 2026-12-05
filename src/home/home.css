@@ -1,0 +1,142 @@
+/* Home (F20 H1): the teammates page's list and pane with the teacher conversation as the first row and the default pane.
+ * The list, the rows and the phone one-at-a-time switch come from src/teammates/teammatesPage.css. */
+
+/* Signed out, or while the list loads: the teacher conversation stands alone and lays out as it did before home existed. */
+.msc-home-solo { display: contents; }
+
+/* The teacher conversation stays mounted while a teammate is open; `hidden` alone would lose to this display rule. */
+.msc-home-page .msc-home-teacher { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.msc-home-page .msc-home-teacher[hidden] { display: none; }
+.msc-home-page .msc-home-teacher > .msc-session-page { flex: 1 1 auto; }
+
+/* The list's first row: the teacher, set apart from the groups and teammates below by a little room. */
+.msc-home-teacher-row { margin-bottom: 4px; }
+.msc-mates-badge {
+  display: grid; flex: 0 0 auto; place-items: center; min-width: 18px; height: 18px; margin-left: auto; padding: 0 5px;
+  border-radius: var(--radius-own); background: var(--zhu); color: var(--zhu-ink); font: 700 12px/1 var(--ui);
+}
+
+/* A hidden session still sets the global data-solve-active flag that drives the rules taking the app header away on wide screens.
+ * While a teammate is open the header is the page's, so give it back. */
+@media (min-width: 1024px) {
+  :root[data-home-pane="other"] .msc-app > .msc-main-column > .msc-header { display: flex; }
+}
+
+/* F20 H6: the subject row belongs to the teacher. With a teammate or group open the header shows no subject row (phones included).
+ * The header-controls wrapper holds only the subject row on this tab, so hiding the wrapper also drops its header gap. */
+:root[data-home-pane="other"] .msc-app > .msc-main-column > .msc-header > .msc-header-controls { display: none; }
+
+/* Wide screens: app sidebar + list + the conversation leave the teacher about 700px. The question card the active session shows beside
+ * the conversation (PaperSolveSidebar) would take a third of that, so it folds away until the screen is wide enough for both. */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .msc-home-page .msc-home-teacher .paper-solve-page.is-active { grid-template-columns: minmax(0, 1fr); }
+  .msc-home-page .msc-home-teacher .paper-solve-sidebar { display: none; }
+  /* With the question sidebar folded away, the first line (the question itself) is shown here instead; the original is only in the conversation. */
+  .msc-home-page .msc-home-teacher .paper-solve-page .msc-line-item.is-opener { display: grid; }
+}
+
+/* Phones: the teacher's name and "…" live in the app's top bar, there is no back arrow (see phoneSlim.css 6., headerSlot.tsx). */
+
+/* Wide screens: the teacher's empty state (greeting card + composer) sits in the middle of the conversation column instead of
+ * hanging near the top. paper-solve.css makes the scroll area a plain block, so give it back a flex column here. */
+@media (min-width: 768px) {
+  .msc-app .msc-home-page .msc-home-teacher .paper-solve-page:not(.is-active) .msc-welcome-scroll.is-empty:not(.has-results) {
+    display: flex; flex-direction: column; justify-content: center; min-height: 0; flex: 1 1 auto;
+  }
+  .msc-app .msc-home-page .msc-home-teacher .paper-solve-page:not(.is-active) .msc-welcome-scroll.is-empty .msc-welcome-copy { margin-block: 0; transform: none; }
+}
+
+/* S9, wide screens: the home teacher's title row hugs the conversation. The list beside it is the way out, so SolvePage does not render
+ * "exit" there; the row is at most 48px high and the first line of the conversation sits within 12px of it. */
+@media (min-width: 1024px) {
+  .msc-app[data-home-workspace="true"] .msc-home-teacher .msc-session-page.msc-solve-page.is-active { gap: 8px; padding-top: 0; }
+  .msc-app[data-home-workspace="true"] .msc-home-teacher .msc-solve-page.is-active > .msc-session-header { min-height: 40px; max-height: 48px; }
+}
+
+/* The home workspace owns the full shell width: global navigation opens temporarily in the drawer.
+ * Keep these overrides explicit even while the lazy home content is still loading. */
+@media (min-width: 1024px) {
+  .msc-app[data-home-workspace="true"] > .msc-main-column > .msc-header,
+  :root[data-solve-active] .msc-app[data-home-workspace="true"] > .msc-main-column > .msc-header {
+    display: flex;
+    padding-inline: max(16px, var(--msc-safe-left)) max(24px, var(--msc-safe-right));
+  }
+  .msc-app[data-home-workspace="true"] .msc-title-row { flex-wrap: nowrap; gap: 8px; min-height: 44px; }
+  .msc-app[data-home-workspace="true"] .msc-header-pane-slot {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .msc-app[data-home-workspace="true"] .msc-mobile-menu,
+  .msc-app[data-home-workspace="true"] .msc-mobile-new {
+    display: grid; flex: 0 0 auto; place-items: center; position: relative; width: 44px; height: 44px;
+    border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer;
+  }
+  .msc-app[data-home-workspace="true"] .msc-mobile-new:disabled { opacity: .5; cursor: default; }
+  .msc-app[data-home-workspace="true"] .msc-mobile-menu .paper-pencil-wave,
+  .msc-app[data-home-workspace="true"] .msc-mobile-new .paper-pencil-wave { filter: none; will-change: auto; }
+  .msc-app[data-home-workspace="true"] .msc-mobile-review-dot {
+    position: absolute; width: 8px; height: 8px; top: 7px; right: 7px; background: var(--zhu); border-radius: var(--radius-own);
+  }
+  .msc-app[data-home-workspace="true"] > .msc-main-column > main {
+    padding-inline: max(16px, var(--msc-safe-left)) max(24px, var(--msc-safe-right));
+  }
+  .msc-app[data-home-workspace="true"] .msc-home-page {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+}
+
+/* HomeComposer 工具条折行时先占位，欢迎文案不在开关换行瞬间上跳。 */
+.msc-app .paper-solve-page .msc-home-composer-toolbar {
+  flex-wrap: wrap;
+  align-content: flex-end;
+  row-gap: 8px;
+  min-height: var(--tap);
+}
+.msc-app .paper-solve-page .msc-home-composer-tools {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .msc-app .paper-solve-page .msc-home-composer-toolbar {
+    min-height: calc(var(--tap) * 2 + 8px);
+  }
+}
+
+/* 空会话欢迎卡 + 文案占位：第一次出题后内容填入时整列少跳。 */
+.msc-app .paper-solve-page:not(.is-active) .msc-welcome-scroll.is-empty .msc-welcome-copy {
+  min-height: min(400px, 50vh);
+  box-sizing: border-box;
+}
+.msc-app .paper-solve-page:not(.is-active) .msc-welcome-scroll.is-empty .paper-home-sheet {
+  min-height: min(320px, 42vh);
+}
+
+/* 欢迎纸：间距、按下态、空态（配色字体不变）。 */
+.msc-app .msc-home-page .paper-home-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 24px;
+  margin-bottom: 24px;
+}
+.msc-app .msc-home-page .paper-desk-notes {
+  gap: 20px;
+  padding-bottom: 16px;
+}
+.msc-app .msc-home-page .paper-review-note {
+  gap: 16px;
+  padding: 20px;
+}
+.msc-app .msc-home-page .paper-review-note :is(button, .msc-btn):not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.msc-app .msc-home-page .msc-welcome-scroll.is-empty:not(.has-results) .msc-welcome-copy {
+  gap: 12px;
+}
+.msc-app .msc-home-page .paper-home-input {
+  margin-top: 4px;
+}

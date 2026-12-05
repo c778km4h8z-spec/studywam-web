@@ -1,0 +1,54 @@
+/*
+  学生消息上的老师批注（做题页、聊天页）。批注的画法与讲题页一致（波浪线、编号），但不依赖讲题页的样式表，
+  所以每条规则都限定在 .msc-explain-checked 里。宽度按这条消息所在的栏来判断，不按整个窗口。
+*/
+.msc-explain-checked { container-type: inline-size; min-width: 0; }
+.msc-explain-checked-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@container (min-width: 600px) {
+  .msc-explain-checked-grid.has-notes { grid-template-columns: minmax(0, 1.35fr) minmax(220px, 1fr); gap: 24px; }
+}
+
+.msc-explain-checked-text { min-width: 0; overflow-wrap: anywhere; }
+.msc-explain-checked-text .msc-richtext, .msc-explain-checked-text .msc-richtext p { display: inline; margin: 0; line-height: inherit; }
+/* skip-ink: none，逗号、句号这类带下伸笔画的标点下面线也不断开。 */
+.msc-explain-checked .msc-explain-annotation-mark { border: 0; background: none; color: inherit; text-decoration: underline wavy var(--zhu); text-decoration-skip-ink: none; text-underline-offset: 5px; }
+.msc-explain-checked .msc-explain-annotation-mark.is-strength { text-decoration: underline solid var(--qing); text-decoration-skip-ink: none; }
+.msc-explain-checked .msc-explain-annotation-mark.is-active { background: color-mix(in oklab, var(--zhu) 14%, transparent); }
+.msc-explain-checked .msc-explain-annotation-mark.is-strength.is-active { background: color-mix(in oklab, var(--qing) 14%, transparent); }
+/* 编号紧贴被批注文字的末尾，像上标：不撑开行距，点击范围用 ::after 放大。 */
+.msc-explain-checked .msc-explain-annotation-marker {
+  position: relative; top: -0.45em; display: inline-block; min-width: 0; min-height: 0; margin: 0 1px 0 2px; padding: 0 2px;
+  border: 0; background: none; color: var(--zhu); font: 700 12px/1 var(--meas); vertical-align: baseline; cursor: pointer;
+}
+.msc-explain-checked .msc-explain-annotation-marker::after { content: ""; position: absolute; inset: -14px -8px; }
+.msc-explain-checked .msc-explain-annotation-marker:focus-visible { background: none; }
+@media (hover: hover) { .msc-explain-checked .msc-explain-annotation-marker:hover { background: none; } }
+.msc-explain-checked .msc-explain-annotation-marker.is-strength { color: var(--qing); }
+.msc-explain-checked .msc-explain-annotation-marker:focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+.msc-explain-checked-notes { min-width: 0; }
+.msc-explain-checked-summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px;
+  font-family: var(--meas); font-size: var(--meas-size); line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere;
+}
+.msc-explain-checked-score { color: var(--zhu); font-weight: 700; }
+.msc-explain-checked-verdict { min-width: 0; }
+.msc-explain-checked-verdict .msc-richtext, .msc-explain-checked-verdict .msc-richtext p { display: inline; margin: 0; }
+
+.msc-explain-checked .msc-explain-annotation-list { display: grid; gap: 10px; max-height: none; margin: 0; padding: 0; overflow: visible; list-style: none; }
+.msc-explain-checked .msc-explain-annotation-card {
+  display: grid; width: 100%; min-height: 0; grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: 7px;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { .msc-explain-checked .msc-explain-annotation-card:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); border-radius: var(--radius); } }
+.msc-explain-checked .msc-explain-annotation-card:active { transform: scale(var(--press-scale)); }
+.msc-explain-checked .msc-explain-annotation-card:focus-visible { outline: var(--focus); outline-offset: 4px; }
+.msc-explain-checked .msc-annotation-index {
+  display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; padding: 0;
+  border: 1px solid currentColor; border-radius: var(--radius-own); background: none; color: var(--zhu); font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.msc-explain-checked .is-strength .msc-annotation-index { color: var(--qing); }
+.msc-explain-checked .msc-explain-annotation-card.is-active .msc-annotation-index { background: var(--zhu); color: var(--paper); }
+.msc-explain-checked .msc-explain-annotation-card.is-strength.is-active .msc-annotation-index { background: var(--qing); }
+.msc-explain-checked .msc-explain-annotation-comment { min-width: 0; font-size: calc(15px * var(--text-scale)); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.msc-explain-checked .msc-explain-annotation-comment .msc-richtext, .msc-explain-checked .msc-explain-annotation-comment .msc-richtext p { margin: 0; }

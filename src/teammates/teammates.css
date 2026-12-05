@@ -1,0 +1,145 @@
+/* Teammates discussion (TeammateChat). */
+.msc-teammates {
+  display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: min(100%, 52rem); min-height: 0; margin-inline: auto;
+  color: var(--ink); font-family: var(--ui);
+}
+.msc-teammates-head { display: flex; align-items: center; gap: 6px; }
+.msc-teammates-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.msc-teammates-head .msc-btn-ghost { flex: 0 0 auto; min-width: var(--tap); min-height: var(--tap); padding: 0; }
+.msc-teammates-more.is-active { background: var(--notebook); }
+
+.msc-teammates-log-wrap { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+/* Reserve a row below the scroller while the shortcut is visible, in both teammate and room chats. */
+.msc-teammates-log-wrap > .msc-jump-to-latest {
+  position: static; flex: 0 0 auto; align-self: flex-end; margin: 8px 12px 2px 0;
+}
+.msc-teammates-log {
+  display: flex; flex: 1 1 auto; flex-direction: column; gap: 22px; min-height: 0; overflow-y: auto; overflow-anchor: none;
+  padding: 12px 4px 20px; overflow-wrap: anywhere;
+}
+.msc-teammates-message { font-size: var(--body-min); line-height: 1.75; }
+.msc-teammates-message > strong { display: flex; align-items: center; margin-bottom: 4px; color: var(--speaker); font-size: 13px; }
+.msc-teammates-message.is-user {
+  align-self: flex-end; max-width: 80%; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-own); background: var(--notebook);
+}
+.msc-teammates-message .katex-display { max-width: 100%; overflow-x: auto; }
+.msc-teammates-preview { font-size: var(--body-min); line-height: 1.75; color: var(--ink-soft); }
+.msc-teammates-preview > strong { display: flex; align-items: center; margin-bottom: 4px; color: var(--speaker); font-size: 13px; }
+.msc-teammates-starter {
+  align-self: flex-start; min-height: var(--tap); padding: 6px 0; border: 0; background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
+}
+.msc-teammates-starter::before { content: "→ "; }
+.msc-teammates-starter:disabled { cursor: default; opacity: .6; }
+.msc-teammates-starter:not(:disabled):active { transform: scale(var(--press-scale)); }
+.msc-teammates-quote-preview, .msc-teammates-quote { border-left: 2px solid var(--pen); padding: 6px 10px; margin: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
+.msc-teammates-quote-preview blockquote { margin: 0; }
+
+.msc-teammates-foot {
+  display: grid; gap: 8px; flex: 0 0 auto;
+  padding-bottom: max(8px, var(--msc-composer-bottom-pad, env(safe-area-inset-bottom)));
+}
+.msc-teammates-foot > p { margin: 0; font-size: 13px; line-height: 1.6; }
+.msc-teammates-status { padding-left: 8px; border-left: 2px solid var(--pen); color: var(--ink-soft); }
+.msc-teammates-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.msc-teammates-composer {
+  display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1.5px solid var(--edge); border-radius: var(--radius); background: var(--vellum);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.msc-teammates-composer textarea {
+  flex: 1 1 auto; min-width: 0; min-height: 48px; max-height: 160px; padding: 6px 8px; border: 0; background: transparent; resize: none;
+  color: var(--ink); font: inherit; font-size: 15px; line-height: 1.6;
+}
+.msc-teammates-composer textarea:focus { outline: none; }
+.msc-teammates-composer .msc-btn { min-width: var(--tap); min-height: var(--tap); padding-inline: 0; }
+
+.msc-teammates-more-panel { display: grid; flex: 1 1 auto; align-content: start; gap: 10px; min-height: 0; overflow-y: auto; padding: 8px 4px; }
+.msc-teammates-more-panel p { margin: 0; }
+.msc-teammates-memory { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 10px; font-size: 13px; }
+.msc-teammates-memory summary { cursor: pointer; min-height: var(--tap); }
+.msc-teammates-memory-form { display: grid; gap: 8px; }
+.msc-teammates-memory select { width: 100%; }
+.msc-teammates-remember { text-align: left; overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 1023px) {
+  .msc-teammates-composer textarea, .msc-teammates-memory select { font-size: 16px; }
+}
+/* "Let them keep discussing": one quiet action above the composer. */
+.msc-teammates-peer { justify-self: start; gap: 6px; }
+.msc-teammates-earlier { align-self: center; }
+/* Pictures and voice: icon buttons before the text, pending pictures above the composer. */
+.msc-teammates-image { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; cursor: pointer; }
+.msc-teammates-image.is-disabled { cursor: default; opacity: .6; }
+.msc-teammates-composer .msc-voice-input { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; flex: 0 0 auto; }
+.msc-teammates-composer .msc-voice-input-button { min-width: var(--tap); }
+.msc-teammates-composer .msc-voice-input-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.msc-teammates-composer .msc-voice-input-error { position: static; transform: none; max-width: 72px; text-align: center; }
+.msc-teammates-attachments { min-width: 0; }
+.msc-teammates-message .msc-image-preview-row { margin-top: 8px; }
+/* Quick actions above the composer: keep discussing, ask the teacher. */
+.msc-teammates-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.msc-teammates-ask-teacher { gap: 6px; }
+/* Live round, in the log where the reply will appear: who is answering and what they are doing, like the start of
+   their message; in a group, the speaking order with each one's state and who is next. */
+.msc-teammates-live { display: grid; justify-items: start; gap: 6px; color: var(--ink-soft); font-size: 13px; line-height: 1.4; }
+.msc-teammates-preview + .msc-teammates-live { margin-top: -14px; }
+.msc-teammates-live-now { display: inline-flex; align-items: center; gap: 8px; color: var(--speaker, var(--ink)); font-weight: 700; }
+.msc-teammates-live-now .msc-speaker-badge { margin-right: 0; vertical-align: middle; }
+.msc-teammates-live-round { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.msc-teammates-live-order { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.msc-teammates-live-order li { display: inline-flex; transition: opacity var(--dur) var(--ease); }
+.msc-teammates-live-order .msc-speaker-badge { width: 20px; height: 20px; margin: 0; }
+.msc-teammates-live-order li[data-live-state="waiting"] { opacity: .4; }
+.msc-teammates-live-order li[data-live-state="done"] { opacity: .7; }
+.msc-teammates-live-next { color: var(--ink-faint); }
+/* Events of this visit, between messages. */
+.msc-teammates-event { align-self: center; margin: -8px 0; padding: 2px 12px; border: 1px dashed var(--rule); border-radius: var(--radius-own);
+  color: var(--ink-faint); font-size: 12px; line-height: 1.6; text-align: center; }
+/* Messages that arrive while the chat is open rise in; the tokens turn this off with reduced motion. */
+.msc-teammates-message.is-new { animation: msc-mate-enter var(--dur-slow) var(--ease) both; }
+@keyframes msc-mate-enter { from { opacity: 0; transform: translateY(var(--rise)); } }
+.msc-teammates-live-order li[data-live-state="passed"] { opacity: .3; }
+/* "Message to / from X" in the learner's chat: a quiet centered line that opens the two participants' conversation. */
+.msc-teammates-relay { display: inline-flex; align-self: center; align-items: center; gap: 6px; min-height: var(--tap); margin: -10px 0; padding: 0 12px;
+  border: 0; background: transparent; color: var(--ink-faint); font: inherit; font-size: 13px; cursor: pointer; }
+.msc-teammates-relay .msc-speaker-badge { width: 22px; height: 22px; margin: 0; font-size: 12px; }
+.msc-teammates-relay:focus-visible { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .msc-teammates-relay:hover { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; } }
+.msc-teammates-relay:active { transform: scale(var(--press-scale)); }
+/* A private conversation reads like a chat log: times between exchanges, a face beside each bubble, read-only at the foot. */
+.msc-teammates-image-missing { margin: 0; color: var(--ink-faint); font-size: 12px; font-style: italic; }
+.msc-teammates-time { align-self: center; margin: 4px 0 -8px; color: var(--ink-faint); font-size: 12px; }
+.msc-teammates-message.is-bubble { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: end; column-gap: 10px; max-width: min(85%, 640px); }
+.msc-teammates-face .msc-speaker-badge { width: 32px; height: 32px; margin: 0; }
+.msc-teammates-bubble-col > small { display: block; margin: 0 0 4px 4px; color: var(--ink-faint); font-size: 12px; }
+.msc-teammates-bubble { padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-own); background: var(--notebook); }
+.msc-teammates-readonly { display: inline-flex; align-self: center; align-items: center; gap: 6px; margin: 8px auto 12px; padding: 6px 18px;
+  border: 1px solid var(--rule); border-radius: var(--radius-own); background: var(--vellum); color: var(--ink-soft); font-size: 14px; }
+/* "@" picker above the composer, and a message waiting for the current speaker to finish. */
+.msc-teammates-composer { position: relative; }
+.msc-teammates-composer:focus-within { border-color: var(--ink); }
+.msc-teammates-composer textarea.msc-textarea, .msc-teammates-composer textarea.msc-textarea:focus { border: 0; box-shadow: none; background: transparent; outline: none; }
+.msc-teammates-composer textarea.msc-textarea.is-ime-composing {
+  /* 底边提示用背景渐变画 2px 线（设计规范不许 box-shadow）。 */
+  background-image: linear-gradient(color-mix(in oklab, var(--ink) 26%, transparent), color-mix(in oklab, var(--ink) 26%, transparent));
+  background-size: 100% 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+.msc-mention-picker {
+  position: absolute; left: 8px; bottom: calc(100% + 6px); z-index: var(--z-sticky); display: grid; gap: 2px; min-width: 180px; max-width: calc(100% - 16px);
+  max-height: 240px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper);
+}
+.msc-mention-picker button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 10px; border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.msc-mention-picker [aria-selected="true"] button { background: var(--vellum); }
+@media (hover: hover) { .msc-mention-picker button:hover { background: var(--vellum); } }
+.msc-mention-picker button:active { transform: scale(var(--press-scale)); }
+.msc-mention-picker .msc-speaker-badge { margin-right: 0; }
+.msc-teammates-queued { display: flex; align-items: center; gap: 8px; margin: 0; padding-left: 8px; border-left: 2px dashed var(--rule); color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.msc-teammates-queued > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msc-teammates-queued > .msc-btn { flex: 0 0 auto; }
+/* Free accounts: a group chat stays readable; this note replaces its composer. */
+.msc-teammates-locked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--rule); border-radius: var(--radius); color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.msc-teammates-locked > span { flex: 1 1 12rem; min-width: 0; }

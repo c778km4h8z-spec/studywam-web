@@ -1,0 +1,104 @@
+/* 纸感基础：只消费 theme.css。页面逐批接入，不改变业务状态或布局。 */
+.paper-desk,
+.msc-app,
+.swam-cover {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px),
+    radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);
+}
+.msc-app[data-theme="night"],
+.swam-cover[data-theme="night"],
+.payment-admin-page[data-theme="night"] {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,225,170,0.06) 0px, transparent 180px),
+    radial-gradient(circle at 80% 85%, rgba(0,0,0,0.25) 0px, transparent 220px);
+}
+
+.paper-sheet {
+  position: relative;
+  background: var(--vellum);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.paper-notebook {
+  background-color: var(--notebook);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--notebook-line) 27px,
+    var(--notebook-line) 28px
+  );
+  line-height: 28px;
+  border-radius: var(--radius);
+}
+
+/* 固定轮廓，避免重渲染改变纸边；仅用于纸面，不包裹浮层与焦点环。 */
+.paper-torn {
+  clip-path: polygon(
+    0 3px, 3% 5px, 6% 2px, 9% 4px, 12% 1px, 15% 3px,
+    18% 0, 21% 4px, 24% 2px, 27% 5px, 30% 1px, 33% 3px,
+    36% 0, 39% 4px, 42% 2px, 45% 5px, 48% 1px, 51% 3px,
+    54% 0, 57% 4px, 60% 2px, 63% 5px, 66% 1px, 69% 3px,
+    72% 0, 75% 4px, 78% 2px, 81% 5px, 84% 1px, 87% 3px,
+    90% 0, 93% 4px, 96% 2px, 100% 3px, 100% 100%, 0 100%
+  );
+}
+.paper-progress {
+  overflow: hidden;
+  border: 1.8px solid var(--edge);
+  border-radius: var(--radius-hand);
+  color: var(--ink);
+}
+.paper-progress--mastered { color: var(--qing); }
+.paper-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 6px);
+}
+.paper-squiggle {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  color: inherit;
+  pointer-events: none;
+}
+.msc-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px -3px -4px;
+  border: 1.8px solid var(--pencil);
+  border-radius: var(--radius-pencil);
+  transform: rotate(-0.9deg);
+  filter: url(#pencil-rough);
+  pointer-events: none;
+}
+
+.paper-pencil-defs { position: absolute; pointer-events: none; }
+.paper-pencil-frame { position: absolute; overflow: visible; pointer-events: none; filter: url(#pencil-rough); }
+.paper-pencil-wave, .paper-pencil-node { overflow: visible; pointer-events: none; filter: url(#pencil-rough); }
+/* 铅笔滤镜（颗粒噪声 + 位移）在 iPad Safari 上由 CPU 逐次计算。和滚动内容同在一层时，
+   对话区每滚一帧都会连带重算，侧栏边框随之闪烁。单独成层后滤镜结果被缓存，滚动只移动图层。 */
+.paper-pencil-frame, .paper-pencil-wave, .paper-pencil-node, .msc-btn-primary::after { will-change: transform; }
+.paper-meta { font-family: var(--meas); font-size: 13px; color: var(--pencil-text); filter: url(#pencil-text); }
+.paper-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.paper-wordmark > svg {
+  flex: 0 0 auto;
+  width: 0.58em;
+  height: 0.71em;
+  margin: 0 0.03em 0 0.02em;
+  overflow: visible;
+  transform: skewX(-9deg);
+}
+.paper-wordmark > svg:last-child { width: 0.64em; margin: 0 0 0 0.03em; }

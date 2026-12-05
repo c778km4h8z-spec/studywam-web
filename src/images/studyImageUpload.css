@@ -1,0 +1,7 @@
+.msc-image-preview-item:has(.msc-study-image-status.is-uploading) .msc-image-preview-viewer,
+.msc-image-preview-item:has(.msc-study-image-status.is-preparing) .msc-image-preview-viewer { filter: blur(3px); opacity: .55; }
+.msc-study-image-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); pointer-events: none; }
+.msc-study-image-status.is-failed { background: var(--paper); opacity: .9; }
+.msc-study-image-status .msc-study-image-retry { padding: var(--space); min-height: var(--tap); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius); pointer-events: auto; }
+.msc-study-image-status .msc-study-image-retry:active { transform: scale(var(--press-scale)); }
+.msc-study-image-label { position: absolute; inset-inline: 0; bottom: 0; padding: 4px 8px; box-sizing: border-box; font-size: 12px; line-height: 1.35; text-align: center; background: var(--paper); color: var(--ink-soft); }

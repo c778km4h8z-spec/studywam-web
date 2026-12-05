@@ -1,0 +1,178 @@
+import { preserveDiagramFields } from "../../shared/diagramMessage.ts";
+import { canonicalSession, contentHash, stableJson, validateConversation, type ConversationDocument } from "../../shared/conversationCloud.ts";
+import type { ConversationSyncRecord } from "./conversationStorage.ts";
+import { timingForMessages } from "../ai/studyTiming.ts";
+import { setAttachmentReferenceCapability, rememberConfirmedAttachments, hasConfirmedAttachment, forgetConfirmedAttachments } from "../ai/attachmentReferences.ts";
+import { cloudCopy } from "../copy/cloud.ts";
+import { normalizeDiagramForbidList } from "../../shared/practiceForbid.ts";
+
+type Remote = { row: any; document?: ConversationDocument };
+export type ConversationSyncDependencies = {
+  ownerId: string;
+  images: boolean;
+  writable: boolean;
+  signal: AbortSignal;
+  listLocal: () => Promise<any[]>;
+  getImage: (id: string) => Promise<Blob | null>;
+  state: (id: string, value?: ConversationSyncRecord) => Promise<ConversationSyncRecord>;
+  request: (body: any) => Promise<any>;
+  upload: (hash: string, blob: Blob) => Promise<void>;
+  download: (hash: string) => Promise<Blob>;
+  restore: (expected: any, session: any, images: { id: string; blob: Blob }[]) => Promise<void>;
+};
+export class ConversationConflict extends Error {
+  conversationId: string;
+  constructor(id: string) { super(cloudCopy.conflict); this.name = "ConversationConflict"; this.conversationId = id; }
+}
+const check = (d: ConversationSyncDependencies) => d.signal.throwIfAborted();
+export async function localConversationHash(session: any): Promise<string> {
+  // Local image identities are included: replacing an attachment is a real edit.
+  return contentHash(stableJson({ session: canonicalSession(session), imageIds: session.messages.map((m: any) => m.imageIds || []) }));
+}
+export async function buildConversationDocument(session: any, images: boolean, getImage: ConversationSyncDependencies["getImage"]) {
+  const document: ConversationDocument = { schemaVersion: 1, imageMode: images ? "full" : "text", session: canonicalSession(session), assets: [] };
+  const blobs: { hash: string; blob: Blob }[] = [];
+  if (images) for (let index = 0; index < session.messages.length; index++) {
+    const ids = session.messages[index].imageIds || [];
+    for (let slot = 0; slot < ids.length; slot++) {
+      const blob = await getImage(ids[slot]);
+      if (!blob) throw new Error(cloudCopy.missingImages);
+      // These are persisted AI-request bytes, not originals or another compression.
+      const hash = await contentHash(new Uint8Array(await blob.arrayBuffer()));
+      document.assets.push({ messageId: document.session.messages[index].id, slot, hash, size: blob.size, type: blob.type });
+      if (!blobs.some(b => b.hash === hash)) blobs.push({ hash, blob });
+    }
+  }
+  validateConversation(document);
+  return { document, images: blobs, hash: await contentHash(stableJson(document)), localHash: await localConversationHash(session) };
+}
+async function getRemote(d: ConversationSyncDependencies, id: string): Promise<Remote> {
+  const remote = await d.request({ action: "get", conversationId: id });
+  check(d);
+  setAttachmentReferenceCapability(d.ownerId, d.images && remote.imageRequestReferences === true);
+  if (remote.row) {
+    validateConversation(remote.document);
+    if (remote.document.session.id !== id || await contentHash(stableJson(remote.document)) !== remote.row.content_hash) throw new Error(cloudCopy.cloudInvalid);
+    rememberConfirmedAttachments(d.ownerId, remote.document.assets);
+  }
+  return remote;
+}
+export async function restoreConversation(d: ConversationSyncDependencies, id: string, expected: any, remote?: Remote) {
+  const result = remote || await getRemote(d, id);
+  if (!result.row || !result.document) throw new Error(cloudCopy.cloudMissing);
+  const document = result.document;
+  const session: ConversationDocument["session"] = preserveDiagramFields(expected, structuredClone(document.session));
+  if (session.diagramForbid === undefined && expected?.id === session.id
+    && String(expected.problem || "").trim() === String(session.problem || "").trim()) {
+    const localForbid = normalizeDiagramForbidList(expected.diagramForbid);
+    if (localForbid) session.diagramForbid = localForbid;
+  }
+  const images: { id: string; blob: Blob }[] = [];
+  for (const asset of document.assets) {
+    const blob = await d.download(asset.hash);
+    if (blob.size !== asset.size || await contentHash(new Uint8Array(await blob.arrayBuffer())) !== asset.hash) throw new Error(cloudCopy.cloudImageInvalid);
+    const messageIndex = session.messages.findIndex(m => m.id === asset.messageId);
+    const imageId = `history-img-${id}-${messageIndex}-${asset.slot}-${asset.hash}`;
+    const message = session.messages.find(m => m.id === asset.messageId)!;
+    message.imageIds ||= [];
+    message.imageIds[asset.slot] = imageId;
+    images.push({ id: imageId, blob: blob.type === asset.type ? blob : new Blob([blob], { type: asset.type }) });
+  }
+  check(d);
+  await d.restore(expected, { ...session, ownerId: d.ownerId }, images);
+  check(d);
+  await d.state(id, { baseline: { revision: result.row.revision, hash: result.row.content_hash, localHash: await localConversationHash(session) } });
+}
+async function flushPending(d: ConversationSyncDependencies, id: string, state: ConversationSyncRecord) {
+  const pending = state.pending;
+  if (!pending) return state;
+  if (!d.writable || (pending.document.imageMode === "full" && !d.images)) throw new Error(cloudCopy.planChanged);
+  const timing = timingForMessages(pending.document.session.messages);
+  for (const image of pending.images) {
+    check(d);
+    // Prior P4 confirmations are an upload hint, never a "saved" receipt.
+    // The document commit still validates each R2 object server-side.
+    if (hasConfirmedAttachment(d.ownerId, image.hash, image.blob.size, image.blob.type)) continue;
+    if (timing) await timing.timed("cloud_image_upload", () => d.upload(image.hash, image.blob));
+    else await d.upload(image.hash, image.blob);
+  }
+  check(d);
+  const commit = () => d.request({ action: "put", conversationId: id, expectedRevision: pending.expectedRevision, operationId: pending.operationId, document: pending.document });
+  let result;
+  try { result = timing ? await timing.timed("cloud_document_commit", commit) : await commit(); }
+  catch (error) {
+    // A stale hint must not prevent restoring missing bytes on a storage retry.
+    forgetConfirmedAttachments(d.ownerId, pending.images.map(image => image.hash));
+    throw error;
+  }
+  check(d);
+  if (!result.ok || result.contentHash !== pending.hash || !Number.isSafeInteger(result.revision)) throw new Error(cloudCopy.notConfirmed);
+  const next = { baseline: { revision: result.revision, hash: pending.hash, localHash: pending.localHash } };
+  await d.state(id, next);
+  rememberConfirmedAttachments(d.ownerId, pending.document.assets);
+  timing?.mark("cloud_save");
+  return next;
+}
+/** No wall-clock last-write-wins. Unknown ancestry is a conflict, not a new baseline. */
+export async function syncOneConversation(d: ConversationSyncDependencies, id: string) {
+  check(d);
+  let state = await d.state(id);
+  state = await flushPending(d, id, state);
+  const local = (await d.listLocal()).find(s => s.id === id) || null;
+  const remote = await getRemote(d, id);
+  if (!local || local.summaryOnly) {
+    // A disappeared, previously synced local record may have been explicitly deleted
+    // or pruned. Do not resurrect it automatically or delete its cloud counterpart.
+    if (!local && state.baseline) return;
+    if (remote.row) await restoreConversation(d, id, local, remote);
+    return;
+  }
+  const localHash = await localConversationHash(local);
+  if (remote.row) {
+    if (!state.baseline) {
+      const candidate = await buildConversationDocument(local, remote.document!.imageMode === "full", d.getImage);
+      if (candidate.hash !== remote.row.content_hash) throw new ConversationConflict(id);
+      state = { baseline: { revision: remote.row.revision, hash: remote.row.content_hash, localHash } };
+      await d.state(id, state);
+    } else if (remote.row.revision !== state.baseline.revision || remote.row.content_hash !== state.baseline.hash) {
+      // Even a locally clean record can be open in an active runtime with old state.
+      // Explicit restore + reload prevents that runtime writing over a newly adopted base.
+      throw new ConversationConflict(id);
+    }
+    if (localHash === state.baseline!.localHash && remote.document!.imageMode === (d.images ? "full" : "text")) return;
+  } else if (state.baseline) throw new ConversationConflict(id);
+  if (!d.writable) {
+    if (!remote.row || localHash !== state.baseline?.localHash) throw new Error(cloudCopy.planCannotWrite);
+    return;
+  }
+  const pending = await buildConversationDocument(local, d.images, d.getImage);
+  if (!d.images && remote.document?.assets.length) {
+    pending.document.assets = structuredClone(remote.document.assets);
+    validateConversation(pending.document);
+    pending.hash = await contentHash(stableJson(pending.document));
+  }
+  const expectedRevision = state.baseline?.revision || 0;
+  const operationId = await contentHash(`${id}:${expectedRevision}:${pending.hash}`);
+  check(d);
+  // Persist retry bytes and identity BEFORE the first network write.
+  state = { ...state, pending: { ...pending, expectedRevision, operationId } };
+  await d.state(id, state);
+  await flushPending(d, id, state);
+}
+export async function syncConversations(d: ConversationSyncDependencies) {
+  const ids = new Set((await d.listLocal()).filter(s => !s.summaryOnly).map(s => String(s.id)));
+  let offset: number | null = 0;
+  do {
+    const page = await d.request({ action: "list", offset });
+    check(d);
+    if (!page.ok || !Array.isArray(page.rows)) throw new Error(cloudCopy.indexNotConfirmed);
+    page.rows.forEach((row: any) => ids.add(row.conversation_id));
+    offset = page.nextOffset;
+  } while (offset !== null);
+  const errors: { id: string; error: unknown }[] = [];
+  for (const id of ids) {
+    try { await syncOneConversation(d, id); }
+    catch (error: any) { check(d); errors.push({ id, error }); }
+  }
+  return errors;
+}

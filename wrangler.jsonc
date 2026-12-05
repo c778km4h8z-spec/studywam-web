@@ -1,0 +1,130 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "studywam-candidate",
+  "workers_dev": true,
+  "main": "./cloudflare/worker.ts",
+  "compatibility_date": "2026-09-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node --experimental-strip-types scripts/generatePwaRecoveryHash.ts" },
+  // 定时维护（原 Netlify scheduled functions，D4）：过期任务收尾与退回额度、查找错题重新派发、
+  // 账号保留期与封禁清理、学习记忆墓碑清理、付款维护。每 10 分钟一次，与 Netlify 原频率一致。
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "ai": { "binding": "AI" },
+  "vars": {
+    "AI_GATEWAY_ENABLED": "1",
+    "AI_GATEWAY_ID": "studywam",
+    "AUTH_LOCAL_JWT": "1",
+    "STUDY_ADMISSION_RPC": "1",
+    "SUPABASE_URL": "https://wmsabxokdcmjahqxmbar.supabase.co",
+    "STUDY_MCP_ENABLED": "1",
+    "STUDY_MCP_ORIGIN": "https://studywam.com",
+    "STUDY_MCP_CLIENT_ID": "https://chatgpt.com/oauth/client.json",
+    "STUDY_MCP_REDIRECT_URIS": "[\"https://chatgpt.com/connector_platform_oauth_redirect\"]",
+    // F12 第 1 批：Claude 自定义连接器。在 Claude 的连接器「高级设置」里把 OAuth Client ID 填成下面的值，Client Secret 留空。
+    "STUDY_MCP_CLAUDE_CLIENT_ID": "studywam-claude",
+    "STUDY_MCP_CLAUDE_REDIRECT_URIS": "[\"https://claude.ai/api/mcp/auth_callback\",\"https://claude.com/api/mcp/auth_callback\"]",
+    "STUDY_IMAGE_STREAM_ENABLED": "1",
+    // 2026-10-29 用户决定：随 main 上线一起打开 durable 直连流（docs/DURABLE_DIRECT_STREAM_2026-10-22.md）。
+    // 回退：删掉这一行重新部署；已接纳的 durable_stream 任务关开关后仍由 Queue 完成。
+    "STUDY_DURABLE_STREAM_ENABLED": "1",
+    "STUDY_IMAGE_REUSE_ENABLED": "1",
+    "LEARNING_MEMORY_ENABLED": "1",
+    "DIAGRAM_ENABLED": "true",
+    // E12 第 2.8a 批：服务端分段计时写进日志（只有阶段名、耗时和随机 requestId，不含内容与账号）。
+    "STUDY_TIMING_ENABLED": "1",
+    // 2026-10-19 补齐：以下五项此前只写在 Workers Builds 部署命令的 --var 里（线上一直是这些值），
+    // 写回这里让仓库与线上一致，`npm run deploy:candidate` 手动部署也不会把它们关掉。
+    "WEB_SEARCH_ENABLED": "true",
+    "NOTEBOOK_STUDY_ENABLED": "true",
+    "CONVERSATION_SEARCH_METADATA_ENABLED": "true",
+    "STUDY_MCP_WIDGETS_ENABLED": "false",
+    "STUDY_MCP_LEARNING_WRITES_MODE": "off",
+    // 查找错题（整页批改）的 Jev 首过。2026-10-22 Albert 决定全量打开；secret TYPESAFE_API_KEY 已在 Worker 后台设置，密钥不要写进这里。
+    // 没有 key 或 Jev 调用失败时自动退回 DeepSeek。要关掉就改回 "false"。
+    "JEV_BATCH_CHECK_ENABLED": "true",
+    // P6 老师等待时的实时状态句（推理摘要，docs/POLISH_2026-10-31_PLAN.md 5b）：默认关，"1" 才打开。打开生产开关需要用户授权。
+    "STUDY_LIVE_STATUS_ENABLED": "0"
+  },
+  // 日志保存到 Cloudflare Observability，供 scripts/perf/summarize-timing.ts --server-only 汇总。
+  // 关闭平台自动附带的请求元数据（invocation_logs），并去掉 URL 查询参数。
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "persist": true, "invocation_logs": false },
+    "redact_query_string": true
+  },
+  // 2026-10-22 Albert 批准：Smart Placement。线上计时显示中国用户落在 LAX，而 Supabase 在新加坡（ap-southeast-1），
+  // 回复前每次串行的 Supabase 调用约 0.22–0.26 秒。打开后 Cloudflare 按实测把 fetch 请求转到更快的机房执行。
+  // 没用固定地区（"region": "aws:ap-southeast-1"）：D1 STUDY_DB 在北美东部（ENAM），固定到新加坡会让对话保存、记忆等 D1 读写变慢。
+  // 只影响 fetch 处理；队列消费者、定时任务和 Durable Object 不受影响。要关掉就删掉这一段（或改成 "mode": "off"）。
+  "placement": { "mode": "smart" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Static responses also pass through the Worker security header wrapper.
+    "run_worker_first": true
+  },
+  "r2_buckets": [
+    // F11 书本资料私有桶：2026-10-14 起线上已绑定（此前由部署命令里的
+    // generateProductionConfig.ts 临时补上），2026-10-19 写回这里，与线上一致。
+    {
+      "binding": "R2_CONVERSATIONS",
+      "bucket_name": "studywam-candidate-conversations"
+    },
+    {
+      "binding": "R2_WRONG_BOOK_IMAGES",
+      "bucket_name": "studywam-candidate-wrong-book-images"
+    },
+    {
+      "binding": "R2_PAYMENT_PROOFS",
+      "bucket_name": "studywam-candidate-payment-proofs"
+    },
+    {
+      "binding": "R2_NOTEBOOK_MATERIALS",
+      "bucket_name": "studywam-candidate-notebook-materials"
+    }
+  ],
+  // F14 学习记忆迁 D1（docs/D1_MIGRATION_PLAN.md §3、§9 第 3 批，2026-10-19 用户授权）：
+  // 只加绑定，不设置 LEARNING_MEMORY_STORE（缺省 supabase，行为不变）。
+  "d1_databases": [
+    {
+      "binding": "STUDY_DB",
+      "database_name": "studywam-candidate-study",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "STUDY_JOBS",
+        "queue": "studywam-candidate-jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "studywam-candidate-jobs",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 3,
+        "retry_delay": 30,
+        "dead_letter_queue": "studywam-candidate-jobs-dlq"
+      },
+      // E11 第 4 批（2026-10-31 用户授权），回退方法＝删掉此项并重新部署。
+      {
+        "queue": "studywam-candidate-jobs-dlq",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 0
+      }
+    ]
+  },
+  // 联机第 3 批（2026-10-18 用户授权）：每个联机房间一个 Durable Object（WebSocket、消息顺序、断线补发）。
+  // SQLite 存储；类在 cloudflare/worker.ts 导出。迁移标签只能新增、不能改名或删除。
+  "durable_objects": {
+    "bindings": [{ "name": "MULTIPLAYER_ROOMS", "class_name": "MultiplayerRoom" }]
+  },
+  "migrations": [
+    { "tag": "v1-multiplayer-rooms", "new_sqlite_classes": ["MultiplayerRoom"] }
+  ]
+}

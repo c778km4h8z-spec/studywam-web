@@ -1,0 +1,420 @@
+.msc-backup-page {
+  display: grid;
+  gap: 22px;
+}
+
+.msc-backup-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.msc-backup-heading h2 {
+  margin: 0;
+  font-family: var(--voice);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.msc-backup-heading p,
+.msc-backup-actions p,
+.msc-backup-privacy p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.msc-backup-heading > svg {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+
+.msc-cloud-backup {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-cloud-backup.is-disabled {
+  opacity: 0.82;
+}
+
+.msc-cloud-backup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.msc-cloud-backup-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.msc-cloud-backup-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  background: var(--vellum);
+}
+
+.msc-cloud-backup h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.msc-cloud-backup p {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.msc-cloud-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  cursor: pointer;
+}
+
+.msc-cloud-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.msc-cloud-toggle-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-own);
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+  transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.msc-cloud-toggle-track > span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-own);
+  background: var(--ink-faint);
+  transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+
+.msc-cloud-toggle input:checked + .msc-cloud-toggle-track {
+  border-color: var(--qing);
+  background: var(--vellum);
+}
+
+.msc-cloud-toggle input:checked + .msc-cloud-toggle-track > span {
+  background: var(--qing);
+  transform: translateX(16px);
+}
+
+.msc-cloud-toggle input:focus-visible + .msc-cloud-toggle-track {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+.msc-cloud-toggle input:disabled + .msc-cloud-toggle-track {
+  opacity: 0.62;
+}
+
+.msc-cloud-status {
+  display: grid;
+  gap: 0;
+  border-block: 1px solid var(--rule);
+}
+
+.msc-cloud-status-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 0;
+}
+
+.msc-cloud-status-row + .msc-cloud-status-row {
+  border-block-start: 1px solid var(--rule);
+}
+
+.msc-cloud-status-row > span {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.msc-cloud-status-row strong {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.msc-cloud-last-sync {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+}
+
+.msc-cloud-sync-button {
+  min-width: 86px;
+}
+
+.msc-cloud-info,
+.msc-cloud-warning {
+  margin: 0 !important;
+  padding: 9px 11px;
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--ink-faint) 9%, transparent);
+}
+
+.msc-cloud-warning {
+  color: var(--zhu) !important;
+  background: var(--vellum);
+}
+
+.msc-cloud-upgrade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.msc-cloud-upgrade > span {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.msc-cloud-failure {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: var(--zhu);
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.msc-cloud-failure:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.msc-cloud-image-note {
+  margin: 0 !important;
+  color: var(--ink-faint) !important;
+  font-size: var(--meas-size) !important;
+  line-height: 1.6 !important;
+}
+
+.msc-backup-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--rule);
+}
+
+.msc-backup-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 14px;
+}
+
+.msc-backup-summary > div:nth-child(odd) {
+  border-inline-end: 1px solid var(--rule);
+}
+
+.msc-backup-summary > div:nth-child(-n + 2) {
+  border-block-end: 1px solid var(--rule);
+}
+
+.msc-backup-summary dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.msc-backup-summary dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.msc-backup-actions {
+  display: grid;
+  gap: 0;
+  border-block: 1px solid var(--rule);
+}
+
+.msc-backup-actions section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding-block: 18px;
+}
+
+.msc-backup-actions section + section {
+  border-block-start: 1px solid var(--rule);
+}
+
+.msc-backup-actions section > div {
+  min-width: 0;
+}
+
+.msc-backup-actions h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.msc-backup-actions code {
+  font-size: 0.95em;
+}
+
+.msc-backup-actions .msc-btn {
+  flex: 0 0 auto;
+}
+
+.msc-backup-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--ink-faint) 8%, transparent);
+}
+
+.msc-backup-privacy svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--ink-soft);
+}
+
+.msc-backup-privacy p {
+  margin: 0;
+}
+
+.msc-backup-feedback {
+  min-height: 22px;
+}
+
+.msc-backup-feedback p {
+  margin: 0;
+}
+
+/* 迁移回滚只给维护者使用：不占布局、不出现在普通备份界面。 */
+.msc-backup-recovery-trigger {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .msc-cloud-backup-header {
+    gap: 12px;
+  }
+
+  .msc-cloud-backup-title {
+    gap: 9px;
+  }
+
+  .msc-cloud-toggle {
+    gap: 5px;
+  }
+
+  .msc-cloud-toggle-label {
+    display: none;
+  }
+
+  .msc-cloud-last-sync {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .msc-cloud-sync-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .msc-cloud-upgrade {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .msc-backup-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .msc-backup-summary > div:nth-child(odd) {
+    border-inline-end: 0;
+  }
+
+  .msc-backup-summary > div:nth-child(-n + 3) {
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .msc-backup-actions section {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .msc-backup-actions .msc-btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* 备份提示：间距、按下态、空态。 */
+.msc-backup-page { gap: 24px; }
+.msc-backup-heading { gap: 22px; }
+.msc-cloud-backup { gap: 18px; padding: 20px; }
+.msc-cloud-backup-header { gap: 20px; }
+.msc-cloud-backup-title { gap: 12px; }
+.msc-cloud-status-row { gap: 14px; padding: 15px 0; }
+.msc-cloud-upgrade { gap: 16px; padding-top: 4px; }
+.msc-backup-actions section { gap: 24px; padding-block: 20px; }
+.msc-backup-privacy { gap: 12px; padding: 15px 16px; }
+.msc-backup-page .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-backup-page .msc-btn:not(:disabled):active,
+.msc-cloud-failure:not(:disabled):active,
+.msc-cloud-sync-button:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

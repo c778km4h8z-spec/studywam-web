@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  模板文件：setup.sh 会自动把 __VENV_PYTHON__ / __SCRIPT__ / __HOME__ 换成本机路径，
+  生成到 ~/Library/LaunchAgents/com.studywam.payment-listen.plist 并加载。
+  key 绝不写进这里，只放在 ~/.config/studywam-payment-listen.conf（chmod 600）。
+  防睡眠由脚本自己拉起 caffeinate -d -i（不要在这里用 caffeinate 包一层，否则屏幕录制权限会记到 caffeinate 头上）。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.studywam.payment-listen</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__VENV_PYTHON__</string>
+    <string>__SCRIPT__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONUNBUFFERED</key>
+    <string>1</string>
+  </dict>
+  <key>LimitLoadToSessionType</key>
+  <string>Aqua</string>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/studywam-payment-listen.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/studywam-payment-listen.err</string>
+</dict>
+</plist>

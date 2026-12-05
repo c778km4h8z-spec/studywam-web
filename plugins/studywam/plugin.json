@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "studywam",
+  "version": "0.3.0",
+  "description": "通过当前助手逐步学习，读取 StudyWAM 云端学习状态，并凭回执保存每轮提交文字与题目图片。Teach step by step, read cloud learning state, and save authorized learning turns and question images with receipts.",
+  "homepage": "https://studywam.com",
+  "keywords": [
+    "learning",
+    "tutoring",
+    "studywam",
+    "MCP"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "StudyWAM",
+        "shortDescription": "逐步学习，保存每轮内容 · Learn and save each turn",
+        "longDescription": "读取已同步的书本、错题、待复习与学习记忆；按学生语言教学并保存授权提交的完整文字和题目图片。存档以成功回执为准，不自动备份整场聊天，不写入掌握度或同步原生卡片评分。需要 StudyWAM Max 等价权益。Read synced notebooks, wrong questions, due reviews and learning memories. Teach in the student's language and save complete authorized turns and question images. Receipts confirm submitted content, not full-chat backup, mastery writes or native flashcard review sync. Max-equivalent StudyWAM access is required. 学生确认具体内容后可保存错题、卡片与卡点备注。Save specific wrong questions, flashcards and stuck-point notes only after explicit student agreement.",
+        "websiteURL": "https://studywam.com",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "用 StudyWAM 帮我逐步理解这道题，并保存本次学习。",
+          "读取 StudyWAM 的学习概况，帮我安排今天的复习。",
+          "Help me understand this problem step by step with StudyWAM and save this learning session.",
+          "Read my StudyWAM learning overview and help plan today's review."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #DDD8CE; font-family: Kalam, "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif; color: #2B2620; }
+a { color: #2B2620; text-decoration: underline; text-underline-offset: 4px; }
+a:hover { color: #B3402A; }
+@keyframes msc-bounce-x {
+  0%, 2% { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .9, .6); }
+  12% { transform: translateX(6px); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  26% { transform: translateX(13px); }
+  45.33% { transform: translateX(13px); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  59.33% { transform: translateX(20px); }
+  78.67% { transform: translateX(20px); animation-timing-function: cubic-bezier(.4, .1, .6, .95); }
+  95%, 100% { transform: translateX(0); }
+}
+@keyframes msc-bounce-y {
+  0% { transform: translateY(0) scale(1, 1); }
+  11% { transform: translateY(0) scale(1, 1); }
+  13% { transform: translateY(0) scale(.82, 1.14); }
+  17% { transform: translateY(0) scale(1.04, .97); }
+  21% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(0) scale(1, 1); }
+  46.5% { transform: translateY(0) scale(.9, 1.08); }
+  51% { transform: translateY(0) scale(1, 1); }
+  78.67% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  81% { transform: translateY(-5px) scale(.84, 1.18); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  87% { transform: translateY(-13px) scale(1, 1); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  95% { transform: translateY(0) scale(.9, 1.1); animation-timing-function: ease-out; }
+  96.5% { transform: translateY(0) scale(1.28, .72); animation-timing-function: ease-out; }
+  98.5% { transform: translateY(0) scale(.95, 1.05); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes sw-read {
+  0%, 46%, 100% { transform: translateY(0) scale(1, 1); }
+  6% { transform: translateY(0) scale(1.16, .84); }
+  18% { transform: translateY(-8px) scale(.88, 1.12); }
+  30% { transform: translateY(0) scale(1.14, .86); }
+  38% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes sw-orbit {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  25% { transform: translate(10px, -7px) scale(.72); opacity: .55; }
+  50% { transform: translate(20px, 0) scale(1); opacity: 1; }
+  75% { transform: translate(10px, 3px) scale(1.28); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes sw-open-l { 0%, 100% { transform: translateX(10px); } 35%, 65% { transform: translateX(0); } }
+@keyframes sw-open-r { 0%, 100% { transform: translateX(10px); } 35%, 65% { transform: translateX(20px); } }
+@keyframes sw-open-m { 0%, 30%, 70%, 100% { transform: translate(10px, 0) scale(1, 1); } 42% { transform: translate(10px, -9px) scale(.9, 1.1); } 52% { transform: translate(10px, -9px) scale(1, 1); } 62% { transform: translate(10px, 0) scale(1.2, .8); } }
+@keyframes sw-draw {
+  0% { transform: translate(0, 0); opacity: 0; }
+  6% { opacity: 1; }
+  12.5% { transform: translate(2.5px, -5.25px); }
+  25% { transform: translate(5px, -9px); }
+  37.5% { transform: translate(7.5px, -11.25px); }
+  50% { transform: translate(10px, -12px); }
+  62.5% { transform: translate(12.5px, -11.25px); }
+  75% { transform: translate(15px, -9px); }
+  87.5% { transform: translate(17.5px, -5.25px); }
+  94% { opacity: 1; }
+  100% { transform: translate(20px, 0); opacity: 0; }
+}
+@keyframes sw-trace { 0% { stroke-dashoffset: 40; opacity: .7; } 70% { stroke-dashoffset: 0; opacity: .7; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes sw-swap-a { 0%, 15% { transform: translate(0, 0); } 32% { transform: translate(10px, -11px); } 50%, 65% { transform: translate(20px, 0); } 82% { transform: translate(10px, -11px); } 100% { transform: translate(0, 0); } }
+@keyframes sw-swap-b { 0%, 15% { transform: translate(20px, 0) scale(1); } 32% { transform: translate(10px, 2px) scale(.8); } 50%, 65% { transform: translate(0, 0) scale(1); } 82% { transform: translate(10px, 2px) scale(.8); } 100% { transform: translate(20px, 0) scale(1); } }
+@keyframes sw-nod { 0%, 44%, 58%, 94%, 100% { transform: translate(10px, 0) scale(1, 1); } 50% { transform: translate(10px, 0) scale(1.2, .78); } 97% { transform: translate(10px, 0) scale(1.2, .78); } }
+@keyframes sw-gather-l { 0%, 10% { transform: translateX(0) scale(1); opacity: 1; } 48% { transform: translateX(10px) scale(1); } 58% { transform: translateX(10px) scale(1.35); opacity: 1; } 76% { transform: translateX(10px) scale(0); opacity: 0; } 92% { transform: translateX(0) scale(0); opacity: 0; } 100% { transform: translateX(0) scale(1); opacity: 1; } }
+@keyframes sw-gather-r { 0%, 10% { transform: translateX(20px) scale(1); opacity: 1; } 48% { transform: translateX(10px) scale(1); } 58% { transform: translateX(10px) scale(1.35); opacity: 1; } 76% { transform: translateX(10px) scale(0); opacity: 0; } 92% { transform: translateX(20px) scale(0); opacity: 0; } 100% { transform: translateX(20px) scale(1); opacity: 1; } }
+@keyframes sw-gather-m { 0%, 10% { transform: translateX(10px) scale(1); opacity: 1; } 48% { transform: translateX(10px) scale(1); } 58% { transform: translateX(10px) scale(1.35); opacity: 1; } 76% { transform: translateX(10px) scale(0); opacity: 0; } 92% { transform: translateX(10px) scale(0); opacity: 0; } 100% { transform: translateX(10px) scale(1); opacity: 1; } }
+@keyframes sw-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+</style>
+</helmet>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="pencil-rough" x="-50%" y="-50%" width="200%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="3" seed="2" result="grain"></feTurbulence>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.35" result="mask"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="mask" operator="in" result="g"></feComposite>
+      <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="7" result="wob"></feTurbulence>
+      <feDisplacementMap in="g" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+    <filter id="pencil-mid" x="-20%" y="-40%" width="140%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="3" seed="5" result="n"></feTurbulence>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.2" result="m"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="g"></feComposite>
+      <feDisplacementMap in="g" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+    <filter id="pencil-text" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="9" result="n"></feTurbulence>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.0 1.95" result="m"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="g"></feComposite>
+      <feDisplacementMap in="g" in2="n" scale="0.7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </defs>
+</svg>
+
+<section style="padding:56px 60px 40px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font-size:30px;font-weight:700">导航 · 第三版</div>
+    <div style="font-size:17px;color:#4F483F;line-height:1.6">最近 10 条记录直接放进导航。<a href="#3a">3a</a> 电脑：侧栏「我的」下面接最近记录 · <a href="#3b">3b</a> 手机：去掉底部 dock，左上角三道铅笔线 · <a href="#3c">3c</a> 手机：点开后的抽屉。</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+
+    <!-- ============ 3a 电脑侧栏 ============ -->
+    <div id="3a" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">3a</span>
+        <span style="font-size:18px;font-weight:700">电脑 · 侧栏下半截是最近 10 条</span>
+      </div>
+      <div data-screen-label="3a 电脑侧栏" style="width:1280px;height:900px;overflow:hidden;position:relative;display:flex;background-color:#E8E0CF;background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);box-shadow:0 12px 40px rgba(60,45,25,0.14)">
+        <aside style="width:240px;flex:0 0 240px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;padding:26px 16px 18px;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);border-right:1px solid rgba(43,38,32,0.14);clip-path:polygon(0% 0%, calc(100% - 2.2px) 0.0%, calc(100% - 0.3px) 3.3%, calc(100% - 0.9px) 6.7%, calc(100% - 1.8px) 10.0%, calc(100% - 2.9px) 13.3%, calc(100% - 0.7px) 16.7%, calc(100% - 1.8px) 20.0%, calc(100% - 4.5px) 23.3%, calc(100% - 4.9px) 26.7%, calc(100% - 3.3px) 30.0%, calc(100% - 3.5px) 33.3%, calc(100% - 2.9px) 36.7%, calc(100% - 0.7px) 40.0%, calc(100% - 0.2px) 43.3%, calc(100% - 0.1px) 46.7%, calc(100% - 4.6px) 50.0%, calc(100% - 3.5px) 53.3%, calc(100% - 4.8px) 56.7%, calc(100% - 0.1px) 60.0%, calc(100% - 3.2px) 63.3%, calc(100% - 2.4px) 66.7%, calc(100% - 3.7px) 70.0%, calc(100% - 1.6px) 73.3%, calc(100% - 5.0px) 76.7%, calc(100% - 0.4px) 80.0%, calc(100% - 2.7px) 83.3%, calc(100% - 3.7px) 86.7%, calc(100% - 4.5px) 90.0%, calc(100% - 3.7px) 93.3%, calc(100% - 3.5px) 96.7%, calc(100% - 4.0px) 100.0%, 0% 100%)">
+          <div style="display:flex;align-items:center;min-height:30px">
+            <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:30px;line-height:1;letter-spacing:-0.3px;white-space:nowrap;color:#2B2620"><span>StudyW</span><svg viewBox="0 0 62 76" style="flex:0 0 auto;width:0.58em;height:0.71em;margin:0 0.03em 0 0.02em;overflow:visible;transform:skewX(-9deg)"><path d="M5 71 C12 50 21 25 30 5 C31 3 32 3 33 5 C41 25 49 48 57 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 47 L25 57 L45 33" fill="none" stroke="#D4714E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 70 76" style="flex:0 0 auto;width:0.64em;height:0.71em;margin:0 0 0 0.03em;overflow:visible;transform:skewX(-9deg)"><path d="M7 71 C7 50 7 26 9 6" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M61 6 C62 28 62 50 63 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M9 6 C18 3 27 44 35 44 C43 44 52 3 61 6" fill="none" stroke="#17695D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </div>
+          <nav style="display:flex;flex-direction:column;gap:3px">
+            <sc-for list="{{ navSolve }}" as="it" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;font-size:18px;color:{{ it.color }};font-weight:{{ it.weight }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ it.sw }}" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><sc-for list="{{ it.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="position:relative">{{ it.title }}<sc-if value="{{ it.active }}"><svg width="{{ it.qw }}" height="9" viewBox="0 0 {{ it.qw }} 9" style="position:absolute;left:-4px;bottom:-8px;overflow:visible"><path d="{{ it.q }}" fill="none" stroke="#2B2620" stroke-width="1.9" stroke-linecap="round"></path></svg></sc-if></span>
+                <sc-if value="{{ it.badge }}"><span style="margin-left:auto;min-width:20px;height:20px;display:grid;place-items:center;border-radius:999px;background:#B3402A;color:#FFFFFF;font-size:11px;font-weight:700">{{ it.badge }}</span></sc-if>
+              </div>
+            </sc-for>
+          </nav>
+          <div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+            <div style="padding:0 12px 4px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">最近</div>
+            <sc-for list="{{ recents }}" as="r" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;gap:10px;min-height:34px;padding:0 12px;font-size:15px;color:{{ r.color }};font-weight:{{ r.weight }}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;opacity:.85"><sc-for list="{{ r.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.title }}</span>
+              </div>
+            </sc-for>
+            <div style="padding:6px 12px 0;font-size:14px;color:#4F483F;text-decoration:underline;text-underline-offset:4px">全部记录</div>
+          </div>
+        </aside>
+
+        <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+          <header style="min-height:72px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;border-bottom:1px solid rgba(43,38,32,0.14);background:#E8E0CF">
+            <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.2">做题助手</h1>
+            <div style="display:flex;gap:6px">
+              <span style="position:relative;padding:4px 8px 10px;font-size:18px;font-weight:700;color:#2B2620">数学<svg width="40" height="9" viewBox="0 0 40 9" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);overflow:visible"><path d="M2 5 C6 1 12 8 20 4 C28 1 34 7 38 3" fill="none" stroke="#2B2620" stroke-width="2" stroke-linecap="round"></path></svg></span>
+              <span style="padding:4px 8px 10px;font-size:18px;color:#6B6358">物理</span>
+              <span style="padding:4px 8px 10px;font-size:18px;color:#6B6358">化学</span>
+              <span style="padding:4px 8px 10px;font-size:18px;color:#6B6358">生物</span>
+            </div>
+          </header>
+          <main style="flex:1 1 auto;padding:44px 32px 32px;display:flex;justify-content:center">
+            <section style="position:relative;width:100%;max-width:760px;align-self:flex-start;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:28px 32px">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path><path d="M-1.3 -0.1 Q50 -0.5 101.7 -1.7 M100.6 -1.6 Q100.9 50 100.2 101.2 M101.7 101.2 Q50 100.1 -1.3 99.8 M0.1 101.2 Q-1.6 50 0.3 -1.6" fill="none" stroke="#7E7972" stroke-width="1.3" stroke-opacity="0.55" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+              <p style="margin:0 0 8px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">10月7日周三</p>
+              <h2 style="margin:0 0 14px;font-size:38px;line-height:1.45;font-weight:700">开始做题</h2>
+              <div style="display:flex;gap:12px;margin:0 0 14px">
+                <span style="position:relative;min-height:46px;box-sizing:border-box;padding:9px 12px;font-size:18px;line-height:28px;font-weight:700;color:#2B2620">引导做题<svg viewBox="0 0 110 44" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="M14 8 C40 1 88 2 101 13 C112 24 92 39 55 40 C22 41 4 33 6 22 C7 15 15 10 30 7" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke"></path></svg></span>
+                <span style="min-height:46px;box-sizing:border-box;padding:9px 12px;font-size:18px;line-height:28px;font-weight:700;color:#6B6358">查找错题</span>
+              </div>
+              <div style="border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;overflow:hidden;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px)">
+                <div style="padding:10px 12px;min-height:112px;box-sizing:border-box;font-size:18px;line-height:28px;font-weight:700;color:#5E5A55">把题目发过来，文字或图片都可以…</div>
+                <div style="display:flex;justify-content:flex-end;padding:10px 12px"><span style="min-width:84px;min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border:1.5px dashed rgba(43,38,32,0.34);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;color:#6B6358;font-size:14px">发送<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.2 L19 11.8"></path><path d="M13.4 6.2 L19.3 11.9 L13.6 17.8"></path></svg></span></div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 3b 手机主界面 ============ -->
+    <div id="3b" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">3b</span>
+        <span style="font-size:18px;font-weight:700">手机 · 没有 dock，整屏给题目</span>
+      </div>
+      <div data-screen-label="3b 手机主界面" style="width:390px;height:844px;overflow:hidden;position:relative;border-radius:44px;display:flex;flex-direction:column;background-color:#E8E0CF;background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);box-shadow:0 0 0 10px #2B2620, 0 12px 40px rgba(60,45,25,0.18)">
+        <div style="height:47px;flex:0 0 47px;display:flex;align-items:center;padding:0 30px;font-family:-apple-system, 'SF Pro Text', sans-serif;font-size:16px;font-weight:600">21:25</div>
+        <header style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 12px 10px">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="width:46px;height:46px;display:grid;place-items:center">
+              <svg width="26" height="22" viewBox="0 0 26 22" style="overflow:visible;filter:url(#pencil-rough)"><path d="M2.5 4.2 C9 3.6 16 4.6 23.5 3.9" fill="none" stroke="#2B2620" stroke-width="2.1" stroke-linecap="round"></path><path d="M2.5 11.3 C8 10.7 14 11.6 21 11" fill="none" stroke="#2B2620" stroke-width="2.1" stroke-linecap="round"></path><path d="M2.5 18.2 C6 17.7 10 18.5 13.5 18" fill="none" stroke="#2B2620" stroke-width="2.1" stroke-linecap="round"></path></svg>
+            </span>
+            <span style="width:44px;height:46px;display:grid;place-items:center;margin-right:2px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2620" stroke-width="2.1" stroke-linecap="round" style="overflow:visible;filter:url(#pencil-rough)"><path d="M12 4.5 C12.2 9 11.9 14.5 12.1 19.5"></path><path d="M4.5 12.1 C9 11.8 14.5 12.2 19.5 11.9"></path></svg>
+            </span>
+            <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:24px;line-height:1;letter-spacing:-0.3px;white-space:nowrap;color:#2B2620"><span>StudyW</span><svg viewBox="0 0 62 76" style="flex:0 0 auto;width:0.58em;height:0.71em;margin:0 0.03em 0 0.02em;overflow:visible;transform:skewX(-9deg)"><path d="M5 71 C12 50 21 25 30 5 C31 3 32 3 33 5 C41 25 49 48 57 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 47 L25 57 L45 33" fill="none" stroke="#D4714E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 70 76" style="flex:0 0 auto;width:0.64em;height:0.71em;margin:0 0 0 0.03em;overflow:visible;transform:skewX(-9deg)"><path d="M7 71 C7 50 7 26 9 6" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M61 6 C62 28 62 50 63 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M9 6 C18 3 27 44 35 44 C43 44 52 3 61 6" fill="none" stroke="#17695D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </div>
+          <span style="position:relative;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:4px 8px 10px;font-size:18px;font-weight:700">数学<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M14.8 5 L8 12.1 L15 19"></path></svg><svg width="40" height="9" viewBox="0 0 40 9" style="position:absolute;left:6px;bottom:2px;overflow:visible"><path d="M2 5 C6 1 12 8 20 4 C28 1 34 7 38 3" fill="none" stroke="#2B2620" stroke-width="2" stroke-linecap="round"></path></svg></span>
+        </header>
+        <main style="flex:1 1 auto;min-height:0;overflow:hidden;padding:6px 14px 0;display:flex;flex-direction:column;gap:18px">
+          <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:22px 18px 18px">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+            <p style="margin:0 0 6px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">10月7日周三</p>
+            <h2 style="margin:0 0 12px;font-size:30px;line-height:1.45;font-weight:700">开始做题</h2>
+            <div style="display:flex;gap:10px;margin:0 0 12px">
+              <span style="position:relative;min-height:46px;box-sizing:border-box;padding:9px 12px;font-size:18px;line-height:28px;font-weight:700">引导做题<svg viewBox="0 0 110 44" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="M14 8 C40 1 88 2 101 13 C112 24 92 39 55 40 C22 41 4 33 6 22 C7 15 15 10 30 7" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke"></path></svg></span>
+              <span style="min-height:46px;box-sizing:border-box;padding:9px 12px;font-size:18px;line-height:28px;font-weight:700;color:#6B6358">查找错题</span>
+            </div>
+            <div style="border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;overflow:hidden;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px)">
+              <div style="padding:10px 12px;min-height:140px;box-sizing:border-box;font-size:18px;line-height:28px;font-weight:700;color:#5E5A55">把题目发过来，文字或图片都可以…</div>
+              <div style="display:flex;align-items:center;gap:6px;padding:8px 10px">
+                <span style="width:44px;height:44px;display:grid;place-items:center;color:#4F483F"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 5.2 L20.2 4.9 L20.1 19 L4 19.2 Z"></path><path d="M4.2 16 L9 11.2 L13 15.1 L16 12.3 L20 16.2"></path><path d="M15.4 7.5 C16.4 7.5 16.9 8 16.9 8.9 C16.9 9.8 16.3 10.4 15.4 10.3 C14.5 10.3 14 9.8 14 8.9 C14 8 14.5 7.5 15.4 7.5 Z"></path></svg></span>
+                <span style="margin-left:auto;min-width:84px;min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border:1.5px dashed rgba(43,38,32,0.34);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;color:#6B6358;font-size:14px">发送<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.2 L19 11.8"></path><path d="M13.4 6.2 L19.3 11.9 L13.6 17.8"></path></svg></span>
+              </div>
+            </div>
+          </section>
+          <div style="position:relative;width:fit-content;margin:4px 6px 0;font-size:20px;line-height:1.4;font-weight:700">摊在桌上的<svg width="120" height="9" viewBox="0 0 120 9" style="display:block;overflow:visible;filter:url(#pencil-rough)"><path d="M2 5 C18 1 36 8 60 4 C84 1 102 7 118 3" fill="none" stroke="#2B2620" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 2px">
+            <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:14px;display:flex;flex-direction:column;gap:8px;transform:rotate(-1deg)">
+              <h3 style="margin:0;font-size:16px;line-height:1.45;font-weight:700">9709/35 · Q10</h3>
+              <p style="margin:0;color:#B3402A;font-size:14px;line-height:1.45;font-weight:700">停在：换元后上下限</p>
+              <span style="font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px">接着做 →</span>
+            </section>
+            <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:14px;display:flex;flex-direction:column;gap:8px;transform:rotate(.7deg)">
+              <h3 style="margin:0;font-size:16px;line-height:1.45;font-weight:700">今天要复习</h3>
+              <p style="margin:0;color:#B3402A;font-size:14px;line-height:1.45;font-weight:700">3 道该复习了</p>
+              <span style="font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px">去复习 →</span>
+            </section>
+          </div>
+        </main>
+        <div style="height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center"><span style="width:134px;height:5px;border-radius:999px;background:#2B2620"></span></div>
+      </div>
+    </div>
+
+    <!-- ============ 3c 手机抽屉 ============ -->
+    <div id="3c" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">3c</span>
+        <span style="font-size:18px;font-weight:700">手机 · 点开三道线</span>
+      </div>
+      <div data-screen-label="3c 手机抽屉" style="width:390px;height:844px;overflow:hidden;position:relative;border-radius:44px;background-color:#E8E0CF;box-shadow:0 0 0 10px #2B2620, 0 12px 40px rgba(60,45,25,0.18)">
+        <div style="position:absolute;inset:0;background:rgba(43,38,32,0.30)"></div>
+        <aside style="position:absolute;left:0;top:0;bottom:0;width:318px;box-sizing:border-box;display:flex;flex-direction:column;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);clip-path:polygon(0% 0%, calc(100% - 2.2px) 0.0%, calc(100% - 0.3px) 3.3%, calc(100% - 0.9px) 6.7%, calc(100% - 1.8px) 10.0%, calc(100% - 2.9px) 13.3%, calc(100% - 0.7px) 16.7%, calc(100% - 1.8px) 20.0%, calc(100% - 4.5px) 23.3%, calc(100% - 4.9px) 26.7%, calc(100% - 3.3px) 30.0%, calc(100% - 3.5px) 33.3%, calc(100% - 2.9px) 36.7%, calc(100% - 0.7px) 40.0%, calc(100% - 0.2px) 43.3%, calc(100% - 0.1px) 46.7%, calc(100% - 4.6px) 50.0%, calc(100% - 3.5px) 53.3%, calc(100% - 4.8px) 56.7%, calc(100% - 0.1px) 60.0%, calc(100% - 3.2px) 63.3%, calc(100% - 2.4px) 66.7%, calc(100% - 3.7px) 70.0%, calc(100% - 1.6px) 73.3%, calc(100% - 5.0px) 76.7%, calc(100% - 0.4px) 80.0%, calc(100% - 2.7px) 83.3%, calc(100% - 3.7px) 86.7%, calc(100% - 4.5px) 90.0%, calc(100% - 3.7px) 93.3%, calc(100% - 3.5px) 96.7%, calc(100% - 4.0px) 100.0%, 0% 100%)">
+          <div style="height:47px;flex:0 0 47px;display:flex;align-items:center;padding:0 30px;font-family:-apple-system, 'SF Pro Text', sans-serif;font-size:16px;font-weight:600">21:25</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px 14px 22px">
+            <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:28px;line-height:1;letter-spacing:-0.3px;white-space:nowrap;color:#2B2620"><span>StudyW</span><svg viewBox="0 0 62 76" style="flex:0 0 auto;width:0.58em;height:0.71em;margin:0 0.03em 0 0.02em;overflow:visible;transform:skewX(-9deg)"><path d="M5 71 C12 50 21 25 30 5 C31 3 32 3 33 5 C41 25 49 48 57 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 47 L25 57 L45 33" fill="none" stroke="#D4714E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 70 76" style="flex:0 0 auto;width:0.64em;height:0.71em;margin:0 0 0 0.03em;overflow:visible;transform:skewX(-9deg)"><path d="M7 71 C7 50 7 26 9 6" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M61 6 C62 28 62 50 63 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M9 6 C18 3 27 44 35 44 C43 44 52 3 61 6" fill="none" stroke="#17695D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+            <span style="width:46px;height:46px;display:grid;place-items:center;color:#2B2620"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.8 C14.6 3.7 17.5 6.7 17.4 10.6 C17.5 14.5 14.5 17.5 10.6 17.4 C6.7 17.5 3.7 14.5 3.8 10.6 C3.7 6.7 6.7 3.7 10.6 3.8 Z"></path><path d="M15.6 15.7 L20.4 20.5"></path></svg></span>
+          </div>
+          <nav style="display:flex;flex-direction:column;gap:2px;padding:0 12px">
+            <sc-for list="{{ navSolve }}" as="it" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:14px;min-height:46px;padding:0 10px;font-size:19px;color:{{ it.color }};font-weight:{{ it.weight }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ it.sw }}" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><sc-for list="{{ it.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="position:relative">{{ it.title }}<sc-if value="{{ it.active }}"><svg width="{{ it.qw }}" height="9" viewBox="0 0 {{ it.qw }} 9" style="position:absolute;left:-4px;bottom:-8px;overflow:visible"><path d="{{ it.q }}" fill="none" stroke="#2B2620" stroke-width="1.9" stroke-linecap="round"></path></svg></sc-if></span>
+                <sc-if value="{{ it.badge }}"><span style="margin-left:auto;min-width:20px;height:20px;display:grid;place-items:center;border-radius:999px;background:#B3402A;color:#FFFFFF;font-size:11px;font-weight:700">{{ it.badge }}</span></sc-if>
+              </div>
+            </sc-for>
+          </nav>
+          <div style="flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:14px 12px 0">
+            <div style="padding:0 10px 4px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">最近</div>
+            <sc-for list="{{ recents }}" as="r" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;font-size:17px;color:{{ r.color }};font-weight:{{ r.weight }}">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;opacity:.85"><sc-for list="{{ r.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.title }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px 34px;border-top:1px solid rgba(43,38,32,0.14);background:#FAF5E8">
+            <span style="position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:#2B2620;color:#FBF9F3;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;font-size:16px;font-weight:700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5 L12.1 19"></path><path d="M5 12.1 L19 12"></path></svg>新开一题<span style="position:absolute;inset:-4px -3px -3px -4px;border:1.8px solid #7E7972;border-radius:16px 5px 14px 6px / 6px 14px 5px 16px;transform:rotate(-0.9deg);filter:url(#pencil-rough);pointer-events:none"></span></span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section style="padding:40px 60px 80px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font-size:30px;font-weight:700">专项书本 · 第二版</div>
+    <div style="font-size:17px;color:#4F483F;line-height:1.6">一本书就是一个专项：卷子、对话、记忆都放在里面。<a href="#2a">2a</a> 书本主页 · <a href="#2b">2b</a> 书本里的对话 · <a href="#2c">2c</a> 三颗球的七种动作。</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+
+    <!-- ============ 2a 书本主页 ============ -->
+    <div id="2a" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">2a</span>
+        <span style="font-size:18px;font-weight:700">书本主页 · 卷子按题号摊开，记忆只在这本里用</span>
+      </div>
+      <div data-screen-label="2a 书本主页" style="width:1280px;height:900px;overflow:hidden;position:relative;display:flex;background-color:#E8E0CF;background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);box-shadow:0 12px 40px rgba(60,45,25,0.14)">
+        <aside style="width:240px;flex:0 0 240px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;padding:26px 16px;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);border-right:1px solid rgba(43,38,32,0.14);clip-path:polygon(0% 0%, calc(100% - 2.2px) 0.0%, calc(100% - 0.3px) 3.3%, calc(100% - 0.9px) 6.7%, calc(100% - 1.8px) 10.0%, calc(100% - 2.9px) 13.3%, calc(100% - 0.7px) 16.7%, calc(100% - 1.8px) 20.0%, calc(100% - 4.5px) 23.3%, calc(100% - 4.9px) 26.7%, calc(100% - 3.3px) 30.0%, calc(100% - 3.5px) 33.3%, calc(100% - 2.9px) 36.7%, calc(100% - 0.7px) 40.0%, calc(100% - 0.2px) 43.3%, calc(100% - 0.1px) 46.7%, calc(100% - 4.6px) 50.0%, calc(100% - 3.5px) 53.3%, calc(100% - 4.8px) 56.7%, calc(100% - 0.1px) 60.0%, calc(100% - 3.2px) 63.3%, calc(100% - 2.4px) 66.7%, calc(100% - 3.7px) 70.0%, calc(100% - 1.6px) 73.3%, calc(100% - 5.0px) 76.7%, calc(100% - 0.4px) 80.0%, calc(100% - 2.7px) 83.3%, calc(100% - 3.7px) 86.7%, calc(100% - 4.5px) 90.0%, calc(100% - 3.7px) 93.3%, calc(100% - 3.5px) 96.7%, calc(100% - 4.0px) 100.0%, 0% 100%)">
+          <div style="display:flex;align-items:center;min-height:30px">
+            <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:30px;line-height:1;letter-spacing:-0.3px;white-space:nowrap;color:#2B2620"><span>StudyW</span><svg viewBox="0 0 62 76" style="flex:0 0 auto;width:0.58em;height:0.71em;margin:0 0.03em 0 0.02em;overflow:visible;transform:skewX(-9deg)"><path d="M5 71 C12 50 21 25 30 5 C31 3 32 3 33 5 C41 25 49 48 57 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 47 L25 57 L45 33" fill="none" stroke="#D4714E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 70 76" style="flex:0 0 auto;width:0.64em;height:0.71em;margin:0 0 0 0.03em;overflow:visible;transform:skewX(-9deg)"><path d="M7 71 C7 50 7 26 9 6" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M61 6 C62 28 62 50 63 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M9 6 C18 3 27 44 35 44 C43 44 52 3 61 6" fill="none" stroke="#17695D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </div>
+          <nav style="display:flex;flex-direction:column;gap:3px">
+            <sc-for list="{{ navShelf }}" as="it" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;font-size:18px;color:{{ it.color }};font-weight:{{ it.weight }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ it.sw }}" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><sc-for list="{{ it.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="position:relative">{{ it.title }}<sc-if value="{{ it.active }}"><svg width="{{ it.qw }}" height="9" viewBox="0 0 {{ it.qw }} 9" style="position:absolute;left:-4px;bottom:-8px;overflow:visible"><path d="{{ it.q }}" fill="none" stroke="#2B2620" stroke-width="1.9" stroke-linecap="round"></path></svg></sc-if></span>
+                <sc-if value="{{ it.badge }}"><span style="margin-left:auto;min-width:20px;height:20px;display:grid;place-items:center;border-radius:999px;background:#B3402A;color:#FFFFFF;font-size:11px;font-weight:700">{{ it.badge }}</span></sc-if>
+              </div>
+            </sc-for>
+          </nav>
+          <div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+            <div style="padding:0 12px 4px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">最近</div>
+            <sc-for list="{{ recents }}" as="r" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;gap:10px;min-height:34px;padding:0 12px;font-size:15px;color:{{ r.color }};font-weight:{{ r.weight }}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;opacity:.85"><sc-for list="{{ r.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.title }}</span>
+              </div>
+            </sc-for>
+            <div style="padding:6px 12px 0;font-size:14px;color:#4F483F;text-decoration:underline;text-underline-offset:4px">全部记录</div>
+          </div>
+        </aside>
+
+        <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+          <header style="min-height:72px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;border-bottom:1px solid rgba(43,38,32,0.14);background:#E8E0CF">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="font-size:15px;color:#4F483F;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5 L8 12.1 L15 19"></path></svg>我的书架</span>
+              <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.2">9709 P3 复习</h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:18px;font-size:15px">
+              <span style="text-decoration:underline;text-underline-offset:5px">放进卷子</span>
+              <span style="text-decoration:underline;text-underline-offset:5px">书本设置</span>
+            </div>
+          </header>
+
+          <main style="flex:1 1 auto;min-height:0;padding:26px 32px 28px;display:flex;gap:36px;align-items:flex-start;overflow:hidden">
+            <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:26px">
+              <!-- 接着做 -->
+              <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:24px 28px;display:flex;gap:24px;align-items:stretch">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path><path d="M-1.3 -0.1 Q50 -0.5 101.7 -1.7 M100.6 -1.6 Q100.9 50 100.2 101.2 M101.7 101.2 Q50 100.1 -1.3 99.8 M0.1 101.2 Q-1.6 50 0.3 -1.6" fill="none" stroke="#7E7972" stroke-width="1.3" stroke-opacity="0.55" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+                <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px">
+                  <p style="margin:0;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">上次停在这里 · 昨天 21:40</p>
+                  <h2 style="margin:0;font-size:32px;line-height:1.4;font-weight:700">9709/35/M/J/26 · Q10</h2>
+                  <p style="margin:0;color:#B3402A;font-size:16px;line-height:1.5;font-weight:700">停在：换元以后，上下限怎么跟着变</p>
+                  <p style="margin:0;font-size:13px;color:#5E5A55">这张卷子做完 Q2、Q5、Q6、Q9</p>
+                  <div style="margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:22px">
+                    <span style="position:relative;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;background:#2B2620;color:#FBF9F3;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;font-size:15px;font-weight:700">接着做 Q10<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.2 L19 11.8"></path><path d="M13.4 6.2 L19.3 11.9 L13.6 17.8"></path></svg><span style="position:absolute;inset:-4px -3px -3px -4px;border:1.8px solid #7E7972;border-radius:16px 5px 14px 6px / 6px 14px 5px 16px;transform:rotate(-0.9deg);filter:url(#pencil-rough);pointer-events:none"></span></span>
+                    <span style="font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px">先做 S2</span>
+                  </div>
+                </div>
+                <div style="flex:0 0 260px;min-height:170px;display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;background-color:#F3EEE3;background-image:repeating-linear-gradient(-45deg, rgba(126,121,114,0.12) 0 2px, transparent 2px 9px);border:1.5px solid rgba(43,38,32,0.30);transform:rotate(1.2deg)">
+                  <span style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:11px;color:#4F483F;background:#FBF9F3;padding:2px 6px">原卷 Q10 截图 · 第 14 页</span>
+                </div>
+              </section>
+
+              <!-- 卷子 -->
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="position:relative;width:fit-content;margin:0 0 6px;font-size:22px;line-height:1.4;font-weight:700">这本里的卷子<svg width="140" height="9" viewBox="0 0 140 9" style="display:block;overflow:visible;filter:url(#pencil-rough)"><path d="M2 5 C21 1 42 8 70 4 C98 1 119 7 138 3" fill="none" stroke="#2B2620" stroke-width="2" stroke-linecap="round"></path></svg></div>
+                <sc-for list="{{ papers }}" as="pp" hint-placeholder-count="2">
+                  <div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-top:1px solid rgba(43,38,32,0.14)">
+                    <div>
+                      <div style="font-size:17px;font-weight:700;line-height:1.5">{{ pp.name }}</div>
+                      <div style="font-size:13px;color:#5E5A55">{{ pp.meta }}</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <sc-for list="{{ pp.qs }}" as="q">
+                        <span style="min-width:52px;min-height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:{{ q.border }};border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;background:{{ q.bg }};font-size:15px;font-weight:{{ q.weight }};color:{{ q.ink }}">
+                          <sc-if value="{{ q.done }}"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M8 1.6 C11.8 1.4 14.6 4.3 14.5 8 C14.6 11.7 11.7 14.6 8 14.5 C4.3 14.6 1.4 11.7 1.5 8 C1.4 4.3 4.2 1.7 8 1.6 Z" fill="#17695D" stroke="#17695D" stroke-width="1.8"></path></svg></sc-if>
+                          <sc-if value="{{ q.stuck }}"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M8 1.6 C11.8 1.4 14.6 4.3 14.5 8 C14.6 11.7 11.7 14.6 8 14.5 C4.3 14.6 1.4 11.7 1.5 8 C1.4 4.3 4.2 1.7 8 1.6 Z" fill="#FBF9F3" stroke="#B3402A" stroke-width="1.8"></path><circle cx="8" cy="8" r="3.1" fill="none" stroke="#B3402A" stroke-width="1.6"></circle></svg></sc-if>
+                          {{ q.n }}
+                        </span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px dashed rgba(43,38,32,0.34);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F483F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 5.2 L20.2 4.9 L20.1 19 L4 19.2 Z"></path><path d="M4.2 16 L9 11.2 L13 15.1 L16 12.3 L20 16.2"></path><path d="M15.4 7.5 C16.4 7.5 16.9 8 16.9 8.9 C16.9 9.8 16.3 10.4 15.4 10.3 C14.5 10.3 14 9.8 14 8.9 C14 8 14.5 7.5 15.4 7.5 Z"></path></svg>
+                  <span style="font-size:16px;font-weight:700">放进一张卷子</span>
+                  <span style="font-size:14px;color:#4F483F">拍照或 PDF，按题号切好，原图一直留着</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右列 -->
+            <div style="flex:0 0 288px;min-width:0;display:flex;flex-direction:column;gap:22px">
+              <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:18px;display:flex;flex-direction:column;gap:10px;transform:rotate(-.6deg)">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+                <h3 style="margin:0;font-size:19px;line-height:1.5;font-weight:700">考试</h3>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:16px;font-weight:700">S2</span><span style="font-size:15px">10月13日 · 还有 <span style="color:#B3402A;font-weight:700">6 天</span></span></div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:16px;font-weight:700">P3</span><span style="font-size:15px;color:#5E5A55">日期没定</span></div>
+              </section>
+
+              <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:18px;display:flex;flex-direction:column;gap:10px;transform:rotate(.5deg)">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+                <div style="display:flex;align-items:baseline;justify-content:space-between"><h3 style="margin:0;font-size:19px;line-height:1.5;font-weight:700">这本记住的</h3><span style="font-size:13px;color:#5E5A55">只在这本里用</span></div>
+                <div style="display:flex;flex-direction:column">
+                  <div style="padding:8px 0;border-top:1px solid rgba(43,38,32,0.14)"><div style="font-size:13px;color:#5E5A55">做题习惯</div><div style="font-size:15px;line-height:1.5">先用一句话说出题目要干什么，再算</div></div>
+                  <div style="padding:8px 0;border-top:1px solid rgba(43,38,32,0.14)"><div style="font-size:13px;color:#5E5A55">常见误区</div><div style="font-size:15px;line-height:1.5">换元后忘记一起换上下限</div></div>
+                  <div style="padding:8px 0;border-top:1px solid rgba(43,38,32,0.14);border-bottom:1px solid rgba(43,38,32,0.14)"><div style="font-size:13px;color:#5E5A55">卡过的地方</div><div style="font-size:15px;line-height:1.5">Q6 卡在翻译第一句</div></div>
+                </div>
+                <span style="align-self:flex-start;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px">改一改</span>
+              </section>
+
+              <section style="display:flex;flex-direction:column">
+                <h3 style="margin:0 0 6px;font-size:19px;line-height:1.5;font-weight:700">这本里的对话</h3>
+                <sc-for list="{{ chats }}" as="c" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(43,38,32,0.14)">
+                    <span style="font-size:15px;font-weight:700;line-height:1.45;min-width:0">{{ c.title }}</span>
+                    <span style="font-size:13px;color:#5E5A55;white-space:nowrap">{{ c.when }}</span>
+                  </div>
+                </sc-for>
+              </section>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2b 书本里的对话 ============ -->
+    <div id="2b" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">2b</span>
+        <span style="font-size:18px;font-weight:700">书本里的对话 · 先翻、再拿出原卷、主动画图</span>
+      </div>
+      <div data-screen-label="2b 书本对话" style="width:1280px;height:900px;overflow:hidden;position:relative;display:flex;background-color:#E8E0CF;background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);box-shadow:0 12px 40px rgba(60,45,25,0.14)">
+        <aside style="width:240px;flex:0 0 240px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;padding:26px 16px;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);border-right:1px solid rgba(43,38,32,0.14);clip-path:polygon(0% 0%, calc(100% - 2.2px) 0.0%, calc(100% - 0.3px) 3.3%, calc(100% - 0.9px) 6.7%, calc(100% - 1.8px) 10.0%, calc(100% - 2.9px) 13.3%, calc(100% - 0.7px) 16.7%, calc(100% - 1.8px) 20.0%, calc(100% - 4.5px) 23.3%, calc(100% - 4.9px) 26.7%, calc(100% - 3.3px) 30.0%, calc(100% - 3.5px) 33.3%, calc(100% - 2.9px) 36.7%, calc(100% - 0.7px) 40.0%, calc(100% - 0.2px) 43.3%, calc(100% - 0.1px) 46.7%, calc(100% - 4.6px) 50.0%, calc(100% - 3.5px) 53.3%, calc(100% - 4.8px) 56.7%, calc(100% - 0.1px) 60.0%, calc(100% - 3.2px) 63.3%, calc(100% - 2.4px) 66.7%, calc(100% - 3.7px) 70.0%, calc(100% - 1.6px) 73.3%, calc(100% - 5.0px) 76.7%, calc(100% - 0.4px) 80.0%, calc(100% - 2.7px) 83.3%, calc(100% - 3.7px) 86.7%, calc(100% - 4.5px) 90.0%, calc(100% - 3.7px) 93.3%, calc(100% - 3.5px) 96.7%, calc(100% - 4.0px) 100.0%, 0% 100%)">
+          <div style="display:flex;align-items:center;min-height:30px">
+            <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:30px;line-height:1;letter-spacing:-0.3px;white-space:nowrap;color:#2B2620"><span>StudyW</span><svg viewBox="0 0 62 76" style="flex:0 0 auto;width:0.58em;height:0.71em;margin:0 0.03em 0 0.02em;overflow:visible;transform:skewX(-9deg)"><path d="M5 71 C12 50 21 25 30 5 C31 3 32 3 33 5 C41 25 49 48 57 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15 47 L25 57 L45 33" fill="none" stroke="#D4714E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 70 76" style="flex:0 0 auto;width:0.64em;height:0.71em;margin:0 0 0 0.03em;overflow:visible;transform:skewX(-9deg)"><path d="M7 71 C7 50 7 26 9 6" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M61 6 C62 28 62 50 63 71" fill="none" stroke="#2B2620" stroke-width="12" stroke-linecap="round"></path><path d="M9 6 C18 3 27 44 35 44 C43 44 52 3 61 6" fill="none" stroke="#17695D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </div>
+          <nav style="display:flex;flex-direction:column;gap:3px">
+            <sc-for list="{{ navShelf }}" as="it" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;font-size:18px;color:{{ it.color }};font-weight:{{ it.weight }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ it.sw }}" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><sc-for list="{{ it.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="position:relative">{{ it.title }}<sc-if value="{{ it.active }}"><svg width="{{ it.qw }}" height="9" viewBox="0 0 {{ it.qw }} 9" style="position:absolute;left:-4px;bottom:-8px;overflow:visible"><path d="{{ it.q }}" fill="none" stroke="#2B2620" stroke-width="1.9" stroke-linecap="round"></path></svg></sc-if></span>
+                <sc-if value="{{ it.badge }}"><span style="margin-left:auto;min-width:20px;height:20px;display:grid;place-items:center;border-radius:999px;background:#B3402A;color:#FFFFFF;font-size:11px;font-weight:700">{{ it.badge }}</span></sc-if>
+              </div>
+            </sc-for>
+          </nav>
+          <div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+            <div style="padding:0 12px 4px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">最近</div>
+            <sc-for list="{{ recents }}" as="r" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;gap:10px;min-height:34px;padding:0 12px;font-size:15px;color:{{ r.color }};font-weight:{{ r.weight }}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;opacity:.85"><sc-for list="{{ r.paths }}" as="d"><path d="{{ d }}"></path></sc-for></svg>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.title }}</span>
+              </div>
+            </sc-for>
+            <div style="padding:6px 12px 0;font-size:14px;color:#4F483F;text-decoration:underline;text-underline-offset:4px">全部记录</div>
+          </div>
+        </aside>
+
+        <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+          <header style="min-height:72px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;border-bottom:1px solid rgba(43,38,32,0.14);background:#E8E0CF">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="font-size:15px;color:#4F483F;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5 L8 12.1 L15 19"></path></svg>9709 P3 复习</span>
+              <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.2">继续刷题</h1>
+            </div>
+          </header>
+
+          <main style="flex:1 1 auto;min-height:0;padding:20px 32px 24px;display:flex;gap:24px">
+            <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column">
+              <div style="flex:1 1 auto;min-height:0;overflow:hidden;position:relative;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);background-position:0 14px;padding:14px 18px 20px 0">
+                <svg viewBox="0 0 10 600" preserveAspectRatio="none" style="position:absolute;left:39px;top:0;width:10px;height:100%;overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M5 0 C6 100 4 200 5.5 300 C7 400 4 500 5 600" fill="none" stroke="#7E7972" stroke-width="2" stroke-opacity="0.95" vector-effect="non-scaling-stroke" stroke-linecap="round"></path><path d="M4.2 6 C5.4 110 3.3 190 5 310 C6.2 420 3.6 490 4.4 596" fill="none" stroke="#7E7972" stroke-width="1.2" stroke-opacity="0.5" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+                <div style="display:flex;flex-direction:column;gap:16px;padding-left:52px">
+                  <div style="padding-left:10px;font-size:18px;line-height:28px;font-weight:700;color:#34507F">我要继续刷题，立刻开始</div>
+
+                  <div style="position:relative;padding-left:10px">
+                    <span style="position:absolute;left:-46px;top:7px;font-size:14px;line-height:16px;font-weight:700;color:#5E5A55;filter:url(#pencil-mid)">01</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" style="position:absolute;left:-16px;top:6px;overflow:visible;filter:url(#pencil-rough)"><circle cx="8" cy="8" r="6.6" fill="#FAF5E8"></circle><path d="M9.5 1.7 C13.4 2.5 15 6 14.4 9.2 C13.7 12.9 10.2 14.8 7 14.4 C3.6 14 1.3 11 1.7 7.6 C2 4.4 4.6 1.9 8.3 1.5 C9.8 1.4 11 1.8 11.8 2.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-linecap="round"></path></svg>
+
+                    <!-- 翻找记录 -->
+                    <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px">
+                      <div style="display:flex;align-items:center;gap:8px;min-height:28px;font-size:14px;color:#4F483F">
+                        <span>翻了 3 处 · 想了 6 秒</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M14.8 5 L8 12.1 L15 19"></path></svg>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:0;margin-left:2px;padding-left:14px;border-left:1.5px solid rgba(43,38,32,0.18)">
+                        <sc-for list="{{ trail }}" as="t" hint-placeholder-count="3">
+                          <div style="display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:14px;line-height:24px">
+                            <span style="color:#5E5A55">{{ t.kind }}</span>
+                            <span style="color:#2B2620;min-width:0"><span style="text-decoration:underline;text-underline-offset:4px">{{ t.what }}</span><span style="color:#4F483F"> · {{ t.found }}</span></span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+
+                    <div style="font-size:18px;line-height:28px;font-weight:700;color:#2B2620">好，接着做 Q10。原卷在这里：</div>
+                    <div style="margin:6px 0 8px;max-width:560px;height:60px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;box-sizing:border-box;background-color:#F3EEE3;background-image:repeating-linear-gradient(-45deg, rgba(126,121,114,0.12) 0 2px, transparent 2px 9px);border:1.5px solid rgba(43,38,32,0.30)">
+                      <span style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:11px;color:#4F483F;background:#FBF9F3;padding:2px 6px">原卷 9709/35/M/J/26 · Q10 截图</span>
+                      <span style="font-size:13px;color:#4F483F;background:#FBF9F3;padding:0 6px;text-decoration:underline;text-underline-offset:3px">看整页</span>
+                    </div>
+                    <div style="font-size:18px;line-height:28px;font-weight:700;color:#2B2620;text-wrap:pretty">先不算。x = 2 sin u，先看 x 和 u 怎么一起走：</div>
+
+                    <figure style="margin:6px 0 8px;max-width:440px;position:relative;background:#FBF9F3;border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;padding:10px 16px 12px">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px">
+                        <span style="font-size:13px;color:#5E5A55;filter:url(#pencil-text)">图 · x 和 u 的对应</span>
+                        <div style="display:flex;gap:16px;font-size:14px;color:#4F483F"><span style="text-decoration:underline;text-underline-offset:4px">放大</span><span style="text-decoration:underline;text-underline-offset:4px">存进书本</span></div>
+                      </div>
+                      <svg viewBox="0 0 460 196" width="100%" style="display:block;overflow:visible;font-family:Kalam, 'ZCOOL KuaiLe', sans-serif">
+                        <g fill="none" stroke="#7E7972" stroke-width="1.4" stroke-linecap="round" style="filter:url(#pencil-mid)">
+                          <path d="M40 168 L444 168"></path><path d="M437 163 L445 168 L437 173"></path>
+                          <path d="M50 182 L50 12"></path><path d="M45 19 L50 10 L55 19"></path>
+                          <path d="M{{ sine.halfX }} 168 L{{ sine.halfX }} 174"></path>
+                          <path d="M44 {{ sine.y1 }} L50 {{ sine.y1 }}"></path><path d="M44 {{ sine.y2 }} L50 {{ sine.y2 }}"></path>
+                        </g>
+                        <path d="M50 {{ sine.y1 }} L430 {{ sine.y1 }}" stroke="#7E7972" stroke-width="1" stroke-dasharray="3 4" fill="none"></path>
+                        <path d="{{ sine.d }}" fill="none" stroke="#2B2620" stroke-width="2.4" stroke-linecap="round" style="filter:url(#pencil-mid)"></path>
+                        <circle cx="50" cy="168" r="4" fill="#2B2620"></circle>
+                        <g fill="#5E5A55" font-size="15">
+                          <text x="{{ sine.halfX }}" y="190" text-anchor="middle">π/2</text>
+                          <text x="38" y="{{ sine.y1t }}" text-anchor="end">1</text><text x="38" y="{{ sine.y2t }}" text-anchor="end">2</text>
+                          <text x="440" y="188">u</text><text x="58" y="16">x</text>
+                          <text x="432" y="{{ sine.y1t }}" text-anchor="end">x = 1</text>
+                        </g>
+                        <text x="62" y="192" font-size="16" font-weight="700" fill="#2B2620">u = 0 时，x = 0</text>
+                      </svg>
+                      <div style="display:flex;gap:22px;margin-top:2px;font-size:14px;line-height:22px"><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:0;border-top:2.4px solid #2B2620"></span>x = 2 sin u</span></div>
+                    </figure>
+
+                    <div style="font-size:18px;line-height:28px;font-weight:700;color:#2B2620;text-wrap:pretty">x 走到 1 的时候，u 是多少？这就是新的上限。</div>
+                    <div style="margin-top:14px;font-size:18px;line-height:28px;font-weight:700;color:#34507F">u = π/6？</div>
+                  </div>
+
+                  <div style="position:relative;padding-left:10px;display:flex;align-items:center;gap:10px;min-height:28px">
+                    <span style="position:absolute;left:-46px;top:7px;font-size:14px;line-height:16px;font-weight:700;color:#5E5A55;filter:url(#pencil-mid)">02</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" style="position:absolute;left:-16px;top:6px;overflow:visible;filter:url(#pencil-rough)"><circle cx="8" cy="8" r="6.6" fill="#FAF5E8"></circle><path d="M9.5 1.7 C13.4 2.5 15 6 14.4 9.2 C13.7 12.9 10.2 14.8 7 14.4 C3.6 14 1.3 11 1.7 7.6 C2 4.4 4.6 1.9 8.3 1.5 C9.8 1.4 11 1.8 11.8 2.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-linecap="round"></path></svg>
+                    {{ checkBalls }}
+                    <span style="font-size:14px;line-height:28px;color:#5E5A55">对一对你写的…</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:10px;background:#FBF9F3;border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;padding:8px 10px;display:flex;align-items:center;gap:6px">
+                <span style="width:46px;height:46px;display:grid;place-items:center;color:#4F483F"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 5.2 L20.2 4.9 L20.1 19 L4 19.2 Z"></path><path d="M4.2 16 L9 11.2 L13 15.1 L16 12.3 L20 16.2"></path><path d="M15.4 7.5 C16.4 7.5 16.9 8 16.9 8.9 C16.9 9.8 16.3 10.4 15.4 10.3 C14.5 10.3 14 9.8 14 8.9 C14 8 14.5 7.5 15.4 7.5 Z"></path></svg></span>
+                <span style="flex:1 1 auto;font-size:17px;line-height:28px;color:#5E5A55">写下你的想法…</span>
+                <span style="width:46px;height:46px;box-sizing:border-box;display:grid;place-items:center;border:1.5px dashed rgba(43,38,32,0.34);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;color:#6B6358"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.2 L19 11.8"></path><path d="M13.4 6.2 L19.3 11.9 L13.6 17.8"></path></svg></span>
+              </div>
+            </div>
+
+            <aside style="flex:0 0 266px;min-width:0;padding:4px;overflow:hidden">
+              <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:18px">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M-1.9 -0.1 Q50 0.7 101.7 0.5 M100.1 -1.4 Q100.1 50 99.9 101.6 M101.7 99.5 Q50 99.8 -1.9 100.1 M-0.8 101.6 Q0.1 50 -0.6 -1.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-opacity="0.9" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+                <p style="margin:0 0 8px;font-size:13px;color:#5E5A55;filter:url(#pencil-text)">这道题 · 8 分</p>
+                <div style="font-size:16px;line-height:1.6">9709/35/M/J/26 Q10<br>(a) 换元 x = 2 sin u　(b) 求精确值</div>
+              </section>
+              <h2 style="margin:24px 0 10px;font-size:17px;line-height:28px;font-weight:700">这道题要走的几步</h2>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px;line-height:1.6">
+                  <svg width="16" height="16" viewBox="0 0 16 16" style="margin-top:3px"><path d="M8 1.6 C11.8 1.4 14.6 4.3 14.5 8 C14.6 11.7 11.7 14.6 8 14.5 C4.3 14.6 1.4 11.7 1.5 8 C1.4 4.3 4.2 1.7 8 1.6 Z" fill="#17695D" stroke="#17695D" stroke-width="1.8"></path></svg>
+                  <div>说出 (a) 要做哪几件事<div style="font-size:13px;color:#5E5A55">昨天想通了</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px;line-height:1.6">
+                  <svg width="16" height="16" viewBox="0 0 16 16" style="margin-top:3px"><path d="M8 1.6 C11.8 1.4 14.6 4.3 14.5 8 C14.6 11.7 11.7 14.6 8 14.5 C4.3 14.6 1.4 11.7 1.5 8 C1.4 4.3 4.2 1.7 8 1.6 Z" fill="#FBF9F3" stroke="#B3402A" stroke-width="1.8"></path><circle cx="8" cy="8" r="3.1" fill="none" stroke="#B3402A" stroke-width="1.6"></circle></svg>
+                  <div>换上下限<div style="font-size:13px;color:#B3402A">昨天停在这里</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px;line-height:1.6;color:#4F483F">
+                  <svg width="16" height="16" viewBox="0 0 16 16" style="margin-top:3px"><path d="M9.5 1.7 C13.4 2.5 15 6 14.4 9.2 C13.7 12.9 10.2 14.8 7 14.4 C3.6 14 1.3 11 1.7 7.6 C2 4.4 4.6 1.9 8.3 1.5 C9.8 1.4 11 1.8 11.8 2.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-linecap="round"></path></svg>
+                  <div>换 dx、化简被积式</div>
+                </div>
+                <div style="display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px;line-height:1.6;color:#4F483F">
+                  <svg width="16" height="16" viewBox="0 0 16 16" style="margin-top:3px"><path d="M9.5 1.7 C13.4 2.5 15 6 14.4 9.2 C13.7 12.9 10.2 14.8 7 14.4 C3.6 14 1.3 11 1.7 7.6 C2 4.4 4.6 1.9 8.3 1.5 C9.8 1.4 11 1.8 11.8 2.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-linecap="round"></path></svg>
+                  <div>(b) 求出精确值</div>
+                </div>
+              </div>
+              <h2 style="margin:22px 0 8px;font-size:17px;line-height:28px;font-weight:700">这次翻到的</h2>
+              <div style="display:flex;flex-direction:column">
+                <div style="padding:8px 0;border-top:1px solid rgba(43,38,32,0.14)"><div style="font-size:13px;color:#5E5A55">10月6日 · 对话</div><div style="font-size:15px;line-height:1.5;font-weight:700">继续刷题 — Q9 做完</div></div>
+                <div style="padding:8px 0;border-top:1px solid rgba(43,38,32,0.14);border-bottom:1px solid rgba(43,38,32,0.14)"><div style="font-size:13px;color:#5E5A55">9月27日 · 别的书本</div><div style="font-size:15px;line-height:1.5;font-weight:700">FS 预习 — 也用过三角换元</div></div>
+              </div>
+            </aside>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2c 三颗球 ============ -->
+    <div id="2c" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:#2B2620;color:#FBF9F3;font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">2c</span>
+        <span style="font-size:18px;font-weight:700">三颗球 · 每种动作对应一件真在做的事</span>
+      </div>
+      <div data-screen-label="2c 三颗球" style="width:1280px;box-sizing:border-box;padding:40px 48px 48px;background-color:#E8E0CF;background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px);box-shadow:0 12px 40px rgba(60,45,25,0.14);display:flex;flex-direction:column;gap:32px">
+        <!-- 串起来 -->
+        <section style="position:relative;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);padding:22px 28px 26px;border:1px solid rgba(43,38,32,0.14);display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+            <span style="font-size:20px;font-weight:700">串起来：一次回答里，球跟着真实进度换动作</span>
+            <span style="font-size:13px;color:#5E5A55">自动播放</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;min-height:84px">
+            <span style="display:inline-block;width:81px;height:60px;position:relative">{{ demoBalls }}</span>
+            <span style="font-size:24px;line-height:1.4;font-weight:700;color:#2B2620">{{ demoPhrase }}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 0;align-items:center">
+            <sc-for list="{{ demoSteps }}" as="d" hint-placeholder-count="7">
+              <span style="display:flex;align-items:center;gap:0">
+                <span style="padding:2px 10px;font-size:14px;line-height:24px;font-weight:{{ d.weight }};color:{{ d.color }};border-bottom:{{ d.under }}">{{ d.label }}</span>
+                <sc-if value="{{ d.notLast }}"><span style="color:#7E7972;font-size:13px">→</span></sc-if>
+              </span>
+            </sc-for>
+          </div>
+        </section>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">
+          <sc-for list="{{ moves }}" as="m" hint-placeholder-count="7">
+            <section style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                <span style="font-size:20px;font-weight:700">{{ m.name }}</span>
+                <span style="font-size:13px;color:#5E5A55">{{ m.index }}</span>
+              </div>
+              <div style="height:118px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(43,38,32,0.14)">
+                <span style="display:inline-block;width:108px;height:80px;position:relative">{{ m.big }}</span>
+              </div>
+              <div style="font-size:15px;line-height:1.55;text-wrap:pretty">{{ m.what }}</div>
+              <div style="display:flex;align-items:center;gap:8px;min-height:28px">
+                <span style="display:inline-block;width:27px;height:20px;position:relative">{{ m.small }}</span>
+                <span style="font-size:14px;color:#5E5A55">{{ m.phrase }}</span>
+              </div>
+              <div style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:11px;line-height:1.5;color:#4F483F">{{ m.event }}</div>
+            </section>
+          </sc-for>
+          <section style="padding:18px;display:flex;flex-direction:column;gap:10px;border:1.5px dashed rgba(43,38,32,0.30)">
+            <span style="font-size:17px;font-weight:700">规则</span>
+            <span style="font-size:14px;line-height:1.6;color:#2B2620">动作只由服务端事件切换，不按时钟假装推进。</span>
+            <span style="font-size:14px;line-height:1.6;color:#2B2620">每个动作至少停 0.8 秒，避免一闪而过。</span>
+            <span style="font-size:14px;line-height:1.6;color:#2B2620">减少动态效果时，三颗球静止，只换文字。</span>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { step: 0 };
+  componentDidMount() { this.timer = setInterval(() => this.setState((s) => ({ step: (s.step + 1) % 7 })), 2600); }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  balls(kind, scale, key) {
+    const h = React.createElement;
+    const C = ["#B3402A", "#34507F", "#17695D"];
+    const base = { position: "absolute", left: 0, bottom: 0, width: 7, height: 7 };
+    const dot = (c, style, k) => h("span", { key: k, style: { ...base, borderRadius: 999, background: c, ...style } });
+    let kids;
+    if (kind === "think") {
+      const T = 2.6;
+      kids = C.map((c, i) => h("span", { key: i, style: { ...base, animation: `msc-bounce-x ${T}s linear infinite`, animationDelay: `${(-T * i) / 3}s` } },
+        h("i", { style: { display: "block", width: "100%", height: "100%", borderRadius: 999, background: c, transformOrigin: "50% 100%", animation: `msc-bounce-y ${T}s linear infinite`, animationDelay: `${(-T * i) / 3}s` } })));
+    } else if (kind === "read") {
+      kids = C.map((c, i) => dot(c, { left: i * 10, transformOrigin: "50% 100%", animation: "sw-read 1.5s ease-in-out infinite", animationDelay: `${i * 0.2}s` }, i));
+    } else if (kind === "orbit") {
+      kids = C.map((c, i) => dot(c, { animation: "sw-orbit 1.8s linear infinite", animationDelay: `${-0.6 * i}s` }, i));
+    } else if (kind === "open") {
+      kids = [dot(C[0], { animation: "sw-open-l 1.6s ease-in-out infinite" }, 0), dot(C[2], { animation: "sw-open-r 1.6s ease-in-out infinite" }, 2), dot(C[1], { transformOrigin: "50% 100%", animation: "sw-open-m 1.6s ease-in-out infinite", zIndex: 1 }, 1)];
+    } else if (kind === "draw") {
+      kids = [h("svg", { key: "t", width: 27, height: 20, viewBox: "0 0 27 20", style: { position: "absolute", left: 0, top: 0, overflow: "visible" } },
+        h("path", { d: "M3.5 16.5 Q13.5 -7.5 23.5 16.5", fill: "none", stroke: "#7E7972", strokeWidth: 0.9, strokeLinecap: "round", strokeDasharray: 40, style: { animation: "sw-trace 1.5s linear infinite" } })),
+        ...C.map((c, i) => dot(c, { animation: "sw-draw 1.5s linear infinite", animationDelay: `${-0.5 * i}s` }, i))];
+    } else if (kind === "swap") {
+      kids = [dot(C[2], { animation: "sw-swap-b 2s ease-in-out infinite" }, 2), dot(C[1], { transformOrigin: "50% 100%", animation: "sw-nod 2s ease-in-out infinite" }, 1), dot(C[0], { animation: "sw-swap-a 2s ease-in-out infinite", zIndex: 1 }, 0)];
+    } else {
+      kids = [dot(C[0], { animation: "sw-gather-l 2.2s cubic-bezier(.4,0,.2,1) infinite" }, 0), dot(C[2], { animation: "sw-gather-r 2.2s cubic-bezier(.4,0,.2,1) infinite" }, 2), dot(C[1], { animation: "sw-gather-m 2.2s cubic-bezier(.4,0,.2,1) infinite" }, 1)];
+    }
+    return h("span", { key, style: { position: "absolute", left: 0, top: 0, width: 27, height: 20, transform: `scale(${scale})`, transformOrigin: "0 0" } }, kids);
+  }
+
+  renderVals() {
+    const ICONS = {
+      pencil: ["M4.5 19.5 L5.3 14.8 L15.2 4.9 L19.1 8.8 L9.2 18.7 Z", "M13 7.2 L16.8 11"],
+      check: ["M6 3.2 L15.6 3 L19 6.3 L19.2 21 L6.1 20.8 Z", "M9 13.2 L11.6 15.7 L16 10.1"],
+      loop: ["M5 12.3 C5 8 8.2 5.1 12 5.1 C14.2 5.1 15.9 5.9 17.2 7.3", "M17.6 3.2 L17.6 7.6 L13.3 7.8", "M19 11.7 C19 16 15.8 18.9 12 18.9 C9.8 18.9 8.1 18.1 6.8 16.7", "M6.4 20.8 L6.4 16.4 L10.7 16.2"],
+      books: ["M4 4.2 L8.2 4 L8.3 20 L4.1 20.1 Z", "M10.2 6.1 L14.1 6 L14.2 20 L10.3 20.1 Z", "M16 5.4 L19.4 4.5 L21.9 19 L18.5 19.9 Z"],
+      chat: ["M4.2 6.8 C4.2 4.9 5.2 4.1 7 4.1 L18 4 C19.9 4 20.9 5 20.9 6.9 L20.8 12.9 C20.8 14.8 19.8 15.8 18 15.8 L10.2 15.9 L6.2 19.8 L6.6 15.8 C5.1 15.7 4.2 14.8 4.2 13 Z"],
+      me: ["M12 3.4 C16.8 3.3 20.6 7.2 20.5 12 C20.4 16.8 16.7 20.6 12 20.5 C7.2 20.6 3.4 16.7 3.5 12 C3.4 7.3 7.2 3.5 12 3.4 Z", "M8.6 14.3 C10.1 16.1 13.9 16.1 15.4 14.2", "M9.3 9.6 L9.3 10.4", "M14.7 9.6 L14.7 10.4"]
+    };
+    const NAV = [["做题", "pencil"], ["讲题检查", "check"], ["复习", "loop", 3], ["书架", "books"], ["聊天", "chat"], ["我的", "me"]];
+    const r = Math.round;
+    const squig = (w) => `M2 5 C${r(w * .15)} 1 ${r(w * .3)} 8 ${r(w * .5)} 4 C${r(w * .7)} 1 ${r(w * .85)} 7 ${w - 2} 3`;
+    const navShelf = NAV.map(([title, icon, badge]) => {
+      const on = title === "书架", qw = title.length * 19 + 8;
+      return { title, paths: ICONS[icon], active: on, badge: badge || 0, color: on ? "#2B2620" : "#6B6358", weight: on ? 700 : 400, sw: on ? 2 : 1.7, qw, q: squig(qw) };
+    });
+
+    const navSolve = NAV.map(([title, icon, badge]) => {
+      const on = title === "做题", qw = title.length * 19 + 8;
+      return { title, paths: ICONS[icon], active: on, badge: badge || 0, color: on ? "#2B2620" : "#6B6358", weight: on ? 700 : 400, sw: on ? 2 : 1.7, qw, q: squig(qw) };
+    });
+    const RECENT = [
+      ["继续刷题", "books", true], ["配方法求顶点", "pencil"], ["静摩擦力为什么向前", "pencil"], ["Q6 第一句怎么翻译", "books"],
+      ["光合作用讲给你听", "check"], ["肾脏循环与体内平衡", "chat"], ["T 分布假设检验", "books"], ["斜面支持力分解", "pencil"],
+      ["化学平衡怎么移动", "check"], ["底数相同能直接加吗", "pencil"]
+    ];
+    const recents = RECENT.map(([title, icon, on]) => ({ title, paths: ICONS[icon], color: on ? "#2B2620" : "#4F483F", weight: on ? 700 : 400 }));
+    const q = (n, s) => ({ n: "Q" + n, done: s === "d", stuck: s === "s",
+      border: s === "s" ? "1.8px solid #B3402A" : s === "d" ? "1.5px solid rgba(43,38,32,0.30)" : "1.5px solid rgba(43,38,32,0.30)",
+      bg: s === "s" ? "#FBF9F3" : s === "d" ? "#FBF9F3" : "transparent", weight: s === "s" ? 700 : 400, ink: s === "s" ? "#B3402A" : s === "d" ? "#2B2620" : "#6B6358" });
+    const papers = [
+      { name: "9709/35/M/J/26", meta: "放进来 10月2日 · 10 题", qs: [q(1), q(2, "d"), q(3), q(4), q(5, "d"), q(6, "d"), q(7), q(8), q(9, "d"), q(10, "s")] },
+      { name: "9709/32/O/N/25", meta: "放进来 9月20日 · 11 题", qs: [q(1, "d"), q(2, "d"), q(3, "d"), q(4, "s"), q(5, "d"), q(6), q(7), q(8), q(9), q(10), q(11)] }
+    ];
+    const chats = [
+      { title: "继续刷题", when: "昨天" },
+      { title: "Q6 第一句怎么翻译", when: "10月3日" },
+      { title: "O/N/25 Q4 部分分式", when: "9月24日" },
+      { title: "P3 考点过一遍", when: "9月20日" }
+    ];
+    const trail = [
+      { kind: "这本的记忆", what: "9709 P3 复习", found: "上次停在 Q10；Q6 卡在翻译第一句" },
+      { kind: "卷子", what: "9709/35/M/J/26 第 14 页", found: "Q10 原题" },
+      { kind: "旧对话", what: "10月6日「继续刷题」", found: "Q2、Q5、Q6、Q9 做完" }
+    ];
+
+    const U = (u) => 50 + (u / 1.7) * 380, Xv = (x) => 168 - (x / 2.2) * 150;
+    let d = "";
+    for (let k = 0; k <= 80; k++) { const u = (Math.PI / 2) * (k / 80); d += (k ? " L" : "M") + U(u).toFixed(1) + " " + Xv(2 * Math.sin(u)).toFixed(1); }
+    const sine = { d, halfX: U(Math.PI / 2).toFixed(1), y1: Xv(1).toFixed(1), y2: Xv(2).toFixed(1), y1t: (Xv(1) + 5).toFixed(1), y2t: (Xv(2) + 5).toFixed(1) };
+
+    const MOVES = [
+      { kind: "read", name: "读题", phrase: "读题…", what: "三颗球从左到右依次跳一下，像在一行一行往下读。", event: "请求已收到 → 识别题目 / 第一个 thinking 之前" },
+      { kind: "orbit", name: "翻找", phrase: "翻这本的记忆…", what: "三颗球绕成一圈，像在翻一叠纸。翻记忆、翻旧对话都用它。", event: "tool_call: memory_read · search_chats" },
+      { kind: "open", name: "打开卷子", phrase: "打开 9709/35/M/J/26…", what: "叠在一起的球向两边摊开，中间那颗被抬起来，像翻开一页。", event: "tool_call: open_paper" },
+      { kind: "think", name: "想", phrase: "想一想…", what: "现在的碰撞：队尾滚过去撞上队伍，最前面那颗翻回队尾。", event: "thinking 事件（现有）" },
+      { kind: "draw", name: "画图", phrase: "画图…", what: "球一颗接一颗沿着抛物线走过去，身后留下一道铅笔线。", event: "流里读到 <diagram>，直到 </diagram>" },
+      { kind: "swap", name: "对一对", phrase: "对一对你写的…", what: "两边的球交换位置，中间那颗点一下头，像把两份东西放在一起比。", event: "学生交了一步，本轮会给出 node-evaluation" },
+      { kind: "gather", name: "写好了", phrase: "", what: "三颗球聚到中间，合成一颗，然后让位给回答的第一个字。", event: "第一个回答字（现有 msc-dots-gather）" }
+    ];
+    const moves = MOVES.map((m, i) => ({ ...m, index: String(i + 1).padStart(2, "0"), big: this.balls(m.kind, 4, "b" + i), small: this.balls(m.kind, 1, "s" + i), phrase: m.phrase || "（直接出字）" }));
+
+    const SEQ = [
+      ["read", "读题…"], ["orbit", "翻这本的记忆…"], ["orbit", "在旧对话里找「Q10」…"], ["open", "打开 9709/35/M/J/26…"], ["think", "想一想…"], ["draw", "画图…"], ["gather", "好，接着做 Q10。"]
+    ];
+    const step = this.state.step;
+    const demoSteps = SEQ.map(([k, p], i) => ({ label: p.replace("…", ""), weight: i === step ? 700 : 400, color: i === step ? "#2B2620" : "#6B6358", under: i === step ? "2px solid #2B2620" : "2px solid transparent", notLast: i < SEQ.length - 1 }));
+
+    return {
+      navShelf, navSolve, recents, papers, chats, trail, sine, moves,
+      demoBalls: this.balls(SEQ[step][0], 3, "demo" + step),
+      demoPhrase: SEQ[step][1],
+      demoSteps,
+      checkBalls: React.createElement("span", { style: { display: "inline-block", width: 27, height: 20, position: "relative" } }, this.balls("swap", 1, "chk"))
+    };
+  }
+}
+</script>
+</body>
+</html>

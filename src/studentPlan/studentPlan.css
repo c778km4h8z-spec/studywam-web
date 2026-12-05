@@ -1,0 +1,31 @@
+.student-plan { max-width: 48rem; width: 100%; margin: 1rem auto; padding: 1.2rem; color: var(--ink); background: var(--vellum); border: 1px solid var(--edge); border-radius: var(--radius); box-sizing: border-box; }
+.student-plan form, .student-plan-fields { display: grid; gap: 1rem; }
+.student-plan label { display: grid; gap: .4rem; min-width: 0; }
+.student-plan input:not([type=checkbox]), .student-plan select, .student-plan textarea { width: 100%; min-height: 44px; padding: .6rem; border-radius: var(--radius); border: 1px solid var(--edge); background: var(--paper, transparent); color: inherit; font: inherit; box-sizing: border-box; }
+.student-plan textarea { min-height: 80px; resize: vertical; }
+.student-plan fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.student-plan-subjects { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+.student-plan-subjects label, .student-plan label.student-plan-check { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.student-plan-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.student-plan :is(button, input, select, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.student-plan legend { margin-bottom: .5rem; }
+.student-plan [role=alert] { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .student-plan { padding: .8rem; } .student-plan-actions button { flex: 1 1 auto; min-height: 44px; } }
+.student-plan-note { margin: .5rem 0; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+
+/* 学习计划：间距、按下态、空态。 */
+.student-plan { padding: 1.35rem; margin: 1.15rem auto; }
+.student-plan form,
+.student-plan-fields { gap: 1.15rem; }
+.student-plan label { gap: .55rem; }
+.student-plan-subjects { gap: .75rem 1.1rem; }
+.student-plan-subjects label,
+.student-plan label.student-plan-check { gap: .6rem; min-height: var(--tap); }
+.student-plan-actions { gap: .65rem; margin-top: 1.15rem; }
+.student-plan legend { margin-bottom: .65rem; }
+.student-plan .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.student-plan button:not(:disabled):active,
+.student-plan-actions button:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

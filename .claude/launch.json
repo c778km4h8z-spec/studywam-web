@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "studywam-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "memory-acceptance",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--experimental-strip-types",
+        "test/browser/memory-app-server.ts"
+      ],
+      "port": 5196,
+      "url": "http://127.0.0.1:5196"
+    },
+    {
+      "name": "thinking-acceptance",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--experimental-strip-types",
+        "test/browser/thinking-app-server.ts"
+      ],
+      "port": 5198,
+      "url": "http://127.0.0.1:5198"
+    },
+    {
+      "name": "a4-acceptance",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--experimental-strip-types",
+        "test/browser/a4-app-server.ts"
+      ],
+      "port": 5197,
+      "url": "http://127.0.0.1:5197"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+.paper-batch-result { width: min(760px,100%); margin-inline: auto; }
+.paper-batch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--strip-compact-row-min-height, calc(var(--strip) + 11px));
+  margin-bottom: 20px;
+}
+.paper-batch-header > div:first-child { display: flex; align-items: center; gap: 12px; }
+.paper-batch-header h2, .paper-batch-header p { margin: 0; }
+.paper-batch-header .msc-image-preview-row { max-width: 96px; }
+.paper-batch-result .msc-batch-check-result { display: block; padding: 28px 20px; border: 0; background-color: var(--notebook); background-image: repeating-linear-gradient(to bottom,transparent 0 27px,var(--notebook-line) 27px 28px); background-position: 0 28px; }
+.paper-batch-result .msc-batch-check-title { font-size: 22px; line-height: 28px; margin-bottom: 28px; }
+.paper-batch-result .msc-batch-check-list { background: transparent; border: 0; display: block; }
+.paper-batch-result .msc-batch-check-item { width: 100%; position: relative; display: grid; grid-template-columns: minmax(0,1fr) 24px; gap: 0 12px; padding: 0 0 28px 18px; min-height: 84px; border: 0; line-height: 28px; }
+.paper-batch-result .msc-batch-check-item > span:first-child { font-size: 18px; font-weight: 700; grid-column: 1; }
+.paper-batch-result .msc-batch-check-item::before { content: ""; width: 8px; height: 8px; background: var(--zhu); border: 1.5px solid var(--zhu); border-radius: var(--radius-own); position: absolute; left: 0; top: 8px; }
+.paper-batch-result .msc-batch-check-item.is-uncertain::before { background: transparent; border-color: var(--pencil); }
+.paper-batch-result .msc-batch-check-item.is-uncertain { color: var(--ink-soft); }
+.paper-batch-result .msc-batch-check-status { grid-column: 1; grid-row: 2; justify-content: space-between; gap: 0 8px; font-size: 14px; line-height: 28px; }
+.paper-batch-result .msc-batch-check-item > svg { grid-column: 2; grid-row: 1; margin-top: 6px; }
+.paper-batch-result .msc-batch-check-item.is-done { background: transparent; }
+@media (hover: hover) { .paper-batch-result .msc-batch-check-item:hover { background: transparent; } }
+.paper-batch-result .msc-batch-check-uncertain, .paper-batch-result .msc-batch-check-unreadable { padding: 0; margin-top: 28px; border: 0; display: block; }
+.paper-batch-result .msc-batch-check-uncertain-title, .paper-batch-result .msc-batch-check-unreadable-title { font-size: 17px; line-height: 28px; }
+.paper-batch-result .msc-batch-check-remainder { color: var(--ink-soft); font-size: 14px; line-height: 28px; margin: 0 0 28px; }
+.paper-batch-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 56px; }
+.paper-batch-result .msc-batch-check-feedback { text-decoration: underline dotted; text-underline-offset: 5px; border: 0; }
+
+/* 嵌在老师回复里（HomeworkCheckBlock）：不再是整屏面板，只有一行照片数和一层标题；手机上标题不折成两行大字。 */
+.paper-batch-result.is-embedded { width: 100%; }
+.paper-batch-result.is-embedded .paper-batch-header { margin-bottom: 4px; }
+.paper-batch-result.is-embedded .paper-batch-header .paper-meta { font-size: 13px; line-height: 20px; }
+.paper-batch-result.is-embedded .msc-batch-check-result { padding: 12px 0 0; background-image: none; }
+.paper-batch-result.is-embedded .msc-batch-check-title { font-size: 18px; line-height: 26px; margin-bottom: 4px; }
+.paper-batch-result.is-embedded .msc-batch-check-item { padding-bottom: 16px; min-height: 0; }
+.paper-batch-result.is-embedded .paper-batch-actions { margin-top: 20px; }

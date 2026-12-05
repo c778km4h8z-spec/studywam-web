@@ -1,0 +1,11 @@
+.msc-teacher-due {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.msc-teacher-due p {
+  margin: 0;
+}

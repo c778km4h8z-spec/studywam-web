@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- interactive-widget=overlays-content（仅 Chromium 认）：软键盘不挤 layout viewport，由 src/pwa/keyboardViewport.ts 按可视高度和键盘占位缩短外壳（见 test/keyboard-viewport.test.ts）。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#101314" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="StudyWAM" />
+    <title>StudyWAM｜AI 引导做题、追问与讲题检查</title>
+    <meta name="description" content="StudyWAM 是帮助学生把题目想明白的 AI 学习工具。支持拍照或输入题目，在多轮对话中继续追问、补充图片，查找作业中的错题，并通过讲题检查获得反馈，整理错题与学习卡片。" />
+    <link rel="canonical" href="https://studywam.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StudyWAM" />
+    <meta property="og:title" content="StudyWAM｜AI 引导做题、追问与讲题检查" />
+    <meta property="og:description" content="StudyWAM 是帮助学生把题目想明白的 AI 学习工具。支持拍照或输入题目，在多轮对话中继续追问、补充图片，查找作业中的错题，并通过讲题检查获得反馈，整理错题与学习卡片。" />
+    <meta property="og:url" content="https://studywam.com/" />
+    <meta property="og:image" content="https://studywam.com/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="StudyWAM｜AI 引导做题、追问与讲题检查" />
+    <meta name="twitter:description" content="StudyWAM 是帮助学生把题目想明白的 AI 学习工具。支持拍照或输入题目，在多轮对话中继续追问、补充图片，查找作业中的错题，并通过讲题检查获得反馈，整理错题与学习卡片。" />
+    <meta name="twitter:image" content="https://studywam.com/icon-512.png" />
+    <meta name="twitter:image:width" content="512" />
+    <meta name="twitter:image:height" content="512" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

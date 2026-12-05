@@ -1,0 +1,20 @@
+{
+  "total": 89,
+  "files": {
+    "cloudflare/compat/_lib/card-jobs.ts": 4,
+    "cloudflare/compat/_lib/practice-jobs.ts": 6,
+    "shared/batchCheck.ts": 3,
+    "shared/billing.ts": 11,
+    "shared/cardGeneration.ts": 9,
+    "shared/chatgptSubmission.ts": 2,
+    "shared/collectStudyStream.ts": 1,
+    "shared/learningMemory.ts": 15,
+    "shared/practiceGeneration.ts": 22,
+    "shared/productMode.ts": 2,
+    "shared/providerTokenBilling.ts": 2,
+    "shared/questionDiscovery.ts": 2,
+    "shared/solveReply.ts": 1,
+    "shared/studyAnswerText.ts": 4,
+    "shared/studyStreaming.ts": 5
+  }
+}

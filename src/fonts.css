@@ -1,0 +1,23 @@
+/* 自托管字体；Fontsource 的 @font-face 使用 font-display: swap。
+   不对 .katex 或其子元素设置字体：数学排版继续由 KaTeX 的字体规则控制。 */
+@import "@fontsource/kalam/latin-400.css";
+@import "@fontsource/kalam/latin-700.css";
+@import "@fontsource/zcool-kuaile/400.css";
+
+/* 尺寸接近的系统回退：swap 过渡时减少 FOUT 行盒跳动（P044）。 */
+@font-face {
+  font-family: "Kalam Fallback";
+  src: local("Segoe Print"), local("Comic Sans MS"), local("cursive");
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "ZCOOL KuaiLe Fallback";
+  src: local("PingFang SC"), local("Noto Sans SC"), local("sans-serif");
+  size-adjust: 98%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}

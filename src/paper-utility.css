@@ -1,0 +1,52 @@
+/* 未提供独立画板的页面只复用既有纸面、铅笔结构与水笔动作。 */
+.paper-utility-page { min-width: 0; color: var(--ink); }
+.paper-utility-page :is(.subscription-title,.subscription-section-title,.msc-backup-heading h2,.msc-history-group-title,.msc-report-letter-heading h2,.msc-memory-page h1,.payment-admin-header h1) {
+  position: relative;
+  padding-bottom: 14px;
+  line-height: 1.5;
+}
+.paper-utility-page :is(.subscription-card,.msc-cloud-backup,.msc-backup-actions > section,.msc-report-letter,.payment-admin-order) {
+  position: relative;
+  background: var(--vellum);
+  padding: 24px;
+  border-radius: var(--radius);
+}
+.paper-utility-page .subscription-card { border: 1.8px solid var(--rule); }
+.paper-utility-page .subscription-card.selected { border-color: var(--ink); }
+.paper-utility-page :is(.subscription-card, .payment-admin-order-actions button, .payment-admin-header-actions button) {
+  box-sizing: border-box;
+}
+.paper-utility-page :is(.subscription-card, .payment-admin-order-actions button, .payment-admin-header-actions button):active:not(:disabled) {
+  border-width: 1.8px;
+}
+@media (hover: hover) {
+  .paper-utility-page :is(.subscription-card, .payment-admin-order-actions button, .payment-admin-header-actions button):hover:not(:disabled) {
+    border-width: 1.8px;
+  }
+}
+.paper-utility-page :is(.msc-history-group,.msc-memory-group) {
+  padding: 28px 20px;
+  background-color: var(--notebook);
+  background-image: repeating-linear-gradient(to bottom,transparent 0 27px,var(--notebook-line) 27px 28px);
+  background-position: 0 28px;
+}
+.paper-utility-page .msc-memory-row { padding-block: 14px; border: 0; }
+.paper-utility-page .msc-memory-content { line-height: 28px; }
+.paper-utility-page .msc-memory-meta { color: var(--pencil-text); }
+.paper-utility-page .msc-memory-source { min-height: 44px; }
+.paper-utility-page .msc-backup-summary { background: var(--notebook); }
+.paper-utility-page .msc-history-view-tab { min-height: 46px; border-radius: var(--radius); }
+.paper-utility-page .msc-history-view-tab.active { background: transparent; color: var(--ink); text-decoration: underline wavy; text-underline-offset: 7px; }
+.paper-utility-page .msc-report-letter-list > li { background: var(--notebook); }
+.paper-utility-page .payment-admin-order-actions button { min-height: 44px; border: 1.8px solid var(--edge); border-radius: var(--radius-hand); }
+.paper-utility-page .payment-admin-order-actions button.approve { color: var(--action-ink); background: var(--action); }
+.paper-utility-page .payment-admin-order-actions button.reject { color: var(--ink); background: var(--vellum); }
+.paper-utility-page :is(.payment-admin-header-actions button,.payment-admin-toolbar select) { min-height: 44px; border-radius: var(--radius-hand); }
+@media (max-width: 480px) {
+ .paper-utility-page :is(.subscription-card,.msc-cloud-backup,.msc-backup-actions > section,.msc-report-letter,.payment-admin-order) { padding: 20px; }
+ .paper-utility-page :is(.msc-history-group,.msc-memory-group) { padding-inline: 14px; }
+ .paper-utility-page .msc-memory-header { flex-wrap: wrap; }
+}
+.paper-utility-page :is(.payment-admin-summary,.payment-admin-order-amount,.payment-admin-instant-tag,.payment-admin-advance-tag) { color: var(--ink); }
+
+.paper-utility-page :is(h1,h2) > .paper-squiggle { position: absolute; left: 0; bottom: 0; max-width: 100%; }

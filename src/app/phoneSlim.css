@@ -1,0 +1,337 @@
+/* 2026-10-17 手机瘦身（参考 Claude App）：只改手机布局，宽屏不变。最后加载，覆盖前面各层。
+ * 一屏挤不下的控件收进面板：学科切换收成一个小标签（点开选学科），输入框的深度思考 / 上网开关收进「+」。 */
+
+/* 宽屏：学科照旧整行平铺，「+」与学科小标签不出现。 */
+.msc-subject-chip,
+.msc-composer-tools-trigger { display: none; }
+
+@media (max-width: 560px) {
+  /* 1. 顶栏一行：菜单、新题、小字号字标，学科小标签靠右。 */
+  .msc-app > .msc-main-column > .msc-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(4px + var(--msc-safe-top)) max(12px, var(--msc-safe-right)) 4px max(6px, var(--msc-safe-left));
+  }
+  .msc-app .msc-title-row { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+  .msc-app .msc-mobile-menu, .msc-app .msc-mobile-new { width: 44px; height: 44px; }
+  .msc-app .msc-mobile-brand .paper-wordmark { font-size: 19px; }
+  .msc-app .msc-header-controls { flex: 0 0 auto; margin: 0; padding: 0; overflow: visible; }
+  .msc-app .msc-header-controls:empty { display: none; }
+  .msc-app .msc-subject-row { margin: 0; flex-wrap: nowrap; }
+  .msc-app .msc-subject-row > .msc-subject-pill { display: none; }
+  .msc-app .msc-subject-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-own);
+    background: var(--vellum);
+    color: var(--ink);
+    font: 600 14px/1 var(--ui);
+  }
+
+  /* 2. 首页像 Claude：问候在上，「摊在桌上的」在中间，提问框（连同模式切换）压在屏幕底部；
+   *    内容多时提问框吸底，其余内容在它上面滚动。提问纸的外框在手机上拆掉（display: contents）。 */
+  .msc-app .paper-solve-page .msc-welcome-scroll.is-empty:has(> .msc-welcome-copy > .paper-home-sheet) {
+    display: flex; flex-direction: column; justify-content: flex-start; padding: 8px 4px 0;
+  }
+  .msc-app .paper-solve-page .msc-welcome-copy:has(> .paper-home-sheet) {
+    display: flex; flex-direction: column; flex: 1 0 auto; margin: 0; transform: none;
+  }
+  .msc-app .paper-solve-page .msc-welcome-copy > .paper-home-sheet { display: contents; }
+  .msc-app .paper-solve-page .msc-welcome-copy > .paper-home-sheet > svg { display: none; }
+  .msc-app .paper-solve-page .paper-home-sheet > .paper-meta { order: 0; margin: 4px 8px 0; font-size: 12px; }
+  .msc-app .paper-solve-page .msc-welcome-copy .paper-home-sheet > h2 { order: 0; margin: 0 8px 4px; font-size: 24px; line-height: 1.3; }
+  .msc-app .paper-solve-page .msc-welcome-copy > :is(.paper-pencil-wave, .paper-desk-title, .paper-desk-notes) { order: 1; }
+  .msc-app .paper-solve-page .msc-welcome-copy > .paper-pencil-wave { display: none; }
+  .msc-app .paper-solve-page .msc-welcome-copy > .paper-desk-title { margin: 16px 8px 10px; font-size: 18px; }
+  .msc-app .paper-solve-page .paper-home-sheet > .msc-home-composer {
+    order: 2; position: sticky; bottom: 0; z-index: 2; margin-top: auto;
+    padding: 12px 0 max(8px, var(--msc-composer-bottom-pad, var(--msc-keyboard-safe-bottom, var(--msc-safe-bottom))));
+    background: linear-gradient(to bottom, transparent, var(--paper) 14px);
+  }
+
+  /* 3. 输入框：两行高，工具只剩图标；「发送」变成圆形箭头。按钮都不小于 44px（审计触控区）。 */
+  .paper-solve-page .msc-home-composer-input { min-height: 56px; padding: 10px 12px 4px; font-size: 16px; line-height: 26px; }
+  .paper-solve-page .msc-home-composer-toolbar { padding: 2px 6px 6px; gap: 4px; flex-wrap: nowrap; }
+  .msc-home-composer .msc-home-composer-tools > .msc-thinking-toggle:not(.is-on),
+  .msc-home-composer .msc-home-composer-tools > .msc-search-toggle:not(.is-on) { display: none; }
+  .msc-home-composer .msc-home-composer-tools > :is(.msc-thinking-toggle, .msc-search-toggle) { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+  .msc-home-tool-button, .msc-home-composer .msc-voice-input-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+  .msc-app .msc-composer-tools-trigger {
+    order: -1;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+  }
+  .paper-solve-page .msc-home-send {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-own);
+    font-size: 0;
+  }
+  .paper-solve-page .msc-home-send > svg { width: 18px; height: 18px; }
+
+  /* 「+」面板里开关带名字，整行可点。 */
+  .msc-composer-tools-sheet { display: grid; gap: 4px; }
+  .msc-composer-tools-sheet > :is(.msc-thinking-toggle, .msc-search-toggle) {
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: var(--btn-h-touch, 46px);
+    padding: 0 10px;
+    border-color: transparent;
+    font-size: 14px;
+  }
+  .msc-composer-tools-sheet > .is-on { border-color: var(--ink); }
+  .msc-composer-tools-sheet :is(.msc-thinking-toggle-label, .msc-search-toggle-label) { display: inline; }
+}
+
+/* 4. 队友对话：打开一个对话时，它自己的标题行就是顶栏（返回、名字、操作一行），应用顶栏让开；回到列表再出现。 */
+@media (max-width: 767px) {
+  /* 主页上的老师对话（data-pane="teacher"）有自己的顶栏和返回行，应用顶栏保留。 */
+  :root[data-mates-view="pane"][data-mates-teacher="false"] .msc-app > .msc-main-column > .msc-header { display: none; }
+  .msc-app .msc-mates-page[data-view="pane"]:not([data-pane="teacher"]) { padding-top: var(--msc-safe-top); }
+  .msc-app .msc-mates-chat-head { justify-content: flex-start; gap: 4px; min-height: 48px; }
+  .msc-app .msc-mates-chat-head .msc-mates-back.is-icon { flex: 0 0 auto; justify-content: center; width: 44px; min-height: 44px; color: var(--ink); }
+  .msc-app .msc-mates-pill { min-width: 0; min-height: 44px; padding: 0 12px 0 6px; border: 0; background: none; }
+  .msc-app .msc-mates-pill strong { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+  .msc-app .msc-mates-pill .msc-speaker-badge { width: 28px; height: 28px; }
+  .msc-app .msc-mates-chat-actions { position: static; margin-left: auto; transform: none; gap: 0; }
+  .msc-app .msc-mates-chat-actions .msc-btn, .msc-app .msc-mates-chat-actions .msc-btn-ghost { min-width: 46px; width: 46px; min-height: 46px; height: 46px; padding: 0; border-color: transparent; background: none; }
+
+  /* 输入条：一行圆角框，图标按钮不带边框。 */
+  .msc-app .msc-teammates-composer { align-items: center; gap: 2px; padding: 4px 6px; border-width: 1px; border-radius: var(--radius-own); }
+  .msc-app .msc-teammates-composer textarea { min-height: 44px; padding: 6px 4px; line-height: 1.5; }
+  .msc-app .msc-teammates-composer .msc-btn, .msc-app .msc-teammates-composer .msc-search-toggle, .msc-app .msc-teammates-composer .msc-voice-input-button {
+    width: 46px; min-width: 46px; height: 46px; min-height: 46px; padding: 0; border-color: transparent; background: none;
+  }
+  .msc-app .msc-teammates-composer .msc-search-toggle.is-on { color: var(--ink); background: var(--notebook); }
+  .msc-app .msc-teammates-composer .msc-search-toggle-label { display: none; }
+  .msc-app .msc-teammates-composer > .msc-btn-primary { border-radius: var(--radius-own); background: var(--action); color: var(--action-ink, #fff); }
+  .msc-app .msc-teammates-composer > .msc-btn-primary:disabled { background: var(--rule); color: var(--ink-faint); }
+}
+/* The back arrow is hidden only where the page is two columns: /mates from 768px, home from 1024px (home stays single-column up to
+ * 1023px, so tablets in portrait keep the arrow). Keep in step with HOME_SINGLE_COLUMN_QUERY / PAGE_SINGLE_COLUMN_QUERY. */
+@media (min-width: 768px) {
+  .msc-app .msc-mates-page:not(.msc-home-page) .msc-mates-back.is-icon { display: none; }
+}
+@media (min-width: 1024px) {
+  .msc-app .msc-mates-page .msc-mates-back.is-icon { display: none; }
+}
+
+/* iPad 竖屏主页单栏（768–1023）：与 paneHistory.ts HOME_SINGLE_COLUMN_QUERY 及 desktop-shell tablet 块对齐，返回箭头必须与 JS narrow 一致。 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .msc-app .msc-home-page[data-view="pane"] .msc-mates-chat-head .msc-mates-back.is-icon {
+    display: inline-flex;
+  }
+  .msc-app .msc-home-page[data-view="pane"] > .msc-mates-pane > .msc-mates-back:not(.is-icon) {
+    display: inline-flex;
+  }
+}
+
+/* 5. 做题进行中、讲题检查：顶栏已有「新题 +」和学科小标签，页面里不再重复「退出」、「数学 · 做题助手」、轮数用时和
+ *    「数学 · 讲题检查」；老师 / 队友切换和「…」上移成一行，对话区更高。重做的「下一题」仍保留。 */
+@media (max-width: 1023px) {
+  .msc-app .msc-solve-page .msc-session-back.is-exit { display: none; }
+}
+@media (max-width: 560px) {
+  .msc-app .msc-solve-page .msc-session-header .msc-session-title,
+  .msc-app .msc-explain-page > .msc-session-header > .msc-label { display: none; }
+  .msc-app .msc-solve-page .msc-session-header-start:not(:has(> :not(.msc-session-title, .is-exit))) { display: none; }
+  .msc-app .msc-solve-page.is-active > .msc-session-header { align-items: center; gap: 8px; min-height: 0; padding-block: 4px; }
+  .msc-app .msc-explain-page > .msc-session-header:not(:has(> :not(.msc-label))) { display: none; }
+  .msc-app .msc-explain-page > .msc-session-header { justify-content: flex-end; min-height: 0; }
+}
+
+/* 6. 主页老师对话（手机 / 竖屏平板，≤1023px，断点与 HOME_SINGLE_COLUMN_QUERY（teammates/paneHistory.ts）一致）：
+ *    老师在屏幕上时，应用顶栏就是老师的标题行：☰、+、正中「老师」（复习中下面一行小字「复习 x/y · 先停」）、右上「…」。
+ *    顶栏里的 .msc-header-pane-slot 由 SolvePage 用 portal 填（AppShell + headerSlot.tsx）；窗格里原来的标题行在这个状态下隐藏，
+ *    没有返回箭头（回列表靠 ☰ → 「主页」和手机返回键）。其它情况插槽整个不显示，宽屏（≥1024px）永远不显示。
+ *    「…」在插槽和窗格标题行里各渲染一份，靠 display: none 只留一份（隐藏的那份不进无障碍树）。 */
+.msc-header-pane-slot { display: none; }
+@media (max-width: 1023px) {
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-title-row { position: relative; flex: 1 1 auto; min-width: 0; }
+  /* 字标换成只给读屏的标题（不再占位），顶栏里不显示 StudyWAM。 */
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-mobile-brand {
+    position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-header-pane-slot {
+    display: block; position: absolute; inset: 0; pointer-events: none;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page > .msc-session-header { display: none; }
+  .msc-header-pane-slot-content { position: relative; height: 100%; }
+  .msc-header-pane-slot-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    width: max-content; max-width: calc(100% - 200px); min-height: 44px; box-sizing: border-box;
+    pointer-events: auto;
+  }
+  .msc-header-pane-slot-center > .msc-teacher-byline { max-width: 100%; font-size: 17px; line-height: 1.2; }
+  .msc-header-pane-slot-actions { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: auto; }
+  /* 第二行小字：「先停」点击区 44px 高，用负外边距不撑高顶栏。 */
+  .msc-header-pane-slot-center > .msc-review-chat-bar.is-slot { padding: 0; gap: 2px; white-space: nowrap; font-size: 12px; line-height: 14px; }
+  .msc-header-pane-slot-center > .msc-review-chat-bar.is-slot .msc-btn { min-height: 46px; margin-block: -16px; padding-inline: 8px; }
+  /* 复习出错：错误和「重试」在对话区顶部占一行，只在出错时出现。 */
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .msc-review-chat-bar.is-top-error {
+    display: flex; flex: 0 0 auto; justify-content: flex-start; padding: 4px 12px;
+  }
+}
+
+/* 7. 单栏老师对话的横线纸左右铺满到屏幕边缘（含安全区），文字保持原来的左右留白；输入框仍是圆角卡片，两边留白不变。
+ *    做法：这个状态下 main 的左右外边距和内边距归零，.paper-solve-page 的内边距也是 0，对话列与视口自然是整屏宽（不用负外边距：
+ *    对话列是 overflow: hidden，伸出去的部分会被裁掉）。原来的留白（--msc-safe-bleed-l / -r）分两处补回：
+ *    滚动区的内边距（文字位置不变，右侧再加 10px），以及纸以外的各个子元素（输入框、额度提示、错误行、总结面板、旁支入口、重做布局里的同类）各自的左右外边距。 */
+@media (max-width: 1023px) {
+  :root[data-home-view="pane"][data-home-pane="teacher"][data-solve-active][data-solve-active] .msc-app {
+    --msc-safe-bleed-pad: 2px; /* main 自己的左右内边距 */
+    --msc-safe-bleed-l: calc(max(16px, var(--msc-safe-left)) + var(--msc-safe-bleed-pad));
+    --msc-safe-bleed-r: calc(max(16px, var(--msc-safe-right)) + var(--msc-safe-bleed-pad));
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"][data-solve-active][data-solve-active] .msc-app .msc-page.msc-page-session {
+    margin-inline: 0; padding-inline: 0;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active {
+    padding-inline: 0;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active .msc-conversation-scroll {
+    padding-left: var(--msc-safe-bleed-l, 18px); padding-right: calc(10px + var(--msc-safe-bleed-r, 18px));
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active .msc-conversation-column > :not(.msc-conversation-viewport),
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active > :not(.msc-conversation-column, .msc-redo-layout, .msc-session-header),
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active .msc-redo-layout > :not(.msc-conversation-column) {
+    margin-inline: var(--msc-safe-bleed-l, 18px) var(--msc-safe-bleed-r, 18px);
+  }
+  /* 输入框等原本是 width: min(100%, …) + 居中：加了外边距后改成拉满剩余宽度，否则会溢出并被居中回 0。 */
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active .msc-conversation-column > :not(.msc-conversation-viewport) {
+    width: auto; align-self: stretch;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page.is-active .msc-conversation-viewport > .msc-jump-to-latest {
+    margin-right: var(--msc-safe-bleed-r, 18px);
+  }
+}
+/* S7：气泡视图不再是横线纸，滚动区两侧留白与输入条一致（12px），不跟纸的铺满留白（--msc-safe-bleed-*）走。 */
+@media (max-width: 1023px) {
+  /* 当前段为空（页面没有 is-active）时也一样：main 与页面不再加左右内边距，留白只由下面的 12px 决定。 */
+  :root[data-home-view="pane"][data-home-pane="teacher"][data-teacher-bubbles] .msc-app #msc-workspace-content { margin-inline: 0; padding-inline: 0; }
+  :root[data-home-view="pane"][data-home-pane="teacher"][data-teacher-bubbles] .msc-app .msc-home-teacher .paper-solve-page { padding-inline: 0; }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles .msc-conversation-scroll {
+    padding-left: 12px; padding-right: 12px;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles > :not(.msc-conversation-viewport, .msc-chat-composer) {
+    margin-inline: 12px;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles > .msc-chat-composer.msc-composer {
+    margin-inline: 12px; width: auto; align-self: stretch;
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles .msc-conversation-viewport > .msc-jump-to-latest {
+    margin-right: 0;
+  }
+}
+/* S7 slim：左右 12px 与气泡列对齐（含安全区），避免输入条比气泡更贴边。 */
+@media (max-width: 560px) {
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles .msc-conversation-scroll {
+    padding-left: max(12px, var(--msc-safe-left));
+    padding-right: max(12px, var(--msc-safe-right));
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles > :not(.msc-conversation-viewport, .msc-chat-composer) {
+    margin-left: max(12px, var(--msc-safe-left));
+    margin-right: max(12px, var(--msc-safe-right));
+  }
+  :root[data-home-view="pane"][data-home-pane="teacher"] .msc-app .msc-home-teacher .paper-solve-page .msc-conversation-column.is-teacher-bubbles > .msc-chat-composer.msc-composer {
+    margin-left: max(12px, var(--msc-safe-left));
+    margin-right: max(12px, var(--msc-safe-right));
+  }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  /* 这一档 main 的内边距是 20px（desktop-shell.css），不是 2px。 */
+  :root[data-home-view="pane"][data-home-pane="teacher"][data-solve-active][data-solve-active] .msc-app { --msc-safe-bleed-pad: 20px; }
+}
+
+/* 8. 单栏（≤1023，与 HOME_SINGLE_COLUMN_QUERY 对齐）：「回到最新」走滚动区下占行，不浮在绝对层，
+ *    避免与窗格返回箭头（左上 44px）在竖屏平板抢同一视觉角落。 */
+@media (max-width: 1023px) {
+  :root[data-home-view="pane"] .msc-app .msc-conversation-viewport {
+    flex-direction: column;
+  }
+  :root[data-home-view="pane"] .msc-app .msc-conversation-viewport > .msc-jump-to-latest {
+    position: static;
+    z-index: auto;
+    flex: 0 0 auto;
+    align-self: flex-end;
+    width: 36px;
+    height: 36px;
+    margin: 4px max(8px, var(--msc-safe-right, 0px)) 0 0;
+  }
+}
+
+/* 全局错误行可关；手机上字号用 --meas-size，最多两行。 */
+.msc-session-global-error:has(> .msc-session-global-error-close) { display: flex; align-items: flex-start; gap: 8px; }
+.msc-session-global-error > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.msc-session-global-error-close {
+  display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; min-width: 44px; height: 36px; margin: -6px -8px -6px 0;
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+}
+@media (max-width: 767px) {
+  .msc-session-global-error > span {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    font-size: var(--meas-size); line-height: 1.4;
+  }
+}
+
+/* 对话里的输入框（ChatComposer）：「深度思考 / 联网搜索」收进「+」，开着的留作图标；不再有第二行。 */
+.msc-chat-phone-tools { display: none; }
+@media (max-width: 560px) {
+  .msc-app .msc-composer > .msc-composer-tools { display: none; }
+  .msc-app .msc-chat-composer-row > .msc-chat-phone-tools { display: flex; align-items: center; gap: 0; min-width: 0; }
+  .msc-app .msc-chat-phone-tools > .msc-composer-tools-trigger { order: -1; }
+  .msc-app .msc-chat-phone-tools > :is(.msc-thinking-toggle, .msc-search-toggle):not(.is-on) { display: none; }
+  .msc-app .msc-chat-phone-tools > :is(.msc-thinking-toggle, .msc-search-toggle) { width: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .msc-app .msc-chat-phone-tools :is(.msc-thinking-toggle-label, .msc-search-toggle-label) { display: none; }
+  /* 输入行只剩四列：「+」、输入框、麦克风、发送。图片按钮收进「+」面板第一项，行内的 label 隐藏。 */
+  .msc-app .msc-composer .msc-chat-composer-row,
+  .msc-app .msc-composer .msc-chat-composer-row.without-image-action { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: end; }
+  .msc-app .msc-composer .msc-chat-composer-row > .msc-chat-image-button { display: none; }
+  .msc-app .msc-chat-composer-row > .msc-chat-phone-tools { align-self: end; }
+  .msc-app .msc-chat-composer-row > .msc-chat-file-input { display: none; }
+  .msc-composer-tools-sheet > .msc-chat-add-image-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: var(--btn-h-touch, 46px);
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .msc-composer-tools-sheet > .msc-chat-add-image-item:not(:disabled):active {
+    transform: scale(var(--press-scale));
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .msc-composer-tools-sheet > .msc-chat-add-image-item:disabled { opacity: 0.5; cursor: default; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-composer-tools-sheet > .msc-chat-add-image-item:not(:disabled):active { transform: none; }
+}

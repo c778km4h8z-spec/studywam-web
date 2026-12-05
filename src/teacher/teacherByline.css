@@ -1,0 +1,43 @@
+/* Teacher identity on paper. Color is the teammates teacher variable, not a new one. */
+.msc-teacher-byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  color: var(--speaker, var(--ink));
+  font: 700 15px/1.3 var(--ui);
+}
+.msc-teacher-byline .msc-speaker-badge { margin-right: 0; vertical-align: 0; }
+.msc-teacher-byline-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msc-teacher-byline.is-small {
+  display: flex;
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.msc-teacher-byline.is-small .msc-speaker-badge { width: 16px; height: 16px; }
+.msc-session-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.msc-session-header-start > .msc-teacher-byline { flex: 0 1 auto; }
+.msc-session-header-start {
+  align-items: center;
+  min-height: 28px;
+}
+.msc-session-header-start > .msc-session-title { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; }
+/* Header: avatar, teacher name and subject share one centre line; name 16px, subject 18px. */
+.msc-session-header .msc-teacher-byline { font-size: 16px; line-height: 1.2; }
+.msc-session-page .msc-session-header .msc-session-identity > .msc-label,
+.msc-session-page .msc-session-header .msc-session-title > .msc-label { font-size: 18px; line-height: 1.2; }

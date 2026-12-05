@@ -1,0 +1,40 @@
+.msc-side-chat-entry {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  box-sizing: border-box;
+  transition: inline-size var(--dur-fast) var(--ease-out), padding var(--dur-fast) var(--ease-out);
+}
+.msc-side-chat {
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 50dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  transition: max-height var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.msc-side-chat-heading, .msc-side-chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.msc-side-chat-heading h2 { margin: 0; font-size: 1rem; }
+.msc-side-chat-note { font-size: 0.8rem; opacity: 0.8; }
+.msc-side-chat-transcript { white-space: pre-wrap; min-width: 0; }
+.msc-side-chat textarea { box-sizing: border-box; width: 100%; min-height: 4rem; resize: vertical; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: var(--radius-hand); padding: 0.5rem; font: inherit; }
+.msc-side-chat textarea:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+@media (min-width: 768px) {
+  .msc-side-chat { overscroll-behavior: contain; }
+}
+@media (min-width: 1024px) {
+  .paper-solve-page.is-active > .msc-side-chat-entry { grid-column: 1; grid-row: 3; }
+  .paper-solve-page.is-active:has(> .msc-session-global-error) > .msc-side-chat-entry { grid-row: 4; }
+}
+/* 手机：旁支面板是盖在输入框上的底部面板（入口在老师标题行的「…」菜单里），固定定位、最高 70dvh、纸色背景、自带关闭。 */
+@media (max-width: 767px) {
+  .msc-side-chat-entry.is-open {
+    position: fixed; inset: auto 0 0 0; z-index: var(--z-panel); box-sizing: border-box; max-height: 70dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px 12px max(12px, var(--msc-safe-bottom, 0px)); border-top: 1.5px solid var(--edge); background: var(--paper);
+    animation: msc-sheet-rise var(--spring-settle-dur) var(--spring-settle) both;
+  }
+  .msc-side-chat-entry.is-open > .msc-side-chat { max-height: none; overflow: visible; border: 0; padding: 0; }
+}

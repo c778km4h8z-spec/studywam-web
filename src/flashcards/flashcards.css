@@ -1,0 +1,77 @@
+.msc-flashcards-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+
+.msc-flashcards-heading .msc-label {
+  margin: 0;
+}
+
+.msc-flashcards-add {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+.msc-flashcards-add-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.msc-flashcards-add-fields select.msc-input {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.msc-flashcards-add-fields input.msc-input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.msc-flashcards-add-actions {
+  margin-top: 2px;
+}
+
+.msc-flashcard-front {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.msc-flashcard-answer {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.msc-flashcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.msc-flashcards-mastered {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+/* 闪卡正反面：间距、按下态、空态。 */
+.msc-flashcards-heading { margin-bottom: 18px; gap: 14px; }
+.msc-flashcards-add { gap: 12px; padding: 16px; margin-bottom: 20px; }
+.msc-flashcards-page .msc-flashcard { display: flex; flex-direction: column; gap: 10px; }
+.msc-flashcard-front { margin-top: 10px; }
+.msc-flashcard-answer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.msc-flashcard-actions { gap: 12px; margin-top: 12px; }
+.msc-flashcard-actions .msc-btn:not(:disabled):active { transform: scale(var(--press-scale)); transition: transform var(--dur-fast) var(--ease-out); }
+.msc-flashcards-page .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }

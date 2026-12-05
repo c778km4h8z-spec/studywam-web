@@ -1,0 +1,2 @@
+:root { font-family: system-ui, sans-serif; color: #222; background: #f4f3ef; --text: #222; --text-muted: #666; --surface: #fff; --border: #d8d6cf; --accent: #687e5b; }
+body { margin: 0; } main { max-width: 1100px; margin: auto; padding: 16px; } header h1 { margin-top: 0; } nav { display: flex; gap: 8px; flex-wrap: wrap; } button { cursor: pointer; } nav button { padding: 8px 12px; } .mock-room { height: 65vh; min-height: 400px; background: white; border: 1px solid #ccc; border-radius: 12px; overflow: hidden; display: flex; } .mock-room > * { width: 100%; }

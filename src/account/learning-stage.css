@@ -1,0 +1,45 @@
+.learning-stage {
+  flex: 0 0 auto;
+  color: var(--ink);
+  background: var(--vellum);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.learning-stage h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.learning-stage p { margin: 0 0 14px; color: var(--ink-soft); line-height: 1.6; }
+.learning-stage fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.learning-stage-legend { margin-bottom: 10px; font-size: 14px; }
+.learning-stage-options, .learning-stage-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.learning-stage-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-own);
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.learning-stage-options label:has(input:checked) { border-color: var(--zhu); background: color-mix(in oklab, var(--zhu) 8%, var(--vellum)); font-weight: 600; }
+.learning-stage-options label:active { transform: scale(var(--press-scale-soft)); }
+.learning-stage-actions .msc-btn:not(:disabled):active { transform: scale(var(--press-scale)); transition: transform var(--dur-fast) var(--ease-out); }
+.learning-stage fieldset:disabled .learning-stage-options label:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .learning-stage-options label:active,
+  .learning-stage-actions .msc-btn:not(:disabled):active { transform: none; }
+}
+.learning-stage-options input { accent-color: var(--zhu); }
+.learning-stage-options label:focus-within { outline: 2px solid var(--zhu); outline-offset: 3px; }
+.learning-stage-actions { margin-top: 14px; }
+.learning-stage-actions button { min-height: var(--tap); }
+.learning-stage-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: var(--tap); }
+.learning-stage-saved-status { color: var(--zhu); font-weight: 600; }
+.learning-stage-saved-value { color: var(--ink-soft); font-size: 14px; margin-right: auto; }
+.learning-stage fieldset:disabled { opacity: 0.65; }
+@media (max-width: 480px) {
+  .learning-stage { padding: 16px; }
+  .learning-stage-options { gap: 8px; }
+}

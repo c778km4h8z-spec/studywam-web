@@ -1,0 +1,146 @@
+.community-panel {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  min-width: 0;
+}
+.community-panel h2 {
+  margin: 0 0 12px;
+  font-size: 19px;
+}
+.community-panel h3 {
+  margin: 28px 0 12px;
+  font-size: 16px;
+}
+.community-panel p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.community-panel p:last-child {
+  margin-bottom: 0;
+}
+.community-panel label {
+  display: block;
+  margin: 12px 0 7px;
+  font-size: 14px;
+}
+.community-panel .msc-input,
+.community-panel .msc-textarea {
+  max-width: 100%;
+}
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.community-actions > input {
+  flex: 1;
+  min-width: 160px;
+}
+.community-actions > select {
+  width: auto;
+}
+.community-actions > span,
+.community-actions time {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.community-row {
+  border-top: 1px solid var(--rule);
+  padding: 16px 0;
+}
+.community-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.community-account-identity {
+  color: var(--ink-soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.community-user {
+  overflow-wrap: anywhere;
+  text-align: left;
+  max-width: 100%;
+}
+.community-panel .community-error {
+  color: var(--zhu);
+}
+.community-panel details {
+  margin-top: 18px;
+}
+.community-panel summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.community-confirm input {
+  margin-right: 8px;
+}
+.community-panel :focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+.community-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.community-preview {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 719px) {
+  .community-panel {
+    padding: 16px;
+  }
+  .community-actions .community-user {
+    width: 100%;
+  }
+}
+.restricted-page {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.restricted-page h1 {
+  font-size: 26px;
+  margin: 0 0 16px;
+}
+.restricted-page h2 {
+  margin-top: 28px;
+}
+.restricted-page a {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  white-space: normal;
+}
+.restricted-shell {
+  min-height: var(--msc-app-height, 100dvh);
+  border-radius: var(--radius);
+}
+/* This screen sits outside App's scrolling main column. Give it its own scroll area. */
+.msc-app.restricted-shell {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.restricted-shell .restricted-page {
+  flex: none;
+  width: 100%;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* 社区：间距、按下态、空态。 */
+.community-panel { margin: 24px 0; padding: 24px; }
+.community-panel h3 { margin-top: 32px; }
+.community-row { padding: 18px 0; }
+.community-actions { gap: 12px; margin-top: 16px; }
+.community-preview { padding: 16px 0; }
+.community-panel .msc-empty { padding: 28px 8px; text-align: center; line-height: 1.65; }
+.community-panel .msc-btn:not(:disabled):active { transform: scale(var(--press-scale)); transition: transform var(--dur-fast) var(--ease-out); }
+.community-panel summary:active { opacity: 0.88; }

@@ -1,0 +1,46 @@
+<!--
+  StudyWAM wordmark — monoline geometric.
+
+  Grid: baseline y=100, cap height 100 units, x-height 55, ascender y=8,
+  descender y=132. All strokes 13 units, round caps and joins.
+  Round forms are built on one radius (r=27.5 = half the x-height), so u's
+  bowl and d's counter are identical. W and M are the same curve flipped;
+  the A's crossbar is a check mark and is the only coloured element.
+
+  Colours
+    ink   — inherits `currentColor`, so set `color` on the parent
+    check — the wam-accent custom property, falls back to #D4714E
+
+  Sizing
+    The viewBox is 654 x 146. Cap height = 0.685 x rendered height.
+    For a 20px cap height in the header: height 29px, width 130px.
+    Below about 16px cap height the S and the y's tail start to close up —
+    use the app icon instead of the wordmark at those sizes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 654 146" role="img" aria-label="StudyWAM">
+  <title>StudyWAM</title>
+  <g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <!-- S -->
+    <path d="M 50.1 11.5 A 27 27 0 1 0 28 50 A 27 27 0 1 1 5.9 88.5"/>
+    <!-- t -->
+    <path d="M 85 20 L 85 80 Q 85 94 99 94"/>
+    <path d="M 68 45 L 102 45"/>
+    <!-- u -->
+    <path d="M 114 45 L 114 72.5 A 27.5 27.5 0 0 0 169 72.5"/>
+    <path d="M 169 45 L 169 100"/>
+    <!-- d -->
+    <circle cx="216.5" cy="72.5" r="27.5"/>
+    <path d="M 244 8 L 244 100"/>
+    <!-- y — right stroke carries past the vertex into the closing swash -->
+    <path d="M 264 45 L 292 100"/>
+    <path d="M 316 45 L 292 100 C 284 120 268 132 244 126"/>
+    <!-- W -->
+    <path d="M 340 0 L 340 96 C 358 104 374 48 386 48 C 398 48 414 104 432 96 L 432 0"/>
+    <!-- A -->
+    <path d="M 448 100 L 486 0 L 524 100"/>
+    <!-- M — the W flipped -->
+    <path d="M 540 100 L 540 4 C 558 -4 574 52 586 52 C 598 52 614 -4 632 4 L 632 100"/>
+  </g>
+  <!-- the check that replaces the A's crossbar -->
+  <path d="M 462 66 L 473 78 L 496 44" fill="none" stroke="var(--wam-accent, #D4714E)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

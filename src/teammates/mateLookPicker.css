@@ -1,0 +1,27 @@
+/* Look picker: large preview, one left / right row per part, a random button. Theme variables only, no shadows. */
+.msc-look-picker { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.msc-look-picker h3 { margin: 0; font: 700 15px/1.4 var(--ui); color: var(--ink-soft); }
+.msc-look-stage { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.msc-look-preview.msc-speaker-badge { width: 96px; height: 96px; margin: 0; border-width: 2px; overflow: hidden; padding: 0; }
+.msc-look-random { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; }
+.msc-look-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.msc-look-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+.msc-look-part { text-align: center; color: var(--ink); }
+.msc-look-step {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--vellum); color: var(--ink); cursor: pointer;
+}
+.msc-look-step:focus-visible, .msc-look-random:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+/* 队友形象选择：间距、按下态、空态。 */
+.msc-look-picker { gap: 16px; padding: 20px; }
+.msc-look-stage { gap: 18px; row-gap: 12px; }
+.msc-look-rows { gap: 10px; }
+.msc-look-row { gap: 10px; }
+.msc-look-random { gap: 8px; padding: 0 6px; min-height: var(--tap); }
+.msc-look-picker .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-look-step:not(:disabled):active,
+.msc-look-random:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

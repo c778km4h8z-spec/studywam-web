@@ -1,0 +1,335 @@
+.msc-memory-page {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.msc-memory-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.msc-memory-page h1 {
+  margin: 0;
+  font-family: var(--voice);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.msc-memory-page h2 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.msc-memory-intro {
+  margin: 16px 0 24px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.msc-memory-group { margin-top: 20px; }
+
+.msc-memory-addbar {
+  display: flex;
+  align-items: center;
+  gap: var(--btn-gap);
+}
+
+.msc-memory-addbar .msc-input { flex: 1 1 auto; min-width: 0; }
+
+.msc-memory-addbar .msc-btn { flex: 0 0 auto; white-space: nowrap; }
+
+.msc-memory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.msc-memory-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-memory-row:last-child { border-bottom: 1px solid var(--rule); }
+
+.msc-memory-body { flex: 1 1 auto; min-width: 0; }
+
+.msc-memory-content {
+  margin: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.msc-memory-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+
+.msc-memory-meta .msc-meta { margin-top: 0; }
+
+.msc-memory-source { min-height: 0; padding: 0; font-size: var(--meas-size); }
+
+.msc-memory-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.msc-memory-add {
+  margin-bottom: 8px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-memory-add > label,
+.msc-memory-form-row label { font-weight: 600; font-size: 0.9rem; }
+
+.msc-memory-form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.msc-memory-form-row select { width: auto; min-width: 140px; }
+
+.msc-memory-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--btn-gap);
+}
+
+.msc-memory-form-actions .msc-meta { margin: 0 auto 0 0; }
+
+.msc-memory-plan {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-memory-plan p { margin: 0 0 10px; }
+
+.msc-memory-error {
+  margin: 8px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.msc-memory-footer {
+  margin-top: 36px;
+  padding-top: 16px;
+}
+
+.msc-memory-confirm {
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+.msc-memory-confirm p { margin: 0 0 8px; }
+
+@media (max-width: 719px) {
+  .msc-memory-header { align-items: flex-start; flex-direction: column; gap: 4px; }
+}
+
+/* 电脑版页头已显示页面标题，内容区不再重复一个大标题（与书架一致）；读屏仍能读到。 */
+@media (min-width: 1024px) {
+  .msc-memory-header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* 回答下方的轻提示（§7.1）：一行灰色小字，不用青、不用朱。 */
+.msc-memory-notice {
+  /* 放在转录最后一轮「等待短语」的同一行（WorkingLineTranscript lastTurnAccessory），与回答正文同列。 */
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.msc-memory-notice-action {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (hover: hover) { .msc-memory-notice-action:hover { color: var(--ink); } }
+
+.msc-memory-notice-sep { margin-inline: 6px; }
+/* 分区分块：每块一行（名字 | 摘要 | 日期），点开就地展开条目。 */
+.msc-memory-group > h2 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
+.msc-memory-area { margin-top: 16px; }
+.msc-memory-area > h3 { margin: 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.msc-memory-group h2:focus, .msc-memory-area h3:focus { outline: none; }
+.msc-memory-group h2:focus-visible, .msc-memory-area h3:focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+.msc-memory-blocks { list-style: none; margin: 4px 0 0; padding: 0; }
+.msc-memory-block { border-top: 1px solid var(--rule); }
+.msc-memory-block:last-child { border-bottom: 1px solid var(--rule); }
+
+.msc-memory-block-head {
+  display: grid;
+  grid-template-columns: minmax(72px, 140px) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.msc-memory-block-head:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.msc-memory-block-name { font-weight: 600; overflow-wrap: anywhere; }
+
+.msc-memory-block-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msc-memory-block-date { margin: 0; white-space: nowrap; }
+.msc-memory-block[data-open="true"] .msc-memory-block-summary { visibility: hidden; }
+.msc-memory-block-entries { padding: 0 0 8px 0; }
+.msc-memory-block-entries .msc-memory-row:last-child { border-bottom: 0; }
+
+@media (max-width: 719px) {
+  .msc-memory-block-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .msc-memory-block-summary { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.msc-memory-addbar { margin-top: 24px; }
+
+/* 记忆开关（账号级，两行：标题 + 说明 + 开关） */
+.msc-memory-settings {
+  margin: 0 0 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-memory-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.msc-memory-setting-text { min-width: 0; }
+
+.msc-memory-setting-title {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.msc-memory-setting-hint {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.msc-memory-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.msc-memory-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.msc-memory-switch input:disabled { cursor: not-allowed; }
+
+.msc-memory-switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.msc-memory-switch-track::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-own);
+  background: var(--ink-faint);
+  content: "";
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.msc-memory-switch input:checked + .msc-memory-switch-track { border-color: var(--action); }
+
+.msc-memory-switch input:checked + .msc-memory-switch-track::after {
+  background: var(--zhu);
+  transform: translateX(18px);
+}
+
+.msc-memory-switch input:disabled + .msc-memory-switch-track { opacity: 0.55; }
+
+.msc-memory-switch input:focus-visible + .msc-memory-switch-track {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.msc-memory-proposals { margin-block: 1.5rem; }
+.msc-memory-proposal { padding: 1rem; margin-block: .75rem; border: 1px solid var(--rule); border-radius: var(--radius); overflow-wrap: anywhere; }
+.msc-memory-proposal .msc-btn { margin-block: .25rem; }
+.msc-memory-import { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: var(--radius); }
+.msc-memory-import-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.msc-memory-import-head h2 { margin: 0; font-size: 1rem; }
+.msc-memory-import-prompt { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: rgba(127, 127, 127, 0.12); line-height: 1.55; user-select: all; }
+.msc-memory-import-open { margin-top: 8px; }
+
+/* 记忆页：间距、按下态、空态。 */
+.msc-memory-intro { margin: 20px 0 28px; }
+.msc-memory-group { margin-top: 24px; }
+.msc-memory-blocks { margin-top: 8px; }
+.msc-memory-block-head { gap: 4px 18px; padding: 16px 0; }
+.msc-memory-row { gap: 12px; padding: 16px 0; }
+.msc-memory-add { padding: 18px; gap: 12px; }
+.msc-memory-form { gap: 12px; }
+.msc-memory-page .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-memory-page .msc-btn:not(:disabled):active { transform: scale(var(--press-scale)); transition: transform var(--dur-fast) var(--ease-out); }
+.msc-memory-block-head:active { transform: scale(var(--press-scale-gentle)); transition: transform var(--dur-fast) var(--ease-out); }

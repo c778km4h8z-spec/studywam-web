@@ -1,0 +1,76 @@
+.msc-recent { display: flex; flex-direction: column; min-height: 0; }
+.msc-recent.is-sidebar { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.msc-recent.is-drawer { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px 0; }
+.msc-recent[data-overflow] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+.msc-recent-title { margin: 0; padding: 0 12px 4px; }
+.msc-recent.is-drawer .msc-recent-title { padding: 0 10px 4px; }
+.msc-recent-list { list-style: none; margin: 0; padding: 0; }
+.msc-recent-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 12px; border: 0;
+  background: none; color: var(--ink-soft); font: 400 15px/1.4 var(--ui); text-align: left; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.msc-recent-item:active:not(:disabled) {
+  background: var(--row-press-bg);
+  color: var(--ink);
+}
+.msc-recent-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .msc-recent-item:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); } }
+.msc-recent-item:focus-visible, .msc-recent-all:focus-visible { outline: var(--focus); outline-offset: -2px; }
+.msc-recent-item:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .msc-recent-item:disabled:hover { background: none; color: var(--ink-soft); } }
+.msc-recent-item.is-current { color: var(--ink); font-weight: 700; }
+.msc-recent-icon { flex: 0 0 auto; width: 17px; height: 17px; stroke-width: 1.7; opacity: .85; }
+.msc-recent.is-drawer .msc-recent-item { gap: 12px; min-height: 44px; padding: 0 10px; font-size: 17px; }
+.msc-recent.is-drawer .msc-recent-icon { width: 19px; height: 19px; }
+.msc-recent-all { flex-shrink: 0; align-self: flex-start; margin: 6px 12px 0; padding: 0; border: 0; background: none; min-height: 34px; font: 400 14px/1.4 var(--ui); color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.msc-mobile-menu, .msc-mobile-new { display: none; }
+.msc-nav-layer { position: fixed; inset: 0; z-index: var(--z-drawer); }
+.msc-nav-backdrop { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: var(--scrim); animation: msc-nav-fade-in var(--dur) var(--ease-out) both; }
+.msc-nav-drawer {
+  /* 弹簧会略过冲：左侧多留 8px 衬底，过冲时不露缝（可见宽度仍是 min(318px, 84vw)）。 */
+  box-sizing: border-box; padding-left: 8px;
+  position: absolute; left: -8px; top: 0; bottom: 0; width: calc(min(318px, 84vw) + 8px);
+  display: flex; flex-direction: column; padding-top: var(--msc-safe-top); min-height: 0;
+  background-color: var(--notebook);
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--notebook-line) 27px, var(--notebook-line) 28px);
+  animation: msc-nav-enter var(--spring-soft-dur) var(--spring-soft) both;
+  clip-path: polygon(0% 0%, calc(100% - 2.2px) 0.0%, calc(100% - 0.3px) 3.3%, calc(100% - 0.9px) 6.7%, calc(100% - 1.8px) 10.0%, calc(100% - 2.9px) 13.3%, calc(100% - 0.7px) 16.7%, calc(100% - 1.8px) 20.0%, calc(100% - 4.5px) 23.3%, calc(100% - 4.9px) 26.7%, calc(100% - 3.3px) 30.0%, calc(100% - 3.5px) 33.3%, calc(100% - 2.9px) 36.7%, calc(100% - 0.7px) 40.0%, calc(100% - 0.2px) 43.3%, calc(100% - 0.1px) 46.7%, calc(100% - 4.6px) 50.0%, calc(100% - 3.5px) 53.3%, calc(100% - 4.8px) 56.7%, calc(100% - 0.1px) 60.0%, calc(100% - 3.2px) 63.3%, calc(100% - 2.4px) 66.7%, calc(100% - 3.7px) 70.0%, calc(100% - 1.6px) 73.3%, calc(100% - 5.0px) 76.7%, calc(100% - 0.4px) 80.0%, calc(100% - 2.7px) 83.3%, calc(100% - 3.7px) 86.7%, calc(100% - 4.5px) 90.0%, calc(100% - 3.7px) 93.3%, calc(100% - 3.5px) 96.7%, calc(100% - 4.0px) 100.0%, 0% 100%);
+  touch-action: pan-y;
+}
+.msc-nav-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 14px 22px; flex: 0 0 auto; }
+.msc-nav-drawer-head .paper-wordmark { font-size: 28px; }
+.msc-nav-search { display: grid; place-items: center; width: 46px; height: 46px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+/* 导航项的颜色、当前项笔画、角标和锁复用电脑侧栏的规则（desktop-shell.css / paper-shell.css），这里只改尺寸。 */
+.msc-sidebar-nav.is-drawer { padding: 0 12px; flex: 0 0 auto; }
+.is-drawer .msc-sidebar-item { gap: 14px; min-height: 46px; padding: 0 10px; font: 400 19px/1.4 var(--ui); }
+.is-drawer .msc-sidebar-item.active { font-weight: 700; }
+.msc-nav-drawer-foot { flex: 0 0 auto; margin-top: auto; padding: 12px 18px calc(12px + var(--msc-safe-bottom)); border-top: 1px solid var(--rule); background: var(--notebook); }
+.msc-nav-drawer-foot .msc-btn { width: 100%; min-height: 48px; font-size: 16px; }
+.msc-nav-search:focus-visible, .is-drawer .msc-sidebar-item:focus-visible, .msc-mobile-menu:focus-visible, .msc-mobile-new:focus-visible { outline: var(--focus); outline-offset: -2px; }
+.msc-nav-layer[data-presence="exit"] .msc-nav-drawer { animation: msc-nav-exit var(--spring-soft-dur) var(--spring-soft) both; }
+.msc-nav-layer[data-presence="exit"] .msc-nav-backdrop { animation: msc-nav-fade-out var(--dur) var(--ease-in) both; }
+@keyframes msc-nav-enter { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes msc-nav-exit { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes msc-nav-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msc-nav-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 1023px) {
+  .msc-header { padding: calc(10px + var(--msc-safe-top)) max(16px, var(--msc-safe-right)) 12px max(10px, var(--msc-safe-left)); }
+  .msc-title-row { display: flex; align-items: center; gap: 0; }
+  .msc-mobile-menu, .msc-mobile-new { flex: 0 0 auto; display: grid; place-items: center; height: 46px; position: relative; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; }
+  .msc-mobile-menu { width: 46px; }
+  .msc-mobile-new { width: 44px; }
+  .msc-mobile-new:disabled { opacity: .5; cursor: default; }
+  /* The pencil-grain filter (#pencil-rough) is made for wide waves and frames; on a 2px-stroke, 22px icon it eats the line into dots
+   * at 1x, 2x and 3x alike (checked at all three), so the two header icons are drawn plain. */
+  .msc-mobile-menu .paper-pencil-wave, .msc-mobile-new .paper-pencil-wave { filter: none; will-change: auto; }
+  .msc-mobile-brand { margin-left: 4px; }
+  .msc-mobile-brand .paper-wordmark { font-size: 24px; }
+  .msc-mobile-review-dot { position: absolute; width: 8px; height: 8px; top: 7px; right: 7px; background: var(--zhu); border-radius: var(--radius-own); }
+  :root[data-solve-active] .msc-app .msc-page.msc-page-session { padding-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-nav-drawer, .msc-nav-layer[data-presence="exit"] .msc-nav-drawer { animation: none; transform: none; }
+  .msc-nav-backdrop { animation-duration: var(--dur-fast); }
+}

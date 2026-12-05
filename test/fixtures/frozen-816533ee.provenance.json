@@ -1,0 +1,14 @@
+{
+  "commit": "816533ee0f86b1ada5dfa14a43f10f23a7b936bb",
+  "files": {
+    "shared/conversationCloud.ts": {
+      "fixture": "frozen-816533ee-shared-conversationCloud.ts.txt",
+      "gitBlob": "fb1137f038e41ec5a7f30fc140ba6ec67f8d94af"
+    },
+    "src/cloud/conversationSync.ts": {
+      "fixture": "frozen-816533ee-src-cloud-conversationSync.ts.txt",
+      "gitBlob": "be5e6af6a44e0d48a4588d41c0c27f4a4c565dfc"
+    }
+  },
+  "unmodifiedBytes": true
+}

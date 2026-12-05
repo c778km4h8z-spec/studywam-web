@@ -1,0 +1,390 @@
+.msc-explain-context {
+  display: grid;
+  gap: 8px;
+  width: min(980px, 100%);
+  margin: 0 auto 12px;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in oklab, var(--action) 28%, var(--rule));
+  border-left: 3px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-explain-context-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-explain-context-head strong {
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: 14px;
+}
+
+.msc-explain-context-note,
+.msc-explain-context-stuck {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+  line-height: 1.55;
+}
+
+.msc-explain-context-stuck strong {
+  color: var(--zhu);
+}
+
+.msc-explain-context-reference {
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+}
+
+.msc-explain-context-reference summary {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--tap);
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.msc-explain-context-reference > div {
+  max-height: 180px;
+  margin-top: 7px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.msc-explain-context-reference .msc-meta {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 719px) {
+  .msc-explain-context {
+    margin-bottom: 9px;
+    padding: 10px 11px;
+  }
+}
+
+.msc-explain-annotation-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid color-mix(in oklab, var(--zhu) 28%, var(--rule));
+  border-left: 3px solid var(--zhu);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.msc-explain-annotation-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.msc-explain-annotation-head .msc-label,
+.msc-explain-annotation-head .msc-meta {
+  margin: 0;
+}
+
+.msc-explain-annotation-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in oklab, var(--zhu) 24%, var(--rule));
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+  line-height: 1.5;
+}
+
+.msc-explain-annotation-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.18fr) minmax(240px, .82fr);
+  gap: 14px;
+}
+
+.msc-explain-annotation-source-column,
+.msc-explain-annotation-list-column {
+  min-width: 0;
+}
+
+.msc-explain-annotation-source-column h3,
+.msc-explain-annotation-list-column h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.msc-explain-annotated-source {
+  max-height: 360px;
+  margin: 0;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.72;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.msc-explain-annotation-mark {
+  border-bottom: 2px solid var(--zhu);
+  background: color-mix(in oklab, var(--zhu) 10%, transparent);
+  color: inherit;
+}
+
+.msc-explain-annotation-mark.is-active {
+  background: color-mix(in oklab, var(--zhu) 22%, transparent);
+}
+@media (hover: hover) {
+  .msc-explain-annotation-mark:hover {
+    background: color-mix(in oklab, var(--zhu) 22%, transparent);
+  }
+}
+
+/* 编号紧贴被批注文字的末尾，像上标：不撑开行距，点击范围用 ::after 放大。 */
+.msc-explain-annotation-marker {
+  position: relative;
+  top: -0.45em;
+  display: inline-block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 1px 0 2px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--zhu);
+  font: 700 12px/1 var(--meas);
+  vertical-align: baseline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.msc-explain-annotation-marker::after {
+  content: "";
+  position: absolute;
+  inset: -14px -8px;
+}
+
+.msc-explain-annotation-marker.is-strength {
+  color: var(--qing);
+}
+
+.msc-explain-annotation-marker:focus-visible {
+  background: none;
+}
+@media (hover: hover) {
+  .msc-explain-annotation-marker:hover {
+    background: none;
+  }
+}
+
+.msc-explain-annotation-marker:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.msc-explain-math-preview {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+}
+
+.msc-explain-math-preview summary,
+.msc-explain-revision-history summary {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--tap);
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.msc-explain-context-reference summary:active,
+.msc-explain-math-preview summary:active,
+.msc-explain-revision-history summary:active {
+  transform: scale(var(--press-scale));
+}
+
+.msc-explain-math-preview > div {
+  max-height: 220px;
+  margin-top: 7px;
+  overflow: auto;
+  padding: 9px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  line-height: 1.62;
+}
+
+.msc-explain-annotation-list {
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  margin: 0;
+  padding: 0 3px 0 0;
+  overflow: auto;
+
+  list-style: none;
+}
+
+.msc-explain-annotation-card {
+  display: grid;
+  width: 100%;
+  min-height: 46px;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.msc-explain-annotation-card:focus-visible,
+.msc-explain-annotation-card.is-active {
+  border-color: color-mix(in oklab, var(--zhu) 48%, var(--rule));
+}
+@media (hover: hover) {
+  .msc-explain-annotation-card:hover {
+    border-color: color-mix(in oklab, var(--zhu) 48%, var(--rule));
+  }
+}
+.msc-explain-annotation-card:active { transform: scale(var(--press-scale)); }
+
+.msc-annotation-index {
+  display: inline-grid;
+  min-width: 22px;
+  min-height: 22px;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--zhu);
+  color: var(--paper);
+  font-size: var(--meas-size);
+  font-weight: 800;
+}
+
+.msc-explain-annotation-card .msc-annotation-index {
+  grid-row: span 3;
+}
+
+.msc-annotation-kind {
+  color: var(--zhu);
+  font-weight: 700;
+}
+
+.msc-explain-annotation-card.is-strength .msc-annotation-kind {
+  color: var(--qing);
+}
+
+.msc-explain-annotation-quote {
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+  overflow-wrap: anywhere;
+}
+
+.msc-explain-annotation-comment {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.msc-explain-annotation-active-note {
+  margin: 8px 0 0;
+}
+
+.msc-explain-revision-history {
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.msc-explain-revision-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+.msc-explain-revision {
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-explain-revision header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.msc-explain-revision pre {
+  max-height: 180px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.msc-explain-revision ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+}
+
+.msc-explain-revision li {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .msc-explain-annotation-panel {
+    padding: 11px;
+  }
+
+  .msc-explain-annotation-head {
+    display: grid;
+  }
+
+  .msc-explain-annotation-head .msc-btn {
+    width: 100%;
+  }
+
+  .msc-explain-annotation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .msc-explain-annotated-source,
+  .msc-explain-annotation-list {
+    max-height: 300px;
+  }
+}

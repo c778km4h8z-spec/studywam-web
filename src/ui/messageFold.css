@@ -1,0 +1,13 @@
+.msc-message-fold,
+.msc-message-fold-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.msc-message-fold-toggle {
+  display: block;
+  margin-top: 0.4rem;
+  max-width: 100%;
+  text-align: start;
+  white-space: normal;
+}

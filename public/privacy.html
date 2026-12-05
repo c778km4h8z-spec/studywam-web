@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyWAM 隐私政策</title>
+  <meta name="description" content="StudyWAM 当前的隐私政策。使用 Google 登录时，我们通过 Supabase Auth 收到你的姓名、邮箱和头像，只用于建立账号和登录，不出售，不用于广告。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://studywam.com/privacy">
+  <link rel="icon" type="image/png" href="/favicon-32.png">
+  <style>
+    :root { color-scheme: dark; --bg: #101314; --card: #171c1f; --text: #e8eeea; --muted: #b7c2bb; --line: #2a3438; --link: #9ddec0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 1.05rem; line-height: 1.75; }
+    main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .brand a { color: var(--link); font-weight: 700; letter-spacing: 0.04em; text-decoration: none; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0.35rem 0 0.2rem; }
+    h2 { font-size: 1.25rem; line-height: 1.35; margin: 2rem 0 0.5rem; }
+    .meta, .note { color: var(--muted); }
+    a { color: var(--link); }
+    .en { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.25rem 1.1rem 1rem; margin: 1.25rem 0 0.25rem; }
+    ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <p class="brand"><a href="/">StudyWAM</a></p>
+  <h1>隐私政策</h1>
+  <p class="meta">这是 StudyWAM 当前的隐私政策，2026 年 10 月 27 日公布，2026 年 11 月 3 日更新（新增「Notion 连接」的第三方处理说明）。以后做法有变化，我们会改这一页，并写上新的日期。<a href="/terms">用户协议</a></p>
+
+  <section class="en" lang="en">
+    <h2>English summary</h2>
+    <p>StudyWAM (<a href="https://studywam.com">https://studywam.com</a>) is a study tool that helps you work through problems. This page is the current privacy policy. The full text below is in Chinese.</p>
+    <p>If you choose “Continue with Google” (使用 Google 登录), StudyWAM receives your name, email address, and profile photo from Google through Supabase Auth. We use them only to create your account or sign you in. We do not sell this information, and we do not use it for advertising.</p>
+    <p>You can also sign up and sign in with your email and a password. Signing up asks for a one-time 6-digit code sent to that email. Password reset uses email as well.</p>
+    <p>Background memory review: if learning memory is on and you allow StudyWAM to generate memories, after a conversation pauses we send the new messages in that conversation (yours, the AI teacher’s and AI classmates’), your related learning memories, your exam and task plan, and memory suggestions you declined to OpenRouter, a third-party AI service, which forwards them to the model provider it routes to (currently Google). Before sending, we remove images, links and text that looks like a password or key; your email and password are never sent. The only purpose is to update your learning memory and suggest study methods. Our requests ask OpenRouter to use only providers that do not collect the data for training. OpenRouter and the provider handle it under their own policies: <a href="https://openrouter.ai/privacy">OpenRouter Privacy Policy</a>. You can stop this by turning off “Remember from conversations” in memory settings.</p>
+    <p>Notion connection (only if you connect it yourself): after you connect Notion, StudyWAM uses Notion’s official MCP service to read only the pages you choose or search for, and, when you click Export, to create or update one page titled “StudyWAM 学习进度” (StudyWAM learning progress). During tutoring, the AI teacher can only read these pages. Useful information it reads may be saved to your learning memory, which you can view, edit or delete on the memory page. The authorization token is encrypted and stored on StudyWAM’s server, and it is never given to your browser. You can disconnect at any time; disconnecting or deleting your account deletes the token and the connection record. Exports do not include images or the original text of conversations. Data in Notion is handled under Notion’s own privacy policy.</p>
+    <p>Questions: <a href="mailto:aiyanwang11@gmail.com">aiyanwang11@gmail.com</a>.</p>
+  </section>
+
+  <h2>我们是谁</h2>
+  <p>StudyWAM 是一个帮助学生把题目想明白的学习工具，网址是 <a href="https://studywam.com">https://studywam.com</a>。安卓 App 里打开的是同一套 StudyWAM。</p>
+  <p>StudyWAM 由个人运营。公开联系邮箱是 <a href="mailto:aiyanwang11@gmail.com">aiyanwang11@gmail.com</a>。</p>
+  <p>我们不出售你的个人信息，也不把这些信息用于广告。</p>
+
+  <h2>注册和登录</h2>
+  <p>登录页有两种方式。</p>
+  <ul>
+    <li><strong>使用 Google 登录。</strong>你点「使用 Google 登录」后，登录由 Supabase Auth 完成。StudyWAM 从 Google 收到你的姓名、邮箱和头像。这些信息只用于建立账号和登录。我们不出售它们，也不用于广告。我们没有向 Google 额外索取通讯录或其他权限。</li>
+    <li><strong>邮箱和密码。</strong>你也可以用邮箱注册、登录。密码由登录服务加密保存，我们看不到密码原文。注册时，我们把一组 6 位验证码发到这个邮箱，验证码只能使用一次。忘记密码时，重设链接也发到这个邮箱。邮箱用于登录、验证和找回密码。</li>
+  </ul>
+  <p>注册验证码和找回密码的邮件由登录服务发出。</p>
+  <p>如果登录或注册页上出现人机验证，那是 Cloudflare 的验证，用来减少机器注册。这项检查由 Cloudflare 处理，不用于广告。使用 Google 登录不经过这项验证。</p>
+  <p>你选择的学习阶段和界面语言可以保存在账号里。</p>
+
+  <h2>学习时产生的内容</h2>
+  <p>这些是学习功能要用到的内容：</p>
+  <ul>
+    <li>你输入或拍照上传的题目文字和图片；</li>
+    <li>你和 AI 的对话，以及 AI 的回答、讲解和批注；</li>
+    <li>错题、学习卡片、书本、章节，以及你写下的错因；</li>
+    <li>学习状态，例如卡在哪一步、复习安排和你自己的复习评分，以及你标记的「我自己想出来了」；</li>
+    <li>根据这些内容整理的学习报告；</li>
+    <li>学习记忆：AI 在对话里记下的学习相关内容，以及你在「我的」里自己写下、希望 AI 知道的内容。免费账号最多 100 条，Pro 不限条数。你可以查看、修改或删除。你删掉的内容，不会自动再记回来。</li>
+  </ul>
+  <p>写成学习记忆之前，我们会拦住电话、邮箱、身份证号和写得很具体的住址。请不要在题目或对话里写姓名、学校、家庭情况或证件号。</p>
+  <p>即使你没有打开云备份，为了生成回答，这一次请求里的文字和图片仍会交给我们的服务处理。</p>
+
+  <h2>付款</h2>
+  <p>购买时，页面会显示收款码。你付款后上传付款截图，我们人工核对到账再开通。页面上可能使用支付宝或微信的收款码。</p>
+  <p>我们保存订单里的套餐、金额、状态和时间，以及你上传的付款截图。截图放在私有存储里，只用于核对这笔订单。请不要在截图里露出完整的银行卡号。我们不会向你索取银行卡号或支付密码。</p>
+
+  <h2>反馈、语音和设备上的信息</h2>
+  <ul>
+    <li>登录后可以在「我的」提交反馈。我们保存反馈内容和回复，用来处理你的问题。</li>
+    <li>语音输入使用浏览器自己的语音识别。声音由浏览器厂商处理，StudyWAM 只收到识别出来的文字。</li>
+    <li>为了能离线使用和加快打开速度，登录状态和学习内容会保存在这台设备的浏览器里，并按账号分开。清除浏览器里这个网站的数据，或换一台设备，本机副本会丢失。</li>
+    <li>我们不使用广告 Cookie，也没有接入第三方统计工具。</li>
+    <li>网站托管方在传输过程中会处理 IP 地址和浏览器类型。我们的运行日志只记录处理阶段和耗时，不记录题目、对话内容或账号。</li>
+  </ul>
+
+  <h2>我们为什么处理这些信息</h2>
+  <ul>
+    <li>建立账号、登录、验证邮箱和找回密码；</li>
+    <li>让 AI 回答、讲解和检查；</li>
+    <li>保存学习记录，并在你打开云备份后在设备之间继续学习；</li>
+    <li>安排复习、生成学习报告；</li>
+    <li>开通套餐、计算用量、核对付款；</li>
+    <li>回复反馈和申诉；</li>
+    <li>排查故障、维持服务安全。</li>
+  </ul>
+  <p>StudyWAM 不会拿你的学习内容去训练自己的模型，不会出售你的个人信息，也不会用于广告。</p>
+
+  <h2>哪些内容会存到云端</h2>
+  <ul>
+    <li>打开「云备份」之后，所有账号（含免费）都会同步对话文字、队友和学习状态，以及错题和卡片的文字。图片仍留在本机。</li>
+    <li>Pro、仍在使用期内的旧版 Pro，以及永久权益，还可以同步对话图片和错题图片。</li>
+    <li>学习记忆单独保存在云端，不在本机备份文件里，也不由云备份开关决定。</li>
+    <li>付费结束后，文字仍可以按免费账号的方式同步。错题图片可能在退订 90 天后删除。</li>
+  </ul>
+
+  <h2>我们把信息交给谁</h2>
+  <p>我们使用下面这些服务来运行 StudyWAM。它们只为了完成对应的事情处理信息。</p>
+  <ul>
+    <li><strong>Supabase。</strong>账号登录（包括 Google 登录、邮箱密码和验证码）、数据库，以及云端的学习记录和订单。数据库在新加坡。</li>
+    <li><strong>Cloudflare。</strong>网站托管、私有存储（图片、完整对话、付款截图）和运行日志。这些数据在 Cloudflare 的网络上处理。</li>
+    <li><strong>深度求索（DeepSeek）。</strong>生成回答时，我们把这一轮需要的题目、图片、相关对话、学习状态和学习记忆发给它。发给它的内容不包括你的邮箱和密码。StudyWAM 不用这些内容训练自己的模型。深度求索如何保存这些内容，以其自己的说明为准。</li>
+    <li><strong>OpenRouter（后台记忆整理）。</strong>如果你开着学习记忆并允许 StudyWAM 生成记忆，一段对话停下来后，我们会把这段对话里新的消息（你、AI 老师和 AI 同学说的话）、与之相关的学习记忆、你的考试和任务安排，以及你拒绝过的记忆建议，发给第三方 AI 服务 OpenRouter，再由它转给它选定的模型服务商（目前是 Google）处理。发送前会去掉图片、链接和看起来像密码或密钥的内容，不包括你的邮箱和密码。用途只有一个：更新你的学习记忆、给出学习方法建议。我们在请求里要求 OpenRouter 只转给声明不拿这些数据训练模型的服务商。OpenRouter 和模型服务商如何保存这些内容，以它们自己的政策为准，见 <a href="https://openrouter.ai/privacy">OpenRouter 隐私政策</a>。不想用这项功能，可以在记忆设置里关掉「从对话中记下新内容」。</li>
+    <li><strong>Notion（你主动连接后）。</strong>只有你在「我的」页主动连接 Notion，StudyWAM 才会通过 Notion 官方 MCP 服务与 Notion 通信：按你的操作读取你选择或搜索到的页面；你点「导出」时，在 Notion 里创建或更新一页「StudyWAM 学习进度」。AI 老师辅导时只能读取这些页面，读到的有用信息会记入学习记忆，你可以在记忆页查看、修改、删除。授权令牌加密保存在 StudyWAM 服务器，不会给你的浏览器。你可以随时断开连接；断开或注销账号时，我们会删除令牌和连接记录。导出时不包括图片和对话原文。Notion 上的数据，按 Notion 自己的隐私政策处理。</li>
+  </ul>
+  <p>因此，你的信息可能在你所在的国家或地区以外被处理。这里写的是数据会经过哪些服务、大致在哪里处理。</p>
+
+  <h3>你主动连接的 ChatGPT 和 Claude</h3>
+  <p>Pro、永久权益或开发者权限可以把 StudyWAM 连接到 ChatGPT（OpenAI）或 Claude（Anthropic）。现在用的是自定义连接，不是应用商店里的上架目录。连接要你自己发起，并在 StudyWAM 的授权页确认。</p>
+  <ul>
+    <li>连接之后，那边的 AI 可以读取你的学习记录、错题、卡点、待复习内容和学习记忆。这一路是文字，不含图片。你同意后，它也可以写入学习记录。</li>
+    <li>这些信息交给 OpenAI 或 Anthropic 之后，按它们自己的隐私政策和使用条款处理。</li>
+    <li>你可以在连接管理里撤销授权。撤销后连接停止。已经留在 StudyWAM 里的记录还在。</li>
+    <li>这些平台有自己的年龄要求。Claude 要求年满 18 周岁。未达到要求的，不要连接。</li>
+  </ul>
+
+  <h2>联机</h2>
+  <p>如果你和同学联机一起练习，房间里的人会看到这次一起做的内容。加入房间使用邀请码。房间里的图片放在私有存储中，只有当时的房间成员可以读取。</p>
+  <p>联机房间不会永久保留。Pro、永久权益和开发者大约保留 90 天，其他账号大约 7 天，从最后一次活动算起。</p>
+
+  <h2>保存多久</h2>
+  <ul>
+    <li>账号和云端学习记录：保存到你注销账号。</li>
+    <li>错题图片：保存到你删除或注销；退订后可能在 90 天时清理。</li>
+    <li>学习记忆：保存到你删除。删除后会留下不含内容的标记，避免 AI 把同一条再记回来。</li>
+    <li>运行日志：由 Cloudflare 按其自己的规则保存，用于排查故障。日志里没有题目、对话或账号。</li>
+    <li>订单：注销时删除订单里的个人信息，留下一份不含个人信息的交易流水（订单号、金额、时间和状态），用于对账。</li>
+    <li>被封禁的账号：封禁满 90 天后删除学习数据。这 90 天里你仍可以导出资料、发邮件申诉或注销。</li>
+  </ul>
+
+  <h2>你可以做什么</h2>
+  <ul>
+    <li><strong>查看和导出。</strong>在「我的」→「导入导出」下载备份，里面有书本、错题、卡片、分类、本机历史和图片。这个文件不含学习记忆，也不等于云端的全部资料。学习记忆在「我的」里查看。</li>
+    <li><strong>修改。</strong>你可以直接改错题、卡片、学习记忆和账号设置。</li>
+    <li><strong>删除。</strong>你可以删除单条错题、卡片、对话或学习记忆。</li>
+    <li><strong>注销账号。</strong>入口在「我的」页底部。先导出你还需要的资料，阅读说明后再确认一次。注销会删除账号、学习资料、图片、对话、学习记忆和平台授权，剩余套餐和额度一并失去，不能恢复。其他设备上的离线副本，要在那些设备上自己清理。不含个人信息的交易流水会留下，用于对账。</li>
+    <li><strong>停止某一种处理。</strong>你可以撤销 ChatGPT 或 Claude 的授权，也可以关掉云备份。已经完成的处理不会因此撤销。</li>
+  </ul>
+  <p>咨询、申诉或要求查看、更正、删除，请发邮件到 <a href="mailto:aiyanwang11@gmail.com">aiyanwang11@gmail.com</a>。我们会回复。</p>
+
+  <h2>我们怎样保护</h2>
+  <ul>
+    <li>网站使用 HTTPS。</li>
+    <li>图片、完整对话和付款截图放在私有存储里。浏览器不能直接打开别人的这些文件。</li>
+    <li>同一台设备上，不同账号的本地数据分开保存。</li>
+    <li>连接 ChatGPT 或 Claude 时，授权码只能使用一次。</li>
+  </ul>
+  <p>没有系统是绝对安全的。请保管好密码，不要把账号借给别人。</p>
+
+  <h2>未成年人</h2>
+  <p>很多使用者是学生。未满 14 周岁的，请在监护人同意后再使用。14 周岁到 18 周岁的，请让监护人知道。注册页目前没有单独的年龄确认步骤。</p>
+  <p>我们不向使用者投放广告。请不要在题目或对话里写入姓名、学校、住址或证件号。连接 ChatGPT 或 Claude 时，还要符合那个平台自己的年龄要求。</p>
+
+  <h2>本页的更新</h2>
+  <p>这是目前公开的隐私政策。我们更新时，会直接改这一页。请同时阅读 <a href="/terms">用户协议</a>。</p>
+
+  <footer>
+    <p>StudyWAM · <a href="mailto:aiyanwang11@gmail.com">aiyanwang11@gmail.com</a></p>
+    <p><a href="/terms">用户协议</a> · <a href="/">返回首页</a></p>
+  </footer>
+</main>
+</body>
+</html>

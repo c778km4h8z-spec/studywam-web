@@ -1,0 +1,94 @@
+/* 免费 Max 礼物卡。弹窗是一张独立的信纸卡片：顶部手绘礼物盒，一句主句、一行小字，
+   主按钮下面跟一个轻量的「以后再说」。不再把「我的」页面的卡片样式套进弹窗里（会框套框）。 */
+.max-gift-overlay { position: fixed; inset: 0; z-index: var(--z-priority); background: rgba(20, 17, 14, 0.5); display: grid; place-items: center; padding: 20px; }
+.max-gift-dialog {
+  width: min(100%, 420px); max-height: 88dvh; overflow: auto; overscroll-behavior: contain;
+  padding: 26px 28px 20px; text-align: center;
+  border: 1.5px solid var(--edge); border-radius: var(--radius-pencil);
+  background: var(--vellum); color: var(--ink);
+  animation: max-gift-rise var(--dur-slow) var(--ease) both;
+}
+.max-gift-dialog:focus { outline: none; }
+.max-gift-dialog .max-gift-sketch { display: block; margin: 0 auto 6px; }
+.max-gift-section.is-modal h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.35; }
+.max-gift-section.is-modal p { margin: 0 0 8px; }
+.max-gift-section p, .max-gift-section li { line-height: 1.65; overflow-wrap: anywhere; }
+.max-gift-lead { font-size: 15.5px; color: var(--ink); }
+.max-gift-fine { font-size: 12.5px; color: var(--ink-faint); }
+.max-gift-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.max-gift-section.is-modal .max-gift-actions { justify-content: center; margin-top: 18px; }
+.max-gift-actions .msc-btn, .max-gift-done { min-height: var(--tap); }
+.max-gift-blockers { text-align: left; margin-top: 16px; }
+.max-gift-blockers li { margin-bottom: 14px; }
+.max-gift-blockers .msc-btn { white-space: normal; text-align: center; text-decoration: none; }
+.max-gift-section.is-modal .max-gift-actions .msc-btn-primary { min-width: 220px; }
+.max-gift-later {
+  min-height: var(--tap); margin-top: 6px; padding: 0 14px;
+  border: 0; background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+@media (hover: hover) { .max-gift-later:hover { color: var(--ink); } }
+.max-gift-later:not(:disabled):active { transform: scale(var(--press-scale)); transition: transform var(--dur-fast) var(--ease-out); }
+.max-gift-later:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.max-gift-done { margin-top: 12px; min-width: 160px; }
+.max-gift-dialog > .max-gift-fine { margin: 2px 0 0; }
+
+/* 「我的」页里的礼物卡：标题前一个小礼物盒 */
+/* 「我的」内嵌礼物区：标题图标槽与整块最小高度，避免状态填入时主列连跳两次。 */
+.my-section.max-gift-section {
+  min-height: 11rem;
+  box-sizing: border-box;
+}
+.my-section.max-gift-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 4.75rem;
+}
+.my-section.max-gift-section .max-gift-actions {
+  min-height: var(--tap);
+  align-items: center;
+}
+.my-section.max-gift-section h3 { margin: 12px 0 4px; font-size: 14px; }
+.my-section.max-gift-section ul { margin: 0; padding-left: 18px; }
+
+/* 手绘礼物盒的笔色 */
+.max-gift-sketch { flex: none; overflow: visible; }
+.max-gift-ink { stroke: var(--ink); stroke-width: 2.2; }
+.max-gift-thin { stroke-width: 1.4; }
+.max-gift-paper { fill: var(--notebook); }
+.max-gift-ribbon { stroke: var(--zhu); stroke-width: 5; opacity: 0.9; }
+.max-gift-bow { stroke: var(--zhu); stroke-width: 2.4; fill: color-mix(in oklab, var(--zhu) 18%, transparent); }
+.max-gift-knot { stroke: var(--zhu); stroke-width: 1.6; fill: var(--zhu); }
+.max-gift-tag { stroke: var(--pen); stroke-width: 1.6; fill: var(--notebook); }
+.max-gift-star { stroke: none; }
+.max-gift-star-qing { fill: var(--qing); }
+.max-gift-star-pen { fill: var(--pen); }
+.max-gift-dot { stroke: var(--zhu); stroke-width: 4; }
+
+/* Play only after the server confirms the claim. */
+.max-gift-sketch.is-animated .max-gift-lid { transform-box: fill-box; transform-origin: 10% 100%; animation: max-gift-lid calc(var(--dur) * 5.5) var(--ease) both; }
+.max-gift-sketch.is-animated .max-gift-star { transform-box: fill-box; transform-origin: center; animation: max-gift-scatter calc(var(--dur) * 5.5) var(--ease-out) both; --gift-x: -10px; }
+.max-gift-sketch.is-animated .max-gift-star-pen { --gift-x: 10px; }
+/* 领过之后盒子保持打开，停在动画最后一帧的角度 */
+.max-gift-sketch.is-opened .max-gift-lid { transform-box: fill-box; transform-origin: 10% 100%; transform: translateY(-13px) rotate(-22deg); }
+@keyframes max-gift-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes max-gift-lid {
+  0% { transform: none; }
+  55%, 100% { transform: translateY(-13px) rotate(-22deg); }
+}
+@keyframes max-gift-scatter {
+  0% { transform: translateY(25px) scale(0.2); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(var(--gift-x), -12px) scale(1.3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .max-gift-dialog, .max-gift-sketch.is-animated .max-gift-lid, .max-gift-sketch.is-animated .max-gift-star { animation: none; }
+  .max-gift-later:not(:disabled):active { transform: none; }
+}
+@media (max-width: 600px) {
+  .max-gift-dialog { padding: 22px 18px 16px; }
+  .max-gift-section.is-modal .max-gift-actions .msc-btn-primary { width: 100%; min-width: 0; }
+  .my-section.max-gift-section .max-gift-actions .msc-btn { width: 100%; }
+}

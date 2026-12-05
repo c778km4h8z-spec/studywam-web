@@ -1,0 +1,11 @@
+-- DEPRECATED: do not run this legacy runtime script for the subscription build.
+--
+-- The old version of this file only knew about the original free/lifetime
+-- counter. Running it after the subscription migration can overwrite the
+-- function boundary with the old behavior. Use these two files instead:
+--
+--   1. supabase_initial_schema.sql
+--   2. supabase_subscription_runtime.sql
+--
+-- supabase_subscription_runtime.sql also recreates the compatible
+-- consume_account_usage(uuid) wrapper for older callers.

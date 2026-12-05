@@ -1,0 +1,46 @@
+.notion-card {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink);
+  min-width: 0;
+}
+.notion-card h2 { margin: 0; font-size: 1rem; }
+.notion-card p { margin: 0; overflow-wrap: anywhere; }
+.notion-meta { color: var(--ink-soft); font-size: 0.875rem; line-height: 1.5; }
+.notion-card a { color: var(--ink); text-decoration: underline; }
+.notion-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.notion-actions-wrap { justify-content: flex-start; }
+.notion-actions-inline { display: inline-flex; gap: 4px; }
+.notion-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.notion-notice-connected { border-color: var(--qing); }
+.notion-notice-error { border-color: var(--zhu); }
+.notion-error { color: var(--zhu); font-weight: 600; }
+.notion-confirm { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.notion-import { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.notion-import h3 { margin: 0; font-size: 0.95rem; }
+.notion-search { display: flex; gap: 8px; }
+.notion-search-input { flex: 1; min-width: 0; }
+.notion-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.notion-row { border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 10px; }
+.notion-row label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.notion-row input[type="checkbox"] { margin-top: 3px; flex: none; }
+.notion-row-title { overflow-wrap: anywhere; }
+.notion-tag { flex: none; padding: 0 6px; border: 1px solid var(--rule); border-radius: var(--radius-own); font-size: 0.75rem; color: var(--ink-soft); }
+.notion-candidate-body { display: grid; gap: 2px; min-width: 0; }
+.notion-candidate-text { white-space: pre-wrap; }
+.notion-card .msc-btn:not(:disabled):active,
+.notion-row label:active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .notion-card .msc-btn:not(:disabled):active,
+  .notion-row label:active { transform: none; transition: none; }
+}
+@media (max-width: 480px) {
+  .notion-search { flex-direction: column; }
+}

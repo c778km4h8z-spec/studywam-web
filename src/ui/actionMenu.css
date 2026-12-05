@@ -1,0 +1,194 @@
+.msc-action-menu-layer {
+  --msc-safe-top: env(safe-area-inset-top, 0px);
+  --msc-safe-right: env(safe-area-inset-right, 0px);
+  --msc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --msc-safe-left: env(safe-area-inset-left, 0px);
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: 0;
+  pointer-events: none;
+}
+
+.msc-action-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.msc-action-menu {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: min(224px, calc(100vw - 24px));
+  max-height: min(480px, calc(100dvh - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.msc-action-menu-title {
+  margin: 0;
+  padding: 8px 10px 6px;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--voice);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msc-action-menu-item,
+.msc-action-menu-cancel {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--btn-h);
+  gap: var(--btn-gap);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 13px/1.35 var(--ui);
+  text-align: left;
+}
+
+.msc-action-menu-item:focus-visible {
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-action-menu-item:hover:not(:disabled) {
+    background: var(--vellum);
+  }
+}
+
+.msc-action-menu-layer :is(button, [role="menu"], [tabindex]):focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.msc-action-menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.msc-action-menu-item:not(:disabled):active,
+.msc-action-menu-cancel:not(:disabled):active {
+  transform: scale(var(--press-scale-soft));
+}
+
+.msc-action-menu-status {
+  display: flex;
+  align-items: center;
+  min-height: var(--btn-h);
+  gap: var(--btn-gap);
+  padding: 0 10px;
+  color: var(--ink-soft);
+  font: 600 13px/1.35 var(--ui);
+}
+
+.msc-action-menu-extra {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-action-menu-extra .msc-btn {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: var(--btn-h);
+  border-color: transparent;
+  padding-inline: 10px;
+}
+
+.msc-action-menu-danger {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-action-menu-item.is-danger {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.msc-action-menu-cancel {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .msc-action-menu-layer {
+    top: var(--msc-visual-viewport-top, 0px);
+    bottom: auto;
+    height: var(--msc-app-height, 100dvh);
+    padding: var(--msc-safe-top) max(10px, var(--msc-safe-right)) 0 max(10px, var(--msc-safe-left));
+  }
+
+  .msc-action-menu-backdrop {
+    background: var(--scrim);
+  }
+
+  .msc-action-menu {
+    /* 锚在已跟随 visual viewport 缩高的 layer 内，键盘弹出时不会相对 layout viewport 飞走。 */
+    position: absolute;
+    top: auto;
+    right: max(10px, var(--msc-safe-right));
+    bottom: max(8px, var(--msc-keyboard-safe-bottom, var(--msc-safe-bottom)));
+    left: max(10px, var(--msc-safe-left));
+    width: auto;
+    max-height: calc(100% - 16px);
+    padding: 12px;
+    background: var(--vellum);
+    animation: msc-sheet-rise var(--spring-settle-dur) var(--spring-settle) both;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .msc-action-menu-title {
+    padding: 6px 8px 10px;
+    font-size: 17px;
+  }
+
+  .msc-action-menu-item,
+  .msc-action-menu-status,
+  .msc-action-menu-cancel,
+  .msc-action-menu-extra .msc-btn {
+    min-height: var(--btn-h-touch);
+  }
+
+  .msc-action-menu-item,
+  .msc-action-menu-cancel {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .msc-action-menu-cancel {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-faint);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-action-menu { animation: none; }
+  .msc-action-menu-item:not(:disabled):active,
+  .msc-action-menu-cancel:not(:disabled):active { transform: none; }
+}

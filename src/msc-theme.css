@@ -1,0 +1,4512 @@
+/* ══════════════════════════════════════════════════════════════
+   StudyWAM · 版式（V2 Phase 1）
+
+   本文件**不再定义 token**。所有颜色、字体、半径、间距的唯一定义处是
+   src/theme.css（paper / vellum / ink / qing / zhu / edge / rule / focus …）。
+   这里只消费变量实现组件样式，避免出现第二套日夜主题定义。
+
+   旧视觉语言（墨玻璃 / backdrop-filter / 珊瑚光晕 / 装饰性阴影）
+   已在本阶段删除。
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── 2. 外壳：底色 + 正文滚动 ───────────────────── */
+
+:root {
+  --msc-visual-viewport-top: 0px;
+  --msc-keyboard-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 恒为 0：键盘弹出时缩短的是整个外壳（--msc-app-height），输入条不再单独上抬。 */
+  --msc-keyboard-inset-bottom: 0px;
+}
+
+/* 纸面滚动条：thumb 用淡墨，track 用纸色，避免系统默认灰/蓝。 */
+.msc-app {
+  --msc-scrollbar-thumb: color-mix(in srgb, var(--ink) 24%, var(--paper) 76%);
+  --msc-scrollbar-track: var(--paper);
+  scrollbar-color: var(--msc-scrollbar-thumb) var(--msc-scrollbar-track);
+}
+.msc-app :where(*:not(.msc-page)) {
+  scrollbar-color: var(--msc-scrollbar-thumb) var(--msc-scrollbar-track);
+}
+.msc-app :where(*:not(.msc-page))::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.msc-app :where(*:not(.msc-page))::-webkit-scrollbar-track {
+  background: var(--msc-scrollbar-track);
+}
+.msc-app :where(*:not(.msc-page))::-webkit-scrollbar-thumb {
+  background: var(--msc-scrollbar-thumb);
+  border: 2px solid var(--msc-scrollbar-track);
+  border-radius: var(--radius-own);
+}
+
+/* Shared scroll containment. Legacy selectors preserve scrollbar and inset ownership. */
+:where(.msc-scroll-region,
+  .msc-page,
+  .msc-image-lightbox-content,
+  .msc-session-scroll,
+  .msc-conversation-scroll,
+  .msc-feedback-scroll,
+  .msc-solve-page.is-redo .msc-welcome-scroll.is-empty,
+  .msc-session-secondary-tool,
+  .msc-teammates-log,
+  .msc-teammates-more-panel,
+  .msc-mention-picker,
+  .msc-mates-list,
+  .msc-mates-editor,
+  .max-insights-entry-list,
+  .msc-review-source-scroll,
+  .msc-explain-context-reference > div,
+  .msc-explain-annotated-source,
+  .msc-explain-math-preview > div,
+  .msc-explain-annotation-list,
+  .msc-explain-revision pre,
+  .msc-material-page,
+  .msc-recognition-pages,
+  .msc-reply-quote-text,
+  .msc-diagram-modal-content,
+  .msc-session-end-scroll) {
+  overscroll-behavior: contain;
+}
+
+/* Opt in to the complete scroll surface; inner panes can delegate safe area to their shell. */
+.msc-scroll-region {
+  --msc-safe-scroll-gap: 0px;
+  --msc-safe-scroll-inset: env(safe-area-inset-bottom, 0px);
+  scrollbar-width: thin;
+  padding-bottom: max(var(--msc-safe-scroll-gap, 0px), var(--msc-safe-scroll-inset, env(safe-area-inset-bottom, 0px)));
+}
+.msc-scroll-region::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.msc-app {
+  --msc-safe-top: env(safe-area-inset-top, 0px);
+  --msc-safe-right: env(safe-area-inset-right, 0px);
+  --msc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --msc-safe-left: env(safe-area-inset-left, 0px);
+  --msc-composer-bottom-pad: calc(var(--msc-keyboard-inset-bottom, 0px) + var(--msc-keyboard-safe-bottom, var(--msc-safe-bottom)));
+  --msc-dock-clearance: calc(16px + var(--msc-safe-bottom));
+  --msc-composer-max: 72rem;
+  /* Height/top come from keyboardViewport.ts. With the keyboard up the
+     shell is as tall as the visible viewport, so the composer (its last
+     row) rests on the keyboard. top stays 0 while a field is focused: on
+     iOS the page is held at scroll 0 rather than chased with offsetTop. */
+  position: fixed;
+  top: var(--msc-visual-viewport-top, 0px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  /*
+    iOS 键盘不会让 100dvh/100svh 收缩（这两个单位只感知地址栏/工具栏的
+    展开收起，键盘被当成盖在视口上面的覆盖层，不计入视口高度）。
+    --msc-app-height 由 src/pwa/keyboardViewport.ts 实时写成键盘上方的
+    可视高度，键盘弹出时外壳跟着缩短，输入条留在键盘上方。iOS 为了露出
+    输入框会把整页往上推，同一个脚本把页面按回原位，所以 top 不跟
+    visualViewport.offsetTop 走。
+    100dvh/100svh 只在这个脚本还没跑、或不支持 visualViewport 时兜底。
+  */
+  height: var(--msc-app-height, 100dvh);
+  min-height: var(--msc-app-height, 100svh);
+  border-radius: var(--radius);
+  border: 0;
+  overflow: hidden;
+  overflow-anchor: none;
+  background: var(--paper);
+  touch-action: pan-x pan-y;
+}
+
+/* V2：珊瑚光晕与呼吸动画已删除。层次由 tier（paper / vellum / ink）与 rule 权重表达。 */
+
+.msc-header {
+  position: relative;
+  z-index: 1;
+  order: 1;
+  flex: 0 0 auto;
+  padding: calc(22px + var(--msc-safe-top)) max(20px, var(--msc-safe-right)) 14px max(20px, var(--msc-safe-left));
+}
+.msc-page {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-bottom: var(--msc-dock-clearance);
+  scrollbar-width: none;
+}
+.msc-page::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.msc-wrongbook-focus-target:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius);
+}
+.msc-subpage-backbar {
+  display: flex;
+  margin: 0 0 14px;
+}
+
+/* ─── 3. 顶部 ───────────────────────────────────────────── */
+
+.msc-title {
+  display: flex;
+  align-items: center;
+  width: min(140px, 42vw);
+  margin: 0;
+  line-height: 0;
+  color: var(--ink);
+}
+.msc-title svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.msc-subtitle { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+
+.msc-subject-pill {
+  border: 1px solid var(--rule);
+  background: var(--vellum);
+  color: var(--ink-soft);
+  padding: 6px 15px;
+}
+.msc-subject-pill.active {
+  background: var(--tab-active-bg);
+  border-color: transparent;
+  color: var(--tab-active-ink);
+}
+
+/* ─── 5. 内容页与卡片 ───────────────────────────────────── */
+
+.msc-page {
+  margin: 4px max(16px, var(--msc-safe-right)) 0 max(16px, var(--msc-safe-left));
+  padding: 4px 2px var(--msc-dock-clearance);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  min-height: 0;
+}
+
+.msc-quota-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--ink-faint) 32%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.msc-quota-alert > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.msc-quota-alert strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.msc-quota-alert span {
+  color: var(--ink-soft);
+}
+
+.msc-quota-alert button {
+  display: grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.msc-quota-alert button:focus-visible {
+  background: color-mix(in oklab, var(--ink-faint) 16%, transparent);
+}
+@media (hover: hover) {
+  .msc-quota-alert button:hover {
+    background: color-mix(in oklab, var(--ink-faint) 16%, transparent);
+  }
+}
+
+.msc-advance-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in oklab, var(--action) 32%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--zhu);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.msc-advance-banner > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+.msc-advance-banner > span svg { flex: 0 0 auto; }
+.msc-advance-banner button {
+  flex: 0 0 auto;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--zhu);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.msc-advance-banner button:focus-visible {
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-advance-banner button:hover {
+    color: var(--ink);
+  }
+}
+
+.msc-label { font-size: 20px; letter-spacing: -0.015em; margin-bottom: 14px; }
+
+/* 玻璃卡片：错题条目、历史条、存储提示、分类编辑器、报告块 */
+.msc-entry,
+.msc-storage-card,
+.msc-history-item,
+.msc-classification-editor,
+.msc-report-completeness,
+.msc-report-ranking,
+.msc-report-list,
+.msc-stat {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-entry {
+  min-width: 0;
+  padding: 16px;
+  margin-bottom: 11px;
+}
+
+/* 该复习了：珊瑚描边 + 提亮 */
+.msc-entry.due {
+  border-color: color-mix(in oklab, var(--action) 40%, transparent);
+  background: var(--vellum);
+}
+.msc-app[data-theme="night"] .msc-entry.due {
+  background: linear-gradient(180deg, var(--vellum), var(--vellum));
+}
+
+.msc-entry-title-row {
+  display: flex;
+  min-width: 0;
+  margin-bottom: 9px;
+}
+.msc-entry.due .msc-entry-title-row { padding-right: 82px; }
+.msc-entry-title-row .msc-inline-rename { width: 100%; }
+.msc-entry-title-row .msc-inline-rename-value {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.msc-entry-problem-label {
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  font-weight: 700;
+}
+.msc-entry-problem {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  scrollbar-width: thin;
+}
+.msc-entry-problem > .msc-richtext,
+.msc-entry-problem > .katex-display,
+.msc-entry-problem .katex-display {
+  min-width: 0;
+  max-width: 100%;
+}
+.msc-entry-problem .msc-richtext {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.msc-entry-problem .katex-display {
+  margin-inline: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  text-align: left;
+}
+.msc-entry-stuck-point {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  align-items: baseline;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--qing);
+  background: color-mix(in oklab, var(--qing) 7%, var(--vellum));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.msc-entry-stuck-point-label {
+  color: var(--qing);
+  font-weight: 700;
+}
+.msc-entry-stuck-point-editor {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid color-mix(in oklab, var(--qing) 55%, var(--rule));
+  border-radius: var(--radius);
+}
+.msc-entry-stuck-point-editor label {
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  font-weight: 700;
+}
+
+.msc-inline-rename {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  vertical-align: middle;
+}
+.msc-inline-rename-display {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+}
+.msc-inline-rename-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msc-inline-rename-trigger,
+.msc-inline-rename-action {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.msc-inline-rename-trigger:focus-visible,
+.msc-inline-rename-action:focus-visible {
+  border-color: var(--rule);
+  background: var(--vellum);
+  color: var(--zhu);
+}
+@media (hover: hover) {
+  .msc-inline-rename-trigger:hover,
+  .msc-inline-rename-action:hover {
+    border-color: var(--rule);
+    background: var(--vellum);
+    color: var(--zhu);
+  }
+}
+.msc-inline-rename-action.is-save { color: var(--zhu); }
+.msc-inline-rename-trigger:disabled,
+.msc-inline-rename-action:disabled { opacity: 0.55; cursor: default; }
+.msc-inline-rename-editor {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+}
+.msc-inline-rename-input {
+  min-width: 0;
+  width: min(260px, 100%);
+  height: 35px;
+  padding: 6px 9px;
+  border: 1px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.msc-inline-rename-input:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.msc-inline-rename-input:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.msc-inline-rename-error {
+  max-width: 100%;
+  margin-top: 4px;
+  color: var(--zhu);
+  font-size: var(--meas-size);
+  line-height: 1.4;
+}
+
+.msc-stamp { top: 14px; right: 15px; border-radius: var(--radius); padding: 3px 9px; }
+
+.msc-tag {
+  border-radius: var(--radius);
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink-soft);
+}
+.msc-app[data-theme="night"] .msc-tag { background: rgba(244, 241, 234, 0.09); }
+.msc-tag-chapter { background: var(--vellum); color: var(--ink-soft); }
+
+.msc-meta { font-size: var(--meas-size); color: var(--ink-faint); margin-top: 6px; }
+
+.msc-entry-image-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 7px 9px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  line-height: 1.45;
+}
+
+.msc-entry-image-placeholder svg {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+
+/* ─── 6. 对话气泡 ───────────────────────────────────────── */
+
+.msc-chat { gap: 14px; max-height: none; padding: 6px 2px 10px; scrollbar-width: none; }
+.msc-chat::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.msc-bubble { max-width: 86%; padding: 13px 16px; border-radius: var(--radius); font-size: calc(14.5px * var(--text-scale)); line-height: 1.6; }
+.msc-bubble.user {
+  background: var(--action);
+  color: var(--action-ink);
+  border: 0;
+  border-bottom-right-radius: 6px;
+}
+.msc-bubble.assistant {
+  background: var(--vellum);
+  border: 1px solid var(--rule);
+  border-bottom-left-radius: 6px;
+}
+
+/* 等待中的状态文案：故意不做成气泡。真答案出来前只显示当前阶段，
+   跳出气泡列表、字号更小、颜色更淡，用户才不会把”思考中”换成别的
+   状态语这个动作，误当成新回答已经出来了。
+   现在渲染成 WorkingLineTranscript 里 .msc-line-list 的最后一个 <li>
+   （见 WorkingLineTranscript.tsx 的 pendingIndicator），跟其他轮次共用
+   同一份缩进/对齐系统，不需要在这里另猜一份缩进值。 */
+.msc-thinking-status {
+  display: flex;
+  align-items: center;
+  padding: 2px 6px;
+  color: var(--ink-faint);
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* The flat transcript starts at the reply's text edge. Reserve its first line box. */
+.msc-line-item-pending .msc-thinking-status {
+  display: block;
+  padding: 0;
+  min-height: calc(var(--msc-first-line-size) * var(--msc-first-line-leading));
+  font-size: var(--msc-first-line-size);
+  line-height: var(--msc-first-line-leading);
+}
+.msc-line-pending-label { font-size: 12px; line-height: 1.5; }
+.msc-line-item-pending .msc-bounce {
+  vertical-align: baseline;
+  margin-inline-end: 8px;
+  height: 1em;
+}
+.msc-line-item-pending .msc-bounce[data-motion="chat"] .msc-bounce-ball {
+  top: auto;
+  bottom: 0;
+  margin-top: 0;
+}
+.msc-line-item-pending .msc-bounce[data-motion="chat"] .msc-bounce-ball:first-child { left: 0; }
+.msc-chat-composer {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.msc-chat-composer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* 输入框现在会随内容自动变高（见 .msc-composer-input）；按钮要贴在
+     行底部、保持自己的最小高度，不能被 stretch 拉得和输入框一样高。 */
+  align-items: end;
+  gap: 8px;
+}
+.msc-chat-composer-row .msc-input { min-width: 0; }
+.msc-chat-text-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.msc-chat-text-input .msc-voice-input-button { padding-inline: 10px; }
+.msc-chat-image-button {
+  align-self: stretch;
+  justify-content: center;
+  cursor: pointer;
+}
+.msc-chat-send {
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--tap);
+  min-width: var(--tap);
+  height: var(--tap);
+  min-height: var(--tap);
+  padding-inline: 0;
+}
+.msc-chat-image-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-self: start;
+}
+.msc-chat-image-preview {
+  position: relative;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-chat-image-preview img {
+  display: block;
+  width: auto;
+  height: 72px;
+  max-width: min(220px, 70vw);
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+.msc-chat-image-preview button {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--vellum);
+  border-radius: var(--radius-own);
+  background: var(--zhu);
+  color: var(--action-ink);
+  cursor: pointer;
+}
+.msc-chat-image-preview button:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+.msc-chat-image-note {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  line-height: 1.5;
+}
+.msc-history-image-note {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+/* 图片在内容区只保留可识别的缩略图；点击后才进入独立的大图查看层。 */
+.msc-bubble-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.msc-bubble-image-viewer {
+  width: 64px;
+  height: 48px;
+  padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--ink) 13%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-bubble-image-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+@media (hover: hover) {
+  .msc-bubble-image-viewer:hover {
+    border-color: color-mix(in oklab, var(--action) 58%, transparent);
+  }
+}
+
+.msc-image-viewer-trigger {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: zoom-in;
+  line-height: 0;
+}
+.msc-image-viewer-trigger:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .msc-image-viewer-trigger:hover img {
+    filter: brightness(0.96);
+  }
+}
+
+.msc-image-preview-item .msc-image-viewer-trigger {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.msc-image-preview-item .msc-image-viewer-trigger img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.msc-image-lightbox {
+  position: fixed;
+  z-index: var(--z-image-viewer);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, var(--msc-safe-top)) max(16px, var(--msc-safe-right)) max(16px, var(--msc-safe-bottom)) max(16px, var(--msc-safe-left));
+}
+/* 覆盖 theme 里 dialog 的 sheet/paper-out：关灯箱时只做淡出，避免残影。 */
+.msc-image-lightbox[data-presence="enter"] { animation: msc-surface-in var(--dur-fast) var(--ease-out) both; }
+.msc-image-lightbox[data-presence="exit"] { animation: msc-surface-out var(--dur-fast) var(--ease-in) both; }
+.msc-image-lightbox[data-presence="enter"] > .msc-image-lightbox-dialog {
+  animation: msc-image-lightbox-dialog-in var(--spring-settle-dur) var(--spring-settle) both;
+}
+.msc-image-lightbox[data-presence="exit"] > .msc-image-lightbox-dialog {
+  animation: msc-surface-out var(--dur-fast) var(--ease-in) both;
+}
+@keyframes msc-image-lightbox-dialog-in {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+.msc-image-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--scrim-viewer);
+  cursor: zoom-out;
+}
+.msc-image-lightbox-dialog {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(92vw, 1900px);
+  max-height: min(94dvh, 1500px);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--action-ink) 22%, transparent);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.msc-image-lightbox-head {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.msc-image-lightbox-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.msc-image-lightbox-close:focus-visible {
+  border-color: var(--edge);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-image-lightbox-close:hover {
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+}
+.msc-image-lightbox-close:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.msc-image-lightbox-content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 12px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.msc-image-lightbox-content img {
+  display: block;
+  width: min(88vw, 1800px);
+  height: min(88dvh, 1400px);
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius);
+  cursor: zoom-out;
+}
+
+@media (max-width: 560px) {
+  .msc-image-lightbox {
+    padding: max(10px, var(--msc-safe-top)) max(10px, var(--msc-safe-right)) max(10px, var(--msc-safe-bottom)) max(10px, var(--msc-safe-left));
+  }
+
+  .msc-image-lightbox-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius);
+  }
+
+  .msc-image-lightbox-head {
+    min-height: 44px;
+    padding: 6px 8px 6px 12px;
+  }
+
+  .msc-image-lightbox-content {
+    padding: 8px;
+  }
+
+  .msc-image-lightbox-content img {
+    width: calc(100vw - 36px);
+    height: calc(100dvh - 82px);
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-image-lightbox[data-presence="enter"],
+  .msc-image-lightbox[data-presence="exit"],
+  .msc-image-lightbox[data-presence="enter"] > .msc-image-lightbox-dialog,
+  .msc-image-lightbox[data-presence="exit"] > .msc-image-lightbox-dialog {
+    animation: none !important;
+  }
+}
+:root[data-motion="reduce"] .msc-image-lightbox[data-presence="enter"],
+:root[data-motion="reduce"] .msc-image-lightbox[data-presence="exit"],
+:root[data-motion="reduce"] .msc-image-lightbox[data-presence="enter"] > .msc-image-lightbox-dialog,
+:root[data-motion="reduce"] .msc-image-lightbox[data-presence="exit"] > .msc-image-lightbox-dialog {
+  animation: none !important;
+}
+.msc-entry-image-gallery,
+.msc-history-image-gallery {
+  min-width: 0;
+}
+.msc-entry-image-gallery,
+.msc-history-image-gallery {
+  margin-top: 9px;
+}
+.msc-wrongbook-edit-image .msc-wrongbook-edit-image-viewer {
+  width: 100%;
+  height: 82px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.msc-wrongbook-edit-image .msc-wrongbook-edit-image-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.msc-history-groups {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+.msc-history-content {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+.msc-history-view-tabs {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+  scrollbar-width: none;
+}
+.msc-history-view-tabs::-webkit-scrollbar {
+  display: none;
+}
+.msc-history-view-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: var(--tap);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-own);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.msc-history-view-tab:focus-visible {
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-history-view-tab:hover {
+    color: var(--ink);
+  }
+}
+.msc-history-view-tab:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.msc-history-view-tab:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-history-view-tab:not(:disabled):active { transform: none; }
+}
+.msc-history-view-tab.active {
+  background: var(--vellum);
+  color: var(--ink);
+}
+.msc-history-view-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: var(--radius-own);
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.msc-history-view-tab.active .msc-history-view-count {
+  background: var(--vellum);
+  color: var(--zhu);
+}
+/* Narrow phones: four view tabs do not fit on one line; show them 2 × 2 instead of a clipped strip. */
+@media (max-width: 480px) {
+  .msc-history-view-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; overflow: visible; border-radius: var(--radius); }
+  .msc-history-view-tab { min-width: 0; }
+}
+.msc-history-group {
+  min-width: 0;
+}
+.msc-history-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.msc-history-group-title span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.msc-history-group-empty {
+  margin: 0;
+  padding: 18px 4px;
+}
+
+/* 语音输入：保留原有输入框为主，麦克风只是旁边的低干扰辅助动作。 */
+.msc-input-with-voice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.msc-input-with-voice .msc-textarea { min-width: 0; }
+.msc-voice-input {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 82px;
+}
+.msc-voice-input-button {
+  justify-content: center;
+  min-width: 82px;
+  white-space: nowrap;
+}
+.msc-voice-input-button.is-listening {
+  border-color: color-mix(in oklab, var(--zhu) 62%, transparent);
+  color: var(--zhu);
+  background: color-mix(in oklab, var(--zhu) 12%, transparent);
+}
+.msc-voice-input-button.is-listening-pulse {
+  animation: msc-skeleton-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-voice-input-button.is-listening-pulse { animation: none; }
+}
+:root[data-motion="reduce"] .msc-voice-input-button.is-listening-pulse {
+  animation: none !important;
+}
+.msc-voice-input-error {
+  max-width: 150px;
+  color: var(--zhu);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+/* ─── 7. 输入与按钮 ─────────────────────────────────────── */
+
+.msc-textarea, .msc-input {
+  font-size: 15px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  background: var(--vellum);
+  color: var(--ink);
+  transition: border-color var(--dur-fast) var(--ease), outline-color var(--dur-fast) var(--ease);
+}
+.msc-textarea::placeholder, .msc-input::placeholder { color: var(--ink-faint); }
+.msc-textarea:focus-visible, .msc-input:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+  border-color: var(--edge);
+}
+
+.msc-btn {
+  position: relative;
+  font-size: 14px;
+  border-radius: var(--radius-hand);
+  min-height: var(--btn-h-touch);
+  padding: 0 var(--btn-pad-x);
+  gap: var(--btn-gap);
+  border: 1.5px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--spring-pop-dur) var(--spring-pop);
+}
+.msc-btn-primary {
+  background: var(--action);
+  color: var(--action-ink);
+}
+.msc-btn-ghost,
+.msc-btn-secondary {
+  background: var(--vellum);
+  border-width: 1.8px;
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.msc-btn-text {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  background: transparent;
+  color: var(--ink);
+  border-color: transparent;
+  padding-inline: 8px;
+}
+.msc-btn-icon {
+  min-width: var(--btn-h-touch);
+  width: var(--btn-h-touch);
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.msc-btn-red  { background: var(--zhu);  color: var(--zhu-ink); }
+.msc-btn-blue { background: var(--ink-faint);  color: var(--action-ink); }
+@media (hover: hover) { .msc-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--action) 86%, var(--paper)); } }
+@media (hover: hover) { .msc-btn-ghost:hover:not(:disabled), .msc-btn-secondary:hover:not(:disabled) { background: var(--vellum); border-color: var(--ink); } }
+@media (hover: hover) { .msc-btn-text:hover:not(:disabled), .msc-btn-icon:hover:not(:disabled) { background: var(--vellum); } }
+/* 破坏性操作 = 墨色下划线文字（朱只留给"确认删除"那一刻，浏览器原生 confirm
+   无法着色，因此这里只需保证入口本身不是朱色）。 */
+/* 加入错题本：按下即把这道题归档为"未完成"，是契约允许的朱色用例之一。 */
+.msc-btn-archive {
+  background: var(--zhu);
+  color: var(--zhu-ink);
+}
+@media (hover: hover) {
+  .msc-btn-archive:hover {
+    background: color-mix(in oklab, var(--zhu) 86%, var(--ink));
+  }
+}
+
+.msc-btn-danger {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .msc-btn-danger:hover {
+    background: var(--vellum);
+    border-color: var(--rule);
+    color: var(--ink);
+  }
+}
+.msc-btn-sm   { font-size: 12.5px; }
+.msc-btn:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  /* 按下要快，松开才用上面的弹簧弹回。 */
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease-out);
+}
+.msc-btn-primary:not(:disabled):active {
+  transform: scale(var(--press-scale-strong));
+}
+/* 内描边独立于按钮的焦点 outline，鼠标按下与键盘焦点可同时显示。 */
+.msc-btn-primary:not(:disabled):active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--action-ink);
+  border-radius: var(--radius-hand);
+  pointer-events: none;
+}
+
+@media (pointer: fine) {
+  .msc-btn { min-height: var(--btn-h); }
+  .msc-btn-icon { width: var(--btn-h); }
+}
+
+.msc-catpick button {
+  border: 1px solid var(--rule);
+  background: var(--vellum);
+  border-radius: var(--radius);
+  padding: 7px 13px;
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-catpick button:hover {
+    border-color: color-mix(in oklab, var(--action) 50%, transparent);
+    color: var(--zhu);
+  }
+}
+
+/* ─── 8. 统计、报告、其它 ───────────────────────────────── */
+
+.msc-stat { padding: 14px 16px; }
+.msc-stat-num { font-size: 28px; line-height: 1; }
+.msc-stat-label { font-size: var(--meas-size); color: var(--ink-soft); margin-top: 4px; }
+
+.msc-report-row { padding: 10px 14px; border-bottom-color: color-mix(in oklab, var(--ink) 8%, transparent); }
+.msc-app[data-theme="night"] .msc-report-row { border-bottom-color: rgba(244, 241, 234, 0.10); }
+.msc-report-row-value { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+.msc-report-unclassified {
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  color: var(--ink-soft);
+}
+.msc-app[data-theme="night"] .msc-report-unclassified { background: rgba(244, 241, 234, 0.05); }
+
+/*
+ * History = continuation：卡片本身是一个 <button>（点哪里都直接打开完整
+ * 对话），"⋯"管理菜单的触发按钮是它的兄弟节点、绝对定位在卡片右侧——不是
+ * 嵌套在按钮里面（嵌套按钮不合法 HTML，键盘/读屏也会乱），也不靠 hover
+ * 显隐，本来就是个普通按钮，移动端一样能点到。
+ */
+.msc-history-item {
+  position: relative;
+}
+.msc-history-item .msc-history-summary {
+  display: flex;
+  transition: background-color var(--dur-fast) var(--ease);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 52px 15px 16px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+button.msc-history-summary.msc-history-card-open {
+  cursor: pointer;
+}
+/* 按压底色：按钮本身没有圆角，补上与卡片相同的 --radius，底色才不会出方角。 */
+.msc-history-item .msc-history-summary:active:not(:disabled) {
+  border-radius: var(--radius);
+  background: var(--row-press-bg);
+}
+button.msc-history-summary.msc-history-card-open:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.msc-history-summary-content {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.msc-history-summary-content .msc-meta {
+  display: block;
+}
+/*
+ * HistorySessionActions 的触发按钮在两处复用：历史列表卡片（需要绝对定位
+ * 在卡片右侧，不占布局位置）和 conversation 顶部（.msc-session-header 本来
+ * 就是两端对齐的 flex 行，只需要正常排在最后）。定位规则只在列表卡片这个
+ * 上下文里生效，不写死在裸类名上，另一个用法才不会被这套坐标带偏。
+ */
+.msc-history-item .msc-history-menu-trigger {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-width: 38px;
+  transform: translateY(-50%);
+}
+.msc-session-header .msc-history-menu-trigger {
+  flex: 0 0 auto;
+}
+
+/* Fixed-header rename must not trigger iOS input zoom. Do not gate this on
+   pointer:coarse: iPads with a trackpad can report a fine primary pointer. */
+.msc-session-menu-rename .msc-inline-rename-input {
+  font-size: max(16px, var(--body-min));
+}
+/* 重命名时是一个 InlineRename（输入框 + 保存/取消），不是"标题 + 概要"两栏，
+   不需要卡片开关按钮那种两端对齐的 flex 行。 */
+.msc-history-summary.is-renaming {
+  display: block;
+}
+.msc-session-menu-rename {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+@media (max-width: 520px) {
+  .msc-history-item .msc-history-summary { padding-right: 46px; }
+  .msc-history-item .msc-history-menu-trigger {
+    width: var(--btn-h-touch);
+    min-width: var(--btn-h-touch);
+    padding: 0;
+  }
+}
+.msc-storage-card { padding: 14px 16px; border-radius: var(--radius); }
+.msc-search-panel {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-search-control {
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+}
+.msc-search-control > svg { flex: 0 0 auto; color: var(--ink-faint); }
+.msc-search-control:focus-within {
+  border-color: var(--edge);
+}
+.msc-search-control:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.msc-search-clear:focus-visible {
+  color: var(--zhu);
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-search-clear:hover {
+    color: var(--zhu);
+    background: var(--vellum);
+  }
+}
+.msc-search-clear:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.msc-empty { color: var(--ink-faint); padding: 26px 4px; }
+.msc-error-msg {
+  margin: 0;
+  color: var(--zhu);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* 表单下方的行内报错用 role=status + aria-live=polite，避免 assertive alert 把视口拽走。 */
+.msc-error-msg[role="status"] {
+  overflow-anchor: none;
+}
+.msc-error-msg.msc-session-global-error,
+.msc-session-global-error.msc-error-msg {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--zhu) 20%, var(--rule));
+  border-radius: var(--radius-hand);
+  background: color-mix(in srgb, var(--zhu) 5%, var(--vellum) 95%);
+}
+
+/* 权益尚未确认时不猜测方案：用与正文同一套墨玻璃表面保留布局，中间的旋转指示器
+   明确告诉用户页面仍在工作。骨架只表达“内容即将出现”，不伪造免费方案或锁图标。 */
+.msc-entitlement-loading {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  min-height: min(56vh, 430px);
+  padding: clamp(28px, 8vw, 56px) 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  text-align: center;
+}
+.msc-entitlement-skeleton {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 360px);
+  opacity: 0.72;
+}
+.msc-skeleton-line,
+.msc-skeleton-block {
+  display: block;
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  animation: msc-skeleton-pulse 1.5s ease-in-out infinite;
+}
+.msc-skeleton-line { width: 68%; height: 14px; }
+.msc-skeleton-line.wide { width: 46%; height: 22px; border-radius: var(--radius); }
+.msc-skeleton-block { width: 100%; height: 92px; border-radius: var(--radius); }
+.msc-entitlement-loading-center {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 36rem;
+  color: var(--ink-soft);
+}
+.msc-entitlement-loading-center .payment-spin { color: var(--action); }
+.msc-entitlement-loading-center strong { color: var(--ink); font-size: 15px; }
+.msc-entitlement-loading-center span { font-size: 12.5px; line-height: 1.6; }
+.msc-entitlement-loading-center .msc-btn { margin-top: 4px; }
+@keyframes msc-skeleton-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* AI 请求失败时的那一小块：报错文字 + 「这次不计入额度」+ 重新生成按钮，
+   竖排靠左，跟普通的一行错误提示区分开，让用户一眼看到还有得救。 */
+.msc-ai-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  box-sizing: border-box;
+  min-height: 4.25rem;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--zhu) 18%, var(--rule));
+  border-radius: var(--radius-hand);
+  background: color-mix(in srgb, var(--zhu) 4%, var(--vellum) 96%);
+}
+.msc-ai-error .msc-error-msg,
+.msc-ai-error .msc-meta {
+  margin: 0;
+}
+.msc-saved-msg { color: var(--ink-soft); font-size: 13px; }
+
+/* 新消息与新卡片的入场 */
+.msc-bubble { animation: msc-rise var(--dur) var(--ease-out) backwards; }
+.msc-entry { animation: msc-rise var(--dur-slow) var(--ease-out) both; }
+@keyframes msc-rise {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-bubble, .msc-entry, .msc-skeleton-line, .msc-skeleton-block { animation: none; }
+}
+
+/* ─── 9. 桌面：居中一列，恢复卡片外观 ───────────────────── */
+
+@media (min-width: 1024px) {
+  .msc-app {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .msc-page { margin: 8px max(24px, var(--msc-safe-right)) 0 max(24px, var(--msc-safe-left)); }
+  .msc-header { padding: calc(30px + var(--msc-safe-top)) max(24px, var(--msc-safe-right)) 16px max(24px, var(--msc-safe-left)); }
+}
+
+@media (max-width: 560px) {
+  .msc-chat-composer-row .msc-input { font-size: 16px; }
+  .msc-chat-image-button { padding-inline: 12px; }
+  .msc-chat-image-button span { display: none; }
+  .msc-chat-text-input .msc-voice-input-button { padding-inline: 9px; min-width: 42px; }
+  .msc-chat-text-input .msc-voice-input-button span { display: none; }
+}
+
+@media (max-width: 520px) {
+  .msc-advance-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* ─── 10. 做题与讲题检查：固定题目、独立滚动区、吸底输入 ─────── */
+
+.msc-page-session {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The session shell must not compete with the conversation's inner scroller. */
+.msc-page.msc-page-session {
+  overflow: hidden;
+}
+
+/* 主页/队友：列表或对话在内层滚，主列 msc-page 不再叠一层。 */
+.msc-page.msc-page-mates {
+  overflow: hidden;
+}
+
+.msc-session-page,
+.msc-session-stage,
+.msc-conversation-column,
+.msc-redo-layout {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.msc-session-page {
+  gap: 10px;
+  overflow: hidden;
+}
+
+.msc-session-header {
+  position: relative;
+  z-index: var(--z-sticky-front);
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.msc-session-header-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-session-back {
+  display: inline-flex;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.msc-session-back:focus-visible {
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-session-back:hover {
+    color: var(--ink);
+  }
+}
+
+.msc-session-back:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.msc-session-back svg {
+  flex: 0 0 auto;
+}
+
+.msc-session-header .msc-label {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Desktop Active Solve owns its compact header; mobile keeps navigation reachable. */
+@media (min-width: 1024px) {
+  :root[data-solve-active] .msc-app > .msc-main-column > .msc-header { display: none; }
+}
+
+:root[data-solve-active] .msc-app .msc-session-header {
+  display: flex;
+  min-height: var(--tap);
+}
+
+/* The compact header replaces the global header's safe-area owner. With no
+   dock, reserve only the home indicator inset, never the old navigation row. */
+:root[data-solve-active] .msc-app .msc-page.msc-page-session {
+  padding-top: max(4px, var(--msc-safe-top));
+  padding-bottom: max(8px, var(--msc-composer-bottom-pad, var(--msc-keyboard-safe-bottom, var(--msc-safe-bottom))));
+  scroll-padding-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  :root[data-solve-active] .msc-app .msc-page.msc-page-session {
+    padding-top: 0;
+  }
+}
+
+.msc-session-global-error {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 2.75rem;
+}
+
+.msc-session-scroll,
+.msc-conversation-scroll,
+.msc-feedback-scroll {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px 2px 10px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.msc-session-scroll::-webkit-scrollbar,
+.msc-conversation-scroll::-webkit-scrollbar,
+.msc-feedback-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.msc-session-scroll > *,
+.msc-conversation-scroll > *,
+.msc-feedback-scroll > * {
+  flex: 0 0 auto;
+}
+
+/* Keep teacher reply geometry stable so ConversationScroll can follow its measured top. */
+.msc-conversation-scroll .msc-answer-enter {
+  animation-name: msc-surface-in;
+  animation-timing-function: var(--ease-out);
+}
+
+/*
+  ConversationScroll 里的内容包裹层。
+  它存在是为了让 ResizeObserver 能感知"内容变高了"（容器自身尺寸永远不变，
+  观测容器等于永远收不到通知）。版式必须和没有这一层时**逐像素一致**：
+  和滚动容器一样是 column flex、同样的 gap，所以它替换掉「多个直接子项」
+  之后，项与项之间的距离不变。
+*/
+.msc-conversation-scroll > .msc-conversation-content {
+  display: flex;
+  min-height: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msc-conversation-content > * {
+  flex: 0 0 auto;
+}
+
+.msc-session-footer {
+  position: sticky;
+  z-index: var(--z-sticky);
+  bottom: 0;
+  flex: 0 0 auto;
+  padding: 10px 0 2px;
+  background: linear-gradient(180deg, transparent, var(--paper) 28%);
+}
+
+.msc-session-primary {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+/* 题条与重做题目卡。 */
+.msc-problem-bar {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-problem-bar-head {
+  display: grid;
+  width: 100%;
+  min-height: 50px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.msc-problem-bar-head.is-toggleable {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.msc-problem-bar-toggle-button {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.msc-problem-bar-toggle-button:focus-visible {
+  border-radius: var(--radius);
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+.msc-problem-bar-head:focus-visible {
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-problem-bar-head:hover {
+    background: var(--vellum);
+  }
+}
+
+.msc-problem-bar-thumb {
+  display: block;
+  width: 34px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+.msc-problem-bar-thumb-viewer {
+  width: 34px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.msc-problem-bar-thumb-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.msc-problem-bar-thumb.is-placeholder {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  color: var(--ink-faint);
+}
+
+.msc-problem-bar-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msc-problem-bar-toggle,
+.msc-feedback-block-head > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.msc-problem-bar-body {
+  display: grid;
+  gap: 10px;
+  padding: 2px 12px 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-problem-bar-body > p {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.msc-problem-card {
+  background: var(--vellum);
+}
+
+.msc-problem-card .msc-problem-bar-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.msc-problem-card .msc-problem-bar-summary {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.msc-problem-card.is-open .msc-problem-bar-summary {
+  display: none;
+}
+
+/* 图片入口和预览始终分行，预览只横向滚动。 */
+.msc-image-input-group {
+  display: grid;
+  gap: 9px;
+}
+
+.msc-image-input-actions,
+.msc-problem-editor-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.msc-file-button {
+  cursor: pointer;
+}
+
+.msc-image-preview-row {
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  gap: 9px;
+  min-height: var(--strip-row-min-height);
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 3px 2px 8px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.msc-image-preview-item,
+.msc-image-add-placeholder {
+  position: relative;
+  display: grid;
+  /* V2 Phase 3（DESIGN_SYSTEM.md §5.6）：作业照片是固定 88px 高的条状预览，
+     本身不承担可读性；批改结果列表才是线上的主内容，看懂那张图要靠点开全屏。
+     宽度必须**跟着高度按 3:2 定死**：写成 width:auto 时，里面的 img 用
+     width:100% 反过来依赖父级宽度，父级没有显式宽度就会塌成一条细边。 */
+  width: calc(var(--strip) * 3 / 2);
+  min-width: var(--strip-min-width);
+  height: var(--strip);
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: visible;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-image-preview-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.msc-image-preview-item > button:not(.msc-image-viewer-trigger) {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--paper);
+  border-radius: var(--radius-own);
+  background: var(--zhu);
+  color: var(--action-ink);
+  cursor: pointer;
+}
+
+.msc-image-add-placeholder {
+  border-style: solid;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 10.5px;
+}
+
+.msc-image-add-placeholder:active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-image-add-placeholder:active { transform: none; }
+}
+
+.msc-image-preview-row.is-compact {
+  min-height: var(--strip-compact-row-min-height);
+}
+.msc-image-preview-row.is-compact .msc-image-preview-item,
+.msc-image-preview-row.is-compact .msc-image-add-placeholder,
+.msc-problem-bar:not(.msc-problem-card) .msc-problem-bar-body .msc-image-preview-item {
+  width: calc(var(--strip-compact) * 3 / 2);
+  min-width: 56px;
+  height: var(--strip-compact);
+}
+
+.msc-problem-card .msc-image-preview-item {
+  height: var(--strip);
+}
+
+/* 图片条下面的 mono 说明：说明这张图是什么，不是装饰 */
+.msc-image-strip-caption {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+/* 对话与输入条。 */
+.msc-conversation-column {
+  gap: 9px;
+  overflow: hidden;
+}
+
+.msc-conversation-viewport {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.msc-conversation-viewport > .msc-conversation-scroll {
+  width: 100%;
+}
+
+.msc-conversation-scroll {
+  padding-inline: 2px;
+}
+
+.msc-jump-to-latest {
+  position: absolute;
+  z-index: var(--z-raised);
+  right: 12px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-own);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .msc-jump-to-latest:hover {
+    /* 这是一个导航按钮（回到最新），跟"卡住/未完成"没有任何关系，不该
+       借朱色表达 hover——朱色只标记学生造成的、未解决的状态（契约 §A1）。
+       hover 反馈改用中性的背景加深，图标颜色保持不变。 */
+    border-color: color-mix(in oklab, var(--action) 58%, transparent);
+    background: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  }
+}
+
+.msc-jump-to-latest:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.msc-jump-to-latest:active {
+  transform: translateY(1px);
+}
+
+.msc-welcome-scroll {
+  justify-content: flex-start;
+  padding: 18px 4px;
+}
+
+.msc-welcome-scroll.is-empty {
+  justify-content: center;
+  padding-block: 0;
+}
+
+/* 重做准备态不是一句欢迎语：编辑题目后会同时出现题目卡、公式编辑器、
+   图片工具、回忆输入和开始按钮。空屏的居中对齐会让超出视口的内容在
+   固定 shell 里不可达，因此只在这个状态改为从顶部开始的独立滚动。 */
+.msc-solve-page.is-redo .msc-welcome-scroll.is-empty {
+  justify-content: flex-start;
+  align-content: flex-start;
+  padding: 18px 4px 24px;
+  touch-action: pan-y;
+}
+
+.msc-solve-page.is-redo .msc-welcome-scroll.is-empty .msc-welcome-copy {
+  transform: none;
+}
+
+.msc-welcome-scroll.has-results {
+  justify-content: flex-start;
+}
+
+.msc-welcome-copy {
+  width: 100%;
+  margin: 0;
+  align-self: center;
+  text-align: center;
+}
+
+.msc-welcome-scroll.is-empty .msc-welcome-copy {
+  transform: translateY(clamp(-24px, -2.5vh, -16px));
+}
+
+.msc-welcome-copy h2 {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.msc-conversation-scroll .msc-bubble,
+.msc-feedback-scroll .msc-bubble {
+  flex: 0 0 auto;
+}
+
+/* 聊天页。做题页的欢迎语是一句大字标题，聊天页要更像"有人在等你说话"：
+   同样的字号，下面多一行低对比度的提示，避免空屏只有孤零零一句问候。 */
+.msc-chat-page .msc-conversation-column {
+  gap: 9px;
+  overflow: hidden;
+}
+
+.msc-chat-empty-state .msc-chat-welcome-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0;
+}
+
+.msc-chat-welcome-copy {
+  width: 100%;
+  margin: 0;
+  align-self: center;
+  text-align: center;
+  transform: translateY(clamp(-24px, -2.5vh, -16px));
+}
+
+.msc-chat-welcome-copy h2 {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.msc-home-composer {
+  --composer-max-height: 168px;
+  display: grid;
+  width: min(100%, var(--msc-composer-max));
+  max-width: none;
+  align-self: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-home-composer-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  max-height: var(--composer-max-height);
+  margin: 0;
+  padding: 2px 3px;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  transition: height var(--dur-fast) var(--ease-out);
+}
+
+.msc-home-composer-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.msc-home-composer-toolbar,
+.msc-home-composer-tools,
+.msc-home-composer-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.msc-home-composer-toolbar {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.msc-home-composer-tools,
+.msc-home-composer-actions {
+  gap: 6px;
+}
+
+.msc-home-tool-button,
+.msc-home-send,
+.msc-home-composer .msc-voice-input-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: var(--tap);
+  padding: 0;
+  border-radius: var(--radius);
+}
+
+.msc-home-tool-button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.msc-home-tool-button:focus-visible {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .msc-home-tool-button:hover {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+}
+
+.msc-home-tool-button:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-home-tool-button:not(:disabled):active { transform: none; }
+}
+
+.msc-home-composer .msc-voice-input {
+  min-width: 44px;
+}
+
+.msc-home-composer .msc-voice-input-button span {
+  display: none;
+}
+
+.msc-composer {
+  --composer-max-height: 168px;
+  flex: 0 0 auto;
+  width: min(100%, var(--msc-composer-max));
+  max-width: none;
+  align-self: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-composer .msc-chat-composer-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 7px;
+}
+
+.msc-composer .msc-chat-composer-row.without-image-action {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.msc-composer .msc-input,
+.msc-composer .msc-btn {
+  min-height: var(--tap);
+}
+
+.msc-composer .msc-input {
+  padding: 9px 12px;
+  border-radius: var(--radius);
+}
+
+/*
+ * 自动增高的输入框：1 行起步（min-height 沿用上面 --tap），随内容变高，
+ * 到 --composer-max-height 封顶——封顶之后浏览器原生的 overflow-y:auto
+ * 接管，输入框内部自己滚动，不需要额外的 JS 去处理"滚到光标位置"。
+ * resize:none 是因为高度已经由内容自动决定，不需要学生手动拖拽。
+ */
+.msc-composer-input {
+  display: block;
+  width: 100%;
+  max-height: var(--composer-max-height);
+  overflow-y: auto;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+  transition: height var(--dur-fast) var(--ease-out);
+}
+.msc-composer-input.is-ime-composing,
+.msc-home-composer-input.is-ime-composing,
+.msc-app .paper-solve-page textarea:is(.msc-composer-input, .msc-home-composer-input).is-ime-composing {
+  /* 底边提示用背景渐变画 2px 线（设计规范不许 box-shadow）。 */
+  background-image: linear-gradient(color-mix(in oklab, var(--ink) 26%, transparent), color-mix(in oklab, var(--ink) 26%, transparent));
+  background-size: 100% 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+.msc-composer .msc-voice-input,
+.msc-composer .msc-voice-input-button {
+  min-width: 42px;
+}
+
+/*
+ * Active Session is a surface, not a narrow card. Its outer column consumes
+ * the main column; only the conversation content and composer keep readable
+ * measure caps. The values are layout tokens rather than a second page width.
+ */
+.msc-solve-page.is-active {
+  --msc-session-readable-max: 64rem;
+  --msc-session-composer-max: var(--msc-composer-max);
+}
+
+.msc-solve-page.is-active > .msc-conversation-column,
+.msc-solve-page.is-active > .msc-redo-layout {
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+  padding-inline: 0;
+}
+
+.msc-solve-page.is-active .msc-redo-layout {
+  display: flex;
+  grid-template-columns: none;
+}
+
+.msc-solve-page.is-active .msc-conversation-column,
+.msc-solve-page.is-active .msc-conversation-viewport,
+.msc-solve-page.is-active .msc-conversation-scroll {
+  min-height: 0;
+}
+
+.msc-solve-page.is-active .msc-conversation-content {
+  box-sizing: border-box;
+  width: min(100%, var(--msc-session-readable-max));
+  margin-inline: auto;
+}
+
+.msc-solve-page.is-active .msc-composer {
+  width: min(100%, var(--msc-session-composer-max));
+  max-width: none;
+  align-self: center;
+}
+
+/* 已经开始一题之后，模式入口仍留在同一条工作线上；桌面端 session header
+   会隐藏，因此这里不能只把切换器放在 header 里。 */
+.msc-session-mode-row {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  padding-inline: 2px;
+}
+
+.msc-session-secondary-tool {
+  display: grid;
+  min-width: 0;
+  max-height: min(42vh, 420px);
+  flex: 0 1 auto;
+  gap: 9px;
+  overflow-y: auto;
+  padding: 0 2px 2px;
+  scrollbar-width: thin;
+}
+
+.msc-mode-hint {
+  margin: 8px 0 0;
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+  line-height: 1.6;
+}
+
+.msc-batch-check-result {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in oklab, var(--ink-faint) 34%, var(--rule));
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--vellum) 58%, var(--vellum));
+}
+
+.msc-batch-check-title,
+.msc-batch-check-remainder {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.msc-batch-check-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* A pending check the page cannot follow for now: one line and a "check again" button that keeps its own width. */
+.msc-batch-check-stalled .msc-meta {
+  margin: 0;
+}
+
+.msc-batch-check-stalled .msc-btn {
+  justify-self: start;
+}
+
+.msc-batch-check-list {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-batch-check-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.msc-batch-check-item:last-child {
+  border-bottom: 0;
+}
+
+.msc-batch-check-item:focus-visible {
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-batch-check-item:hover {
+    background: var(--vellum);
+  }
+}
+
+.msc-batch-check-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.msc-batch-check-item.is-done {
+  background: color-mix(in oklab, var(--vellum) 44%, transparent);
+}
+
+.msc-batch-check-done {
+  color: var(--qing);
+  font-size: var(--meas-size);
+  font-weight: 700;
+}
+
+.msc-batch-check-item svg {
+  color: var(--ink-faint);
+}
+
+.msc-batch-check-feedback {
+  justify-self: start;
+}
+
+/* "没完全看清、判断仅供参考"这一档：视觉上要和上面确定做错的列表明显分开，
+   但又不能弱到像脚注——学生仍然需要点进去核对。 */
+.msc-batch-check-uncertain {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.msc-batch-check-uncertain-title {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.msc-batch-check-unreadable {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+  color: var(--ink-soft);
+}
+
+.msc-batch-check-unreadable-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 朱色 unresolved annotation（契约 §A.2 / DESIGN_SYSTEM.md §4.3）：
+   标记"这张图有一处没解决"，不是错误、不是学生的错。 */
+.msc-unreadable-annotation {
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--zhu);
+  border-bottom: 1.5px solid var(--zhu);
+  padding-bottom: 1px;
+}
+
+.msc-batch-check-unreadable-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.msc-batch-check-unreadable-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.msc-batch-check-unreadable-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.msc-batch-check-unreadable-list li span:last-child {
+  color: var(--ink-faint);
+  text-align: right;
+}
+
+.msc-question-choice-panel,
+.msc-batch-progress {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-question-choice-title,
+.msc-batch-progress-head,
+.msc-batch-progress-remaining,
+.msc-batch-conversation-complete {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.msc-question-choice-title,
+.msc-batch-progress-head {
+  font-weight: 700;
+}
+
+.msc-question-choice-list {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-question-choice-item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.msc-question-choice-item:last-child { border-bottom: 0; }
+
+.msc-question-choice-item:focus-visible {
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-question-choice-item:hover {
+    background: var(--vellum);
+  }
+}
+
+.msc-question-choice-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  color: var(--ink-soft);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.msc-question-choice-select-all input,
+.msc-question-choice-item input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--action);
+}
+
+.msc-question-choice-selection-count {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.msc-question-choice-stem {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msc-question-choice-item svg { color: var(--ink-faint); }
+
+.msc-question-choice-item.is-done {
+  background: color-mix(in oklab, var(--vellum) 44%, transparent);
+}
+
+.msc-question-choice-item.is-selected {
+  background: color-mix(in oklab, var(--action) 9%, var(--vellum));
+}
+
+.msc-question-choice-item:has(input:disabled) {
+  cursor: default;
+}
+
+.msc-question-choice-start {
+  justify-self: start;
+}
+
+.msc-question-choice-single {
+  justify-self: start;
+}
+
+.msc-batch-progress {
+  gap: 7px;
+  padding: 10px 12px;
+  border-color: color-mix(in oklab, var(--ink-faint) 34%, var(--rule));
+  background: color-mix(in oklab, var(--vellum) 42%, var(--vellum));
+}
+
+.msc-batch-progress-head,
+.msc-batch-progress-remaining {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.msc-batch-progress-head strong {
+  font-size: 12px;
+}
+
+.msc-batch-progress-remaining {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.msc-batch-progress-chip {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.msc-batch-progress-chip:focus-visible {
+  border-color: var(--ink-faint);
+}
+@media (hover: hover) {
+  .msc-batch-progress-chip:hover {
+    border-color: var(--ink-faint);
+  }
+}
+
+.msc-batch-conversation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.msc-session-meta-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+}
+
+.msc-desktop-problem-actions {
+  display: none;
+  align-items: center;
+  gap: 7px;
+}
+
+.msc-save-success {
+  display: grid;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid color-mix(in oklab, var(--qing) 34%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-save-success .msc-saved-msg {
+  margin: 0;
+}
+
+.msc-history-menu-trigger,
+.msc-action-menu-layer button {
+  touch-action: manipulation;
+}
+
+/* 生成中断确认弹窗：居中显示，风格与操作面板一致，但不是从底部升起的操作面板。 */
+.msc-confirm-layer {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, var(--msc-safe-top)) max(16px, var(--msc-safe-right)) max(16px, var(--msc-safe-bottom)) max(16px, var(--msc-safe-left));
+}
+
+.msc-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: var(--scrim);
+  cursor: pointer;
+}
+
+.msc-confirm-dialog {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100% - 20px, 380px);
+  gap: 14px;
+  padding: 20px 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  animation: msc-confirm-pop var(--dur-fast) var(--ease-soft) both;
+}
+
+.msc-confirm-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.msc-confirm-message {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.msc-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.msc-confirm-actions .msc-btn {
+  justify-content: center;
+  width: 100%;
+}
+
+@keyframes msc-confirm-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 重做错题。 */
+.msc-redo-layout {
+  overflow: hidden;
+}
+
+.msc-redo-problem-desktop {
+  display: none;
+}
+
+.msc-redo-problem-mobile {
+  flex: 0 0 auto;
+}
+
+.msc-redo-completion-actions {
+  display: grid;
+  flex: 0 0 auto;
+  width: min(760px, 100%);
+  max-width: 760px;
+  align-self: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.msc-redo-completion-actions .msc-btn {
+  justify-content: center;
+}
+
+.msc-redo-verdict {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in oklab, var(--action) 42%, transparent);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--vellum), var(--vellum));
+}
+
+.msc-redo-verdict-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.msc-redo-verdict-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.msc-redo-verdict-actions .msc-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tap);
+}
+
+.msc-redo-verdict-retry {
+  display: grid;
+  gap: 10px;
+}
+.msc-redo-verdict-retry .msc-error-msg { margin: 0; }
+
+/* 讲题检查输入态。 */
+.msc-explain-draft-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.msc-problem-editor-body {
+  gap: 9px;
+}
+
+.msc-field-label {
+  margin-top: 9px;
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+  font-weight: 700;
+}
+
+.msc-problem-editor-body .msc-visual-math-editor {
+  min-height: 82px;
+}
+
+.msc-problem-editor-actions .msc-voice-input {
+  min-width: 112px;
+}
+
+.msc-problem-editor-actions .msc-voice-input-button {
+  min-width: 112px;
+}
+
+.msc-problem-recheck {
+  margin-left: auto;
+}
+
+.msc-problem-change-note {
+  margin: 0 !important;
+  color: var(--ink-soft) !important;
+  font-size: var(--meas-size) !important;
+}
+
+.msc-explanation-card {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-explanation-card-head,
+.msc-explanation-card-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.msc-explanation-card-head {
+  border-bottom: 1px solid var(--rule);
+}
+
+.msc-explanation-card-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--voice);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.msc-explanation-card-head span,
+.msc-explanation-card-footer > span {
+  color: var(--ink-faint);
+  font-size: var(--meas-size);
+}
+
+.msc-explanation-input {
+  min-height: 190px;
+  flex: 1 1 auto;
+  resize: vertical;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  box-shadow: none;
+}
+
+.msc-explanation-input:focus {
+  border: 0;
+}
+
+.msc-explanation-card-footer {
+  border-top: 1px solid var(--rule);
+}
+
+/* 讲题检查反馈态。 */
+.msc-explain-feedback-stage {
+  gap: 10px;
+  overflow: hidden;
+}
+
+.msc-feedback-score {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--action) 42%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--zhu);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.msc-feedback-score-badge {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+  color: var(--zhu);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.msc-feedback-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.msc-feedback-block {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-feedback-block.verdict {
+  border-color: color-mix(in oklab, var(--action) 38%, transparent);
+  background: var(--vellum);
+}
+
+.msc-feedback-block.correct {
+  border-color: color-mix(in oklab, var(--qing) 38%, transparent);
+  background: var(--vellum);
+}
+
+.msc-feedback-block.next {
+  border-color: color-mix(in oklab, var(--ink-faint) 38%, transparent);
+  background: var(--vellum);
+}
+
+.msc-feedback-block-head {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.msc-feedback-block-head:focus-visible {
+  background: var(--vellum);
+}
+@media (hover: hover) {
+  .msc-feedback-block-head:hover {
+    background: var(--vellum);
+  }
+}
+
+.msc-feedback-block-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 12px 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.msc-feedback-block-body p,
+.msc-feedback-list {
+  margin: 0;
+}
+
+.msc-feedback-list {
+  display: grid;
+  gap: 7px;
+  padding-left: 18px;
+}
+
+.msc-missed-list {
+  display: grid;
+  gap: 8px;
+}
+
+.msc-missed-item {
+  display: grid;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-missed-item p {
+  margin: 0;
+}
+
+.msc-missed-item strong {
+  color: var(--zhu);
+}
+
+.msc-missed-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.msc-btn-saved {
+  border: 1px solid color-mix(in oklab, var(--qing) 35%, transparent);
+  background: var(--vellum);
+  color: var(--qing);
+}
+
+.msc-followup-composer {
+  flex: 0 0 auto;
+}
+
+.msc-explain-completion-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.msc-followup-composer-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 7px;
+}
+
+.msc-followup-composer .msc-voice-input,
+.msc-followup-composer .msc-voice-input-button {
+  min-width: 42px;
+}
+
+@media (max-width: 560px) {
+  .msc-page-session {
+    margin-top: 0;
+  }
+
+  .msc-home-composer {
+    padding: 12px;
+    border-radius: var(--radius);
+  }
+
+  .msc-home-composer-input {
+    min-height: 76px;
+  }
+
+  .msc-home-composer-toolbar {
+    gap: 6px;
+  }
+
+  .msc-home-composer-tools,
+  .msc-home-composer-actions {
+    gap: 4px;
+  }
+
+  .msc-composer .msc-chat-image-button span,
+  .msc-composer .msc-voice-input-button span,
+  .msc-followup-composer .msc-voice-input-button span {
+    display: none;
+  }
+
+  .msc-composer .msc-chat-image-button,
+  .msc-composer .msc-voice-input-button,
+  .msc-followup-composer .msc-voice-input-button {
+    width: 42px;
+    padding-inline: 0;
+  }
+
+  .msc-composer .msc-chat-send,
+  .msc-followup-composer .msc-chat-send {
+    width: var(--tap);
+    min-width: var(--tap);
+    height: var(--tap);
+    min-height: var(--tap);
+    padding-inline: 0;
+  }
+
+  .msc-composer .msc-chat-image-note {
+    display: none;
+  }
+
+  /* 手机上「回到最新」不浮在正文上：显示时在滚动区下面占一行（和队友聊天一样），不遮字。 */
+  .msc-conversation-viewport { flex-direction: column; }
+  .msc-conversation-viewport > .msc-jump-to-latest {
+    position: static;
+    flex: 0 0 auto;
+    align-self: flex-end;
+    width: 36px;
+    height: 36px;
+    margin: 4px 8px 0 0;
+  }
+}
+
+@media (max-width: 350px) {
+  .msc-home-composer-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .msc-home-composer-actions {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .msc-page-session {
+    padding-bottom: var(--msc-dock-clearance);
+  }
+
+  .msc-mobile-problem-actions {
+    display: none;
+  }
+
+  .msc-desktop-problem-actions {
+    display: flex;
+  }
+
+  .msc-redo-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .msc-redo-problem-desktop {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .msc-redo-problem-mobile {
+    display: none;
+  }
+
+  .msc-explain-draft-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .msc-explain-draft-grid .msc-problem-bar,
+  .msc-explain-draft-grid .msc-explanation-card {
+    min-height: 100%;
+  }
+
+  .msc-feedback-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .msc-feedback-scroll {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px;
+  }
+
+  .msc-feedback-scroll > .msc-feedback-score,
+  .msc-feedback-scroll > .msc-feedback-grid {
+    grid-column: 1 / -1;
+  }
+
+  .msc-feedback-scroll > .msc-bubble,
+  .msc-feedback-scroll > .msc-ai-error {
+    grid-column: 2;
+    width: min(100%, 360px);
+  }
+
+  .msc-feedback-scroll > .msc-bubble.user {
+    justify-self: end;
+  }
+
+  .msc-followup-composer {
+    width: calc(50% - 5px);
+    margin-left: auto;
+  }
+
+  /* Active Session 的右上角 ⋯ 是唯一的本题操作入口，桌面端同样必须可见。 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-session-scroll,
+  .msc-conversation-scroll,
+  .msc-feedback-scroll {
+    scroll-behavior: auto;
+  }
+
+}
+
+/* ─── 10. 等待状态文案与列表分页 ─────────────────────────── */
+
+/* 只给读屏用的固定说明：阶段句子在 aria-live 区域里不重复朗读 */
+.msc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.msc-status-phrase {
+  display: inline-block;
+  animation: msc-phrase-in var(--dur-slow) var(--ease-out) both;
+}
+@keyframes msc-phrase-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-status-phrase { animation: none; }
+}
+
+.msc-list-group-title {
+  margin: 0 0 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.msc-wrongbook-group + .msc-wrongbook-group {
+  margin-top: 20px;
+}
+
+.msc-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+.msc-pagination .msc-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.msc-pagination-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.msc-pagination-tabular,
+.msc-pagination-tabular .msc-pagination-jump,
+.msc-pagination-tabular .msc-pagination-input {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.msc-pagination-input {
+  width: 58px;
+  min-height: 38px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── 11. 重做前的回忆输入与「根据错题出题」 ───────────────── */
+
+.msc-redo-preparation {
+  display: grid;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  gap: 10px;
+  text-align: left;
+}
+
+.msc-redo-preparation h2,
+.msc-redo-preparation .msc-meta {
+  margin: 0;
+}
+
+.msc-redo-preparation-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.msc-redo-preparation-heading > .msc-btn {
+  flex: 0 0 auto;
+}
+
+.msc-redo-problem-preview {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-redo-problem-preview > .msc-label {
+  margin: 0;
+}
+
+.msc-redo-problem-edit {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.msc-redo-problem-edit-label {
+  color: var(--ink-soft);
+  font-size: var(--meas-size);
+  font-weight: 700;
+}
+
+.msc-redo-problem-edit-tools {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-redo-problem-edit-tools .msc-meta {
+  margin: 0;
+}
+
+.msc-visual-math-editor-shell,
+.msc-visual-math-editor {
+  min-width: 0;
+}
+
+.msc-visual-math-editor-shell {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.msc-visual-math-editor {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 160px;
+  padding: 13px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  cursor: text;
+}
+
+.msc-visual-math-editor:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+  border-color: var(--edge);
+}
+
+.msc-visual-math-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.msc-visual-math-editor p {
+  margin: 0;
+}
+
+.msc-visual-math-editor p + p {
+  margin-top: 0.8em;
+}
+
+.msc-visual-math-editor ul,
+.msc-visual-math-editor ol {
+  margin: 0.6em 0;
+  padding-left: 1.5em;
+}
+
+.msc-visual-math-token {
+  display: inline-block;
+  max-width: 100%;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.msc-visual-math-token:focus-visible {
+  outline: 1px solid var(--edge);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .msc-visual-math-token:hover {
+    outline: 1px solid var(--edge);
+    outline-offset: 2px;
+  }
+}
+
+.msc-visual-math-editor .katex-display {
+  max-width: 100%;
+  margin-inline: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  text-align: left;
+}
+
+.msc-visual-math-editor-hint {
+  margin: 0;
+}
+
+.msc-visual-math-formula-editor {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.msc-visual-math-formula-heading,
+.msc-visual-math-formula-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-visual-math-formula-heading {
+  justify-content: space-between;
+}
+
+.msc-visual-math-formula-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.6;
+  --caret-color: var(--ink);
+  --selection-background-color: var(--vellum);
+  --selection-color: var(--ink);
+  --contains-highlight-background-color: var(--vellum);
+}
+
+.msc-visual-math-formula-field:focus-within {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+  border-color: var(--edge);
+}
+
+.msc-visual-math-formula-field::part(container) {
+  min-width: 0;
+}
+
+.msc-visual-math-formula-field::part(content) {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.msc-redo-problem-copy {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--ink);
+  font-size: var(--body-min);
+  line-height: 1.7;
+}
+
+.msc-redo-problem-copy .msc-richtext {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.msc-redo-problem-copy .katex-display {
+  max-width: 100%;
+  margin-inline: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  text-align: left;
+}
+
+.msc-redo-problem-preview .msc-image-preview-row {
+  margin: 0;
+}
+
+.msc-redo-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-redo-start {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+.msc-redo-start-row > .msc-redo-start {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.msc-redo-explain-side {
+  flex: 0 0 auto;
+  min-height: 48px;
+}
+
+.msc-redo-edit-hint {
+  padding-top: 1px;
+}
+
+/* 次级操作：不能长得跟上面"开始重做"一样醒目，否则复习又变回"先看答案"。 */
+.msc-redo-view-full {
+  justify-self: start;
+}
+
+.msc-redo-recall {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.msc-redo-recall h2 { margin: 0; }
+.msc-redo-recall .msc-meta { margin: 0; }
+.msc-redo-recall-label {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.msc-practice-panel { margin-bottom: 16px; }
+.msc-practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.msc-practice-heading h2 { margin: 0; }
+.msc-practice-picker { display: grid; gap: 10px; }
+.msc-practice-panel .msc-practice-picker > p,
+.msc-practice-panel .msc-practice-picker > ul,
+.msc-practice-panel .msc-practice-picker > div {
+  margin: 0;
+}
+.msc-count-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.msc-practice-panel .msc-count-field label,
+.community-panel .msc-count-field label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.msc-count-field select.msc-input {
+  width: auto;
+  min-width: 84px;
+}
+.msc-practice-selected {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.msc-practice-selected li { margin: 2px 0; }
+.msc-source-entry-line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.msc-source-entry-line .msc-richtext { margin: 0; }
+.msc-practice-controls {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.msc-practice-controls .msc-count-field {
+  min-height: 46px;
+}
+
+.msc-generated-shelf {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.msc-generated-shelf > summary {
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+.msc-generated-toolbar,
+.msc-generated-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.msc-generated-selection-bar {
+  justify-content: flex-start;
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-generated-batch {
+  display: grid;
+  gap: 8px;
+}
+.msc-generated-batch > strong,
+.msc-generated-batch > p {
+  margin: 0;
+}
+.msc-generated-question {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.msc-generated-question.is-managing {
+  border-color: color-mix(in oklab, var(--action) 35%, var(--rule));
+}
+.msc-generated-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+.msc-generated-checkbox input { width: 17px; height: 17px; accent-color: var(--action); }
+.msc-generated-difficulty {
+  width: fit-content;
+  color: var(--zhu);
+}
+.msc-generated-actions {
+  align-items: center;
+}
+.msc-generated-actions details {
+  min-width: 82px;
+}
+.msc-generated-actions details > summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+.msc-generated-replace-control {
+  position: relative;
+}
+.msc-generated-replace-menu {
+  position: absolute;
+  z-index: var(--z-raised);
+  right: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  gap: 6px;
+  min-width: 150px;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+.msc-generated-replace-menu .msc-meta { margin: 0; }
+
+@media (max-width: 640px) {
+  .msc-practice-controls > .msc-btn,
+  .msc-generated-toolbar .community-actions,
+  .msc-generated-toolbar .community-actions > .msc-btn {
+    width: 100%;
+  }
+  .msc-generated-toolbar .community-actions {
+    display: grid;
+  }
+  .msc-generated-actions {
+    align-items: stretch;
+  }
+  .msc-generated-actions > .msc-btn,
+  .msc-generated-actions > details,
+  .msc-generated-actions > .msc-generated-replace-control {
+    flex: 1 1 145px;
+  }
+  .msc-generated-replace-control .msc-btn { width: 100%; }
+  .msc-generated-replace-menu {
+    left: 0;
+    right: auto;
+  }
+}
+
+.msc-wrongbook-pick { margin-bottom: 11px; }
+.msc-wrongbook-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.msc-wrongbook-pick-row input { width: 17px; height: 17px; accent-color: var(--action); }
+.msc-wrongbook-pick-row label { cursor: pointer; }
+.msc-wrongbook-pick-row input:disabled + label { opacity: 0.5; cursor: default; }
+
+.msc-redo-backbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+/* ─── 历史裁剪前的一次性备份引导 ─────────────────────────── */
+
+.msc-history-prune-layer {
+  position: fixed;
+  z-index: var(--z-panel);
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(16px, var(--msc-safe-top)) max(16px, var(--msc-safe-right)) calc(16px + var(--msc-dock-clearance)) max(16px, var(--msc-safe-left));
+  background: var(--scrim);
+}
+.msc-history-prune-card {
+  display: grid;
+  gap: 10px;
+  width: min(100% - 8px, 460px);
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.msc-history-prune-card .msc-meta { margin: 0; }
+.msc-history-prune-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (min-width: 720px) {
+  .msc-history-prune-layer {
+    align-items: center;
+    padding-bottom: max(16px, var(--msc-safe-bottom));
+  }
+}
+
+/* ─── V2 Working Line · 思路线转录 ────────────────────────────────
+   三项装置（docs/studywam-v2/DESIGN_SYSTEM.md §1）：
+     01 the line —— 1px 竖线，turn 挂在线上，不弯曲不动画
+     02 the margin —— 一切 meta 住在线左侧，mono，比正文安静
+     03 the mark —— 朱只标记"需要处理的地方"
+   节点四态见 §4；轮布局见 §5.4。 */
+
+.msc-working-line {
+  /* 脊柱坐标：列表左内边距 = 脊柱 x */
+  --msc-line-x: var(--line-x);
+  /* 轨道宽度只影响网格列宽，不改变脊柱位置 */
+  --msc-line-track: 0px;
+  /*
+    脊柱到正文的距离（V2 3A：内容列 padding-left 40px）。
+    页边元素相对已经缩进过的 <li> 定位时，要左移「这个距离 + 半个节点」，
+    节点才会正好落在脊柱上、正文才不会被压住。
+  */
+  --node-gap: 40px;
+  --msc-question-size: calc(17.5px * var(--text-scale));
+  --msc-first-line-size: var(--body-min);
+  --msc-first-line-leading: 1.75;
+  --msc-first-line-inset: 0px;
+  /* 页边只放数字量级的 meta（与设计稿一致）。
+     中文状态词放在折叠行的**右侧**，不占页边宽度，所以这里不需要额外留白。 */
+  min-width: 0;
+}
+
+.msc-line-list,
+.msc-line-expanded-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--turn-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msc-line-list {
+  position: relative;
+  padding-left: var(--msc-line-x);
+}
+
+.msc-line-item {
+  position: relative;
+  display: grid;
+  /* 右列就是 spine 所在的轨道；节点 right:0 贴上去正好落在 x = --msc-line-x。
+     用一个明确的轨道列而不是 calc 魔法数字，标签向左延伸也不会破坏布局。 */
+  grid-template-columns: minmax(0, 1fr) var(--msc-line-track);
+  min-width: 0;
+}
+
+.msc-working-line.is-solve .msc-line-item:not(.is-opener) {
+  --msc-first-line-size: var(--msc-question-size);
+}
+
+/* Boxed feedback / student-only turns start after their own margin + padding. */
+.msc-line-item:has(> .msc-line-body > .msc-line-feedback:first-child),
+.msc-line-item:has(> .msc-line-body > .msc-line-answer:first-child),
+.msc-line-collapsed-row.is-open:has(> .msc-line-collapsed-body > .msc-line-feedback:first-child),
+.msc-line-collapsed-row.is-open:has(> .msc-line-collapsed-body > .msc-line-answer:first-child) {
+  --msc-first-line-size: var(--body-min);
+  --msc-first-line-inset: 24px;
+}
+
+.msc-working-line.is-chat .msc-line-item:has(> .msc-line-body > .msc-line-answer:first-child),
+.msc-working-line.is-chat .msc-line-collapsed-row.is-open:has(> .msc-line-collapsed-body > .msc-line-answer:first-child) {
+  --msc-first-line-inset: 20px;
+}
+
+.msc-line-body {
+  grid-column: 1;
+  min-width: 0;
+}
+
+/* ── 节点四态：形状 + 颜色 + 文字三重编码 ──
+   节点坐在脊线上；文字标签放到线左侧的页边。
+
+   两种状态色（glyph 的填充、label 的文字色）都通过自定义属性传递，
+   **不要**为某个状态单独写 `.is-xxx .msc-node-label { color }` ——
+   那种选择器特异性更高，会把基础规则里的 right / transform / font-size
+   一起重置回 initial，标签就会跑位、字号跳回 1em。 */
+.msc-node-mark {
+  --msc-node-ink: var(--edge);
+  --msc-node-fill: var(--paper);
+
+  /* 节点与标签排成一行，整行贴到脊线上；不靠绝对定位的魔法数字，
+     标签多长都不会溢出容器左边缘。 */
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.msc-node-glyph {
+  display: block;
+  width: var(--node);
+  height: var(--node);
+  box-sizing: border-box;
+  background: var(--msc-node-fill);
+}
+
+.msc-node-mark.is-open {
+  --msc-node-ink: var(--edge);
+  --msc-node-fill: var(--paper);
+}
+
+.msc-node-mark.is-got_it {
+  --msc-node-ink: var(--qing);
+  --msc-node-fill: var(--qing);
+}
+
+.msc-node-mark.is-stuck {
+  --msc-node-ink: var(--zhu);
+  --msc-node-fill: var(--paper);
+}
+
+.msc-node-mark.is-break {
+  --msc-node-ink: var(--ink);
+  --msc-node-fill: var(--ink);
+}
+
+.msc-node-mark.is-open .msc-node-glyph {
+  border: 1.5px solid var(--msc-node-ink);
+  border-radius: var(--radius-own);
+}
+
+.msc-node-mark.is-got_it .msc-node-glyph {
+  border-radius: var(--radius-own);
+}
+
+/* ◎ 记得住：朱色描边加粗，但不是实心 —— 形状要和 ● 区分得开 */
+.msc-node-mark.is-stuck .msc-node-glyph {
+  border: 2.5px solid var(--msc-node-ink);
+  border-radius: var(--radius-own);
+}
+
+.msc-node-mark.is-break .msc-node-glyph {
+  /* ▪ 是方块：不加圆角。墨色，永远不是朱色 */
+  border-radius: var(--radius);
+}
+
+/* 状态词只在折叠行出现（设计稿：展开轮次只靠节点形状+颜色区分）。
+   字号用 --meas-size 地板，字体统一用 --ui，
+   浏览器会回退到系统字体，中文量级的词会忽大忽小、基线跳。 */
+.msc-node-label {
+  font-family: var(--ui);
+  font-size: var(--meas-size);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--msc-node-ink);
+}
+
+
+.msc-line-collapsed-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--turn-collapsed);
+  /* 与正文列对齐：正文缩进 --node-gap，折叠行的文字也从同一位置起 */
+  padding-left: var(--node-gap);
+  border-bottom: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.msc-line-collapsed-row .msc-line-collapsed-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── AI 提问用 serif，学生原文用 vellum 块 ── */
+/* MathText 的富文本分块（标题/段落/列表），字体、颜色一律继承外层容器，
+   只负责块间距——外层已经决定了这段话该用 --voice 还是 --ui。 */
+.msc-richtext.has-math {
+  min-height: 1.35em;
+}
+.msc-richtext.has-math .katex-display {
+  min-height: 2.4em;
+  /* A block formula wider than the bubble scrolls sideways inside itself; it must not spill past or be cut by the bubble. */
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+}
+.msc-richtext > *:first-child { margin-top: 0; }
+.msc-richtext > *:last-child { margin-bottom: 0; }
+.msc-richtext p { margin: 0 0 0.8em; }
+/* 小标题（# 标题行，或整段只有一句加粗）：手写体只有一个字重，加粗是浏览器合成的假粗体，
+   和正文几乎分不开。层次改由字号、上方留白和行首一道朱色短划给出。 */
+.msc-richtext p.msc-richtext-heading,
+.msc-richtext p.msc-richtext-lead {
+  position: relative;
+  margin: 1.35em 0 0.5em;
+  padding-left: 0.7em;
+  font-size: 1.1em;
+  line-height: 1.45;
+  font-weight: 700;
+  font-synthesis-weight: none;
+}
+.msc-richtext p.msc-richtext-heading::before,
+.msc-richtext p.msc-richtext-lead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.24em;
+  bottom: 0.2em;
+  width: 3px;
+  border-radius: var(--radius);
+  background: var(--wam-accent);
+}
+.msc-richtext ul,
+.msc-richtext ol {
+  margin: 0 0 0.8em;
+  padding-left: 1.45em;
+}
+.msc-richtext li {
+  margin: 0.4em 0;
+}
+.msc-richtext li::marker { color: var(--ink-faint); }
+.msc-richtext li:last-child { margin-bottom: 0; }
+/* 句子里的重点：像在纸上用荧光笔划一道。Kalam 有真粗体，拉丁字母照常加粗；中文不合成假粗体。 */
+.msc-richtext strong {
+  font-weight: 700;
+  font-synthesis-weight: none;
+  padding-inline: 0.08em;
+  background: linear-gradient(transparent 56%, color-mix(in srgb, var(--wam-accent) 30%, transparent) 56%, color-mix(in srgb, var(--wam-accent) 30%, transparent) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.msc-richtext p.msc-richtext-lead > strong,
+.msc-richtext p.msc-richtext-heading > strong {
+  padding-inline: 0;
+  background: none;
+}
+.msc-richtext em { font-style: italic; }
+/* KaTeX 默认比正文大两成，在粗圆的手写体旁显得又大又轻；收到一成，行内公式与文字坐在同一条线上。 */
+.msc-richtext .katex { font-size: 1.1em; }
+.msc-richtext .katex-display { margin: 0.9em 0; }
+/* 短的行内公式和紧跟它的标点不拆开（mathText.ts）。 */
+.msc-math-keep { white-space: nowrap; }
+.msc-richtext.has-math .katex-display {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  overscroll-behavior-x: contain;
+}
+/* A leading heading/list must not add an invisible extra line above its mark. */
+.msc-working-line .msc-richtext > :first-child,
+.msc-working-line .msc-richtext > :first-child > li:first-child {
+  margin-top: 0;
+}
+
+.msc-line-question {
+  font-family: var(--voice);
+  font-size: var(--msc-question-size);
+  line-height: 1.75;
+  color: var(--speaker, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+.msc-line-answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--vellum);
+  border-left: 3px solid var(--edge);
+  font-size: var(--body-min);
+  line-height: 1.75;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  /* 学生自己的话永不截断、不折叠、不加"展开"链接（契约 §D.6）。
+     下面两行是显式承诺：任何人加 max-height / overflow:hidden 都会被 review 拦下。 */
+  max-height: none;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.msc-line-problem {
+  font-family: var(--voice);
+  font-size: var(--body-min);
+  line-height: 1.75;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ── 聊天：学生"说话"，AI 是页面上的声音 ──
+   设计稿的三项装置在这里的读法：线是共用的，学生的话有自己的容器
+   （vellum 浅底 + 细左脊），AI 的话直接落在页面上。
+   闲聊不需要做题那种"老师在提问"的 serif 声音，两边都用 --ui。 */
+.msc-working-line.is-chat .msc-line-chat-ask,
+.msc-working-line.is-chat .msc-line-reply {
+  font-family: var(--ui);
+  font-size: var(--body-min);
+  line-height: 1.75;
+  color: var(--speaker, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+/* 学生这一轮说的话：唯一的容器 */
+.msc-working-line.is-chat .msc-line-answer.is-chat {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--vellum);
+  border-left: 1px solid var(--edge);
+  font-family: var(--ui);
+  font-size: var(--body-min);
+  line-height: 1.75;
+}
+
+/* 闲聊时状态不是主线：节点保留形状，由渲染层的 showLabel 控制不挂文字 */
+
+/* ── 折叠区：每轮一行 30px ruled row，只在旧轮上出现 ── */
+.msc-line-collapsed-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msc-line-collapsed-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--turn-collapsed);
+  border-bottom: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.msc-line-collapsed-row .msc-line-collapsed-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 第一行兼作展开按钮：整行可点，但语义仍是一个 button */
+.msc-line-collapsed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  /*
+    视觉上仍是 V2 的 30px ruled row（--turn-collapsed），但命中区域必须达到
+    契约要求的 46px（--tap）：所以用**负外边距 + 等量内边距**把可点范围撑出去，
+    行的占位高度不变，密集的 ruled row 不会被撑散。
+  */
+  min-height: var(--tap);
+  margin-block: calc((var(--turn-collapsed) - var(--tap)) / 2);
+  padding-block: calc((var(--tap) - var(--turn-collapsed)) / 2);
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) { .msc-line-collapsed-toggle:hover { color: var(--ink); } }
+
+.msc-line-collapsed-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 8px;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.msc-line-collapsed-more {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) { .msc-line-collapsed-more:hover { color: var(--ink); } }
+
+/* ── 讲题检查：AI 那侧是批改结果，不是提问 ──
+   和"老师提问"的 serif 声音区分开：批改用界面字体、整宽、带一道左侧脊线。 */
+.msc-line-feedback {
+  margin-top: 12px;
+  padding: 12px 14px;
+  /*
+    这是批改结果的容器，不分青红皂白地固定用青色——但青色只能表达
+    "学生自己做到的事"（契约 §A1），批改结果完全可能是负面的（讲漏了、
+    讲错了），固定涂青等于替一次可能是差评的反馈冒领了"你做对了"的
+    颜色。改用中性的 --edge，跟 .msc-line-answer（学生自己的话）用
+    同一个中性基线，颜色不再替这个容器下判断。
+  */
+  border-left: 3px solid var(--edge);
+  background: var(--vellum);
+  font-family: var(--ui);
+  font-size: var(--body-min);
+  line-height: 1.75;
+  color: var(--speaker, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+/* ── 等待与断点 ── */
+/* 「轮到学生」的等待短语。V2 画面：提问下方 10px，mono，12px，ink-faint。
+   它是安抚，不是进度报告 —— 所以不动画、不加省略号之外的东西。 */
+/* 等待短语与附加提示（记忆已更新）同一行，窄屏时换行。 */
+.msc-line-awaiting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin: 10px 0 0;
+}
+
+.msc-line-awaiting-row > * { margin: 0; }
+.msc-line-awaiting-row:empty { display: none; }
+
+.msc-line-awaiting {
+  margin: 10px 0 0;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.msc-line-break-note-slot {
+  /* 流式最后一轮起就占住提示条高度，出现「回复未完成」时不再把输入区顶上去 */
+  min-height: 3.35rem;
+  box-sizing: border-box;
+}
+
+.msc-line-break-note {
+  /* ▪ 断点上下各留 6px 空隙，让线看起来"断"了（DESIGN_SYSTEM.md §4.2） */
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--vellum);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.msc-line-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.msc-line-image-viewer {
+  width: 72px;
+  height: var(--strip-compact);
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.msc-line-image-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+@media (min-width: 720px) {
+  /* 转录列按 V2 3A 收成 720px 居中，两侧留 40px；脊线落在列内容盒左边缘 */
+  .msc-working-line {
+    --msc-line-x: 40px;
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    /* 页边要放 `01 · 21:04`（宽 64px + 间距），所以给左边留出位置 */
+    padding-left: 64px;
+    padding-right: 40px;
+  }
+
+  /* 轮间距 32px（V2 3A 实测） */
+  .msc-line-list,
+  .msc-line-expanded-list { gap: 32px; }
+
+  .msc-working-line { --msc-question-size: calc(18.5px * var(--text-scale)); }
+
+  /* 学生的话占 78% 宽（V2 3A 实测） */
+  .msc-line-answer { max-width: 78%; }
+
+  /* Active Session 放宽的是转录内容的 readable measure，而不是把所有正文
+     无限制拉满；页面边距与 Working Line 的页边信息仍保留。 */
+  .msc-solve-page.is-active .msc-working-line {
+    width: 100%;
+    max-width: var(--msc-session-readable-max);
+    padding-left: clamp(44px, 6vw, 64px);
+    padding-right: clamp(20px, 3vw, 40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-working-line * { transition: none; }
+}
+
+/* 深度思考开关：关闭为淡色描边，开启为墨色描边加粗（不用青、朱，不是强调色）。 */
+.msc-composer-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--btn-gap, 8px);
+  margin-top: 6px;
+}
+.msc-thinking-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+@media (hover: hover) { .msc-thinking-toggle:hover { background: var(--vellum); color: var(--ink); } }
+.msc-thinking-toggle.is-on { border: 1.5px solid var(--ink); color: var(--ink); font-weight: 600; }
+.msc-thinking-toggle:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+@media (pointer: coarse) { .msc-thinking-toggle { min-height: 40px; } }
+.msc-thinking-toggle-label { white-space: nowrap; }
+/* 手机首页提问区工具条很挤：只显示图标（读屏仍读「深度思考」及开关状态），开启时用墨色描边区分。 */
+@media (max-width: 520px) {
+  .msc-home-composer .msc-thinking-toggle { padding: 0; width: 40px; justify-content: center; }
+  .msc-home-composer .msc-thinking-toggle-label { display: none; }
+}
+
+/* Matching touch targets for speech and image entry, including long translations. */
+@media (max-width: 620px) {
+  .msc-redo-recall-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .msc-redo-recall-tools > .msc-btn, .msc-redo-recall-tools .msc-voice-input-button { width: 100%; min-width: 0; min-height: 48px; height: 100%; white-space: normal; text-align: center; justify-content: center; padding: 8px; line-height: 1.3; }
+  .msc-redo-recall-tools > .msc-voice-input { min-width: 0; }
+  .msc-composer .msc-voice-input { min-width: var(--tap); flex: 0 0 var(--tap); }
+  .msc-composer .msc-chat-composer-row .msc-chat-image-button, .msc-composer .msc-chat-composer-row .msc-voice-input-button { width: var(--tap); min-width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; }
+}
+.msc-redo-context-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+
+.msc-review-explain-controls { flex: 0 0 auto; }
+.msc-review-explain-controls > .msc-btn { margin: 8px 8px 8px 0; }
+@media (max-width: 620px) {
+  .msc-problem-editor-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .msc-problem-editor-actions > .msc-btn, .msc-problem-editor-actions .msc-voice-input-button { min-width: 0; width: 100%; min-height: 48px; height: 100%; white-space: normal; text-align: center; justify-content: center; padding: 8px; line-height: 1.3; }
+  .msc-problem-editor-actions .msc-voice-input { min-width: 0; }
+  .msc-problem-editor-actions .msc-problem-recheck { grid-column: 1 / -1; }
+}
+
+/* 回答上方的「思考了 N 秒」：只是一句旁注，比正文小一号、颜色更淡，
+   不抢回答本身的注意力；只在本次会话里有（docs/THINKING_PROGRESS_PLAN.md）。 */
+.msc-line-thought,
+.msc-line-recall {
+  margin: 0 0 4px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ─── 等待中的三色小球（src/ui/BounceDots.tsx）──────────────
+   一个周期分三拍，每颗球轮流当三种角色（x 坐标已整体右移 3px，不出负数）：
+     A 队尾：落地后 x=0，滚到 x=6 撞上中间那颗，随后整列惯性右移到 x=13；
+     B 中间：被撞后跟着右移到 x=20；
+     C 队首：被撞的瞬间弹起，从队伍上方翻回 x=0 落地，挤压回弹。
+   外层 span 只管横向，内层 <i> 管纵向和形变，两条曲线各自缓动，
+   合起来才是顺滑的抛物线。三颗球只差 animation-delay（-1/3、-2/3 周期）。 */
+.msc-bounce {
+  --msc-bounce-d: 7px;
+  --msc-bounce-t: 3.2s;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--msc-bounce-d) + 20px);
+  height: 20px;
+  vertical-align: middle;
+}
+.msc-bounce-md { transform: scale(1.3); margin: 3px 8px; }
+.msc-bounce-ball {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--msc-bounce-d);
+  height: var(--msc-bounce-d);
+  animation: msc-bounce-x var(--msc-bounce-t) linear infinite;
+}
+.msc-bounce-ball > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-own);
+  background: currentColor;
+  transform-origin: 50% 100%;
+  animation: msc-bounce-y var(--msc-bounce-t) linear infinite;
+}
+.msc-bounce-ball:nth-child(1) { color: var(--zhu); }
+.msc-bounce-ball:nth-child(2) { color: var(--pen); }
+.msc-bounce-ball:nth-child(3) { color: var(--qing); }
+.msc-bounce-ball:nth-child(2),
+.msc-bounce-ball:nth-child(2) > i { animation-delay: calc(var(--msc-bounce-t) / -3); }
+.msc-bounce-ball:nth-child(3),
+.msc-bounce-ball:nth-child(3) > i { animation-delay: calc(var(--msc-bounce-t) * -2 / 3); }
+
+@keyframes msc-bounce-x {
+  /* A：加速滚向队伍 → 撞上 → 整列带着余势减速右移 */
+  0%, 2%   { transform: translateX(0);    animation-timing-function: cubic-bezier(.45, 0, .9, .6); }
+  12%      { transform: translateX(6px);  animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  26%      { transform: translateX(13px); }
+  /* B：同一时刻被撞，跟着右移 */
+  45.33%   { transform: translateX(13px); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  59.33%   { transform: translateX(20px); }
+  /* C：被撞飞，翻回队尾 */
+  78.67%   { transform: translateX(20px); animation-timing-function: cubic-bezier(.4, .1, .6, .95); }
+  95%, 100% { transform: translateX(0); }
+}
+@keyframes msc-bounce-y {
+  /* 落地回弹的尾巴跨过周期边界 */
+  0%       { transform: translateY(0) scale(1, 1); }
+  /* A：撞击瞬间横向压扁 */
+  11%      { transform: translateY(0) scale(1, 1); }
+  13%      { transform: translateY(0) scale(.82, 1.14); }
+  17%      { transform: translateY(0) scale(1.04, .97); }
+  21%      { transform: translateY(0) scale(1, 1); }
+  /* B：被撞时轻轻一颤 */
+  45%      { transform: translateY(0) scale(1, 1); }
+  46.5%    { transform: translateY(0) scale(.9, 1.08); }
+  51%      { transform: translateY(0) scale(1, 1); }
+  /* C：弹起拉长 → 顶点 → 落下 → 落地压扁 → 回弹 */
+  78.67%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  81%      { transform: translateY(-5px) scale(.84, 1.18); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  87%      { transform: translateY(-13px) scale(1, 1); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  95%      { transform: translateY(0) scale(.9, 1.1); animation-timing-function: ease-out; }
+  96.5%    { transform: translateY(0) scale(1.28, .72); animation-timing-function: ease-out; }
+  98.5%    { transform: translateY(0) scale(.95, 1.05); }
+  100%     { transform: translateY(0) scale(1, 1); }
+}
+
+/* 非 think：外层不再横移，动画放在外层 span 上，内层 i 静止 */
+.msc-bounce:not([data-motion="think"]) .msc-bounce-ball { animation: none; transform-origin: 50% 100%; }
+.msc-bounce:not([data-motion="think"]) .msc-bounce-ball > i { animation: none; }
+
+.msc-bounce[data-motion="read"] { --msc-bounce-t: 2.4s; }
+/* read：原地依次跳 */
+.msc-bounce[data-motion="read"] .msc-bounce-ball { animation: msc-bounce-read var(--msc-bounce-t) ease-in-out infinite; }
+.msc-bounce[data-motion="read"] .msc-bounce-ball:nth-child(1) { left: 0; }
+.msc-bounce[data-motion="read"] .msc-bounce-ball:nth-child(2) { left: 10px; animation-delay: calc(var(--msc-bounce-t) / 8); }
+.msc-bounce[data-motion="read"] .msc-bounce-ball:nth-child(3) { left: 20px; animation-delay: calc(var(--msc-bounce-t) / 4); }
+
+.msc-bounce[data-motion="orbit"] { --msc-bounce-t: 3.0s; }
+/* orbit：绕圈 */
+.msc-bounce[data-motion="orbit"] .msc-bounce-ball { animation: msc-bounce-orbit var(--msc-bounce-t) linear infinite; }
+.msc-bounce[data-motion="orbit"] .msc-bounce-ball:nth-child(2) { animation-delay: calc(var(--msc-bounce-t) / -3); }
+.msc-bounce[data-motion="orbit"] .msc-bounce-ball:nth-child(3) { animation-delay: calc(var(--msc-bounce-t) * -2 / 3); }
+
+.msc-bounce[data-motion="open"] { --msc-bounce-t: 2.8s; }
+/* open：两边摊开、中间抬起 */
+.msc-bounce[data-motion="open"] .msc-bounce-ball,
+.msc-bounce[data-motion="gather"] .msc-bounce-ball { transition: transform var(--dur-fast); }
+.msc-bounce[data-motion="open"] .msc-bounce-ball:nth-child(1) { animation: msc-bounce-open-l var(--msc-bounce-t) ease-in-out infinite; }
+.msc-bounce[data-motion="open"] .msc-bounce-ball:nth-child(2) { animation: msc-bounce-open-m var(--msc-bounce-t) ease-in-out infinite; z-index: 1; }
+.msc-bounce[data-motion="open"] .msc-bounce-ball:nth-child(3) { animation: msc-bounce-open-r var(--msc-bounce-t) ease-in-out infinite; }
+
+.msc-bounce[data-motion="open"] .msc-bounce-ball:nth-child(2) { animation-delay: calc(var(--msc-bounce-t) / -20); }
+.msc-bounce[data-motion="open"] .msc-bounce-ball:nth-child(3) { animation-delay: calc(var(--msc-bounce-t) / -10); }
+
+/* draw：沿抛物线 + 铅笔线 */
+.msc-bounce[data-motion="draw"] { --msc-bounce-t: 2.8s; }
+.msc-bounce[data-motion="draw"] .msc-bounce-ball { animation: msc-bounce-draw var(--msc-bounce-t) linear infinite; }
+.msc-bounce[data-motion="draw"] .msc-bounce-ball:nth-child(2) { animation-delay: calc(var(--msc-bounce-t) / -3); }
+.msc-bounce[data-motion="draw"] .msc-bounce-ball:nth-child(3) { animation-delay: calc(var(--msc-bounce-t) * -2 / 3); }
+
+.msc-bounce[data-motion="chat"] { --msc-bounce-t: 3.2s; }
+/* chat：对话里「正在想 / 正在写」。三颗球排成一行、上下居中，从左到右一波起伏：
+   先一大波，再一小波，然后停一会儿再来，节奏有快有慢，不像加载圈那样不停转。 */
+.msc-bounce[data-motion="chat"] { width: 30px; height: 14px; }
+.msc-bounce[data-motion="chat"] .msc-bounce-ball { top: 50%; bottom: auto; margin-top: calc(var(--msc-bounce-d) / -2); animation: msc-bounce-chat var(--msc-bounce-t) ease-in-out infinite; }
+.msc-bounce[data-motion="chat"] .msc-bounce-ball:nth-child(1) { left: 1px; }
+.msc-bounce[data-motion="chat"] .msc-bounce-ball:nth-child(2) { left: 11.5px; animation-delay: calc(var(--msc-bounce-t) / 10); }
+.msc-bounce[data-motion="chat"] .msc-bounce-ball:nth-child(3) { left: 22px; animation-delay: calc(var(--msc-bounce-t) / 5); }
+.msc-bounce-trace { position: absolute; z-index: -1; left: 0; top: 0; width: 27px; height: 20px; overflow: visible; }
+.msc-bounce-trace path { fill: none; stroke: var(--pencil); stroke-width: .9; stroke-linecap: round; stroke-dasharray: 40; animation: msc-bounce-trace var(--msc-bounce-t) linear infinite; }
+
+.msc-bounce[data-motion="swap"] { --msc-bounce-t: 3.2s; }
+/* swap：1 号从上方、3 号从下方交换，2 号点头 */
+.msc-bounce[data-motion="swap"] .msc-bounce-ball:nth-child(1) { animation: msc-bounce-swap-a var(--msc-bounce-t) ease-in-out infinite; z-index: 1; }
+.msc-bounce[data-motion="swap"] .msc-bounce-ball:nth-child(2) { animation: msc-bounce-nod var(--msc-bounce-t) ease-in-out infinite; }
+.msc-bounce[data-motion="swap"] .msc-bounce-ball:nth-child(3) { animation: msc-bounce-swap-b var(--msc-bounce-t) ease-in-out infinite; }
+
+.msc-bounce[data-motion="swap"] .msc-bounce-ball:nth-child(2) { animation-delay: calc(var(--msc-bounce-t) / -20); }
+.msc-bounce[data-motion="swap"] .msc-bounce-ball:nth-child(3) { animation-delay: calc(var(--msc-bounce-t) / -10); }
+
+/* gather：只播一次 */
+.msc-bounce[data-motion="gather"] .msc-bounce-ball:nth-child(1) { animation: msc-bounce-gather-l .6s cubic-bezier(.4,0,.2,1) both; }
+.msc-bounce[data-motion="gather"] .msc-bounce-ball:nth-child(2) { animation: msc-bounce-gather-m .6s cubic-bezier(.4,0,.2,1) both; }
+.msc-bounce[data-motion="gather"] .msc-bounce-ball:nth-child(3) { animation: msc-bounce-gather-r .6s cubic-bezier(.4,0,.2,1) both; }
+
+@keyframes msc-bounce-read { 0%, 25%, 100% { transform: translateY(0) scale(1, 1); } 33% { transform: translateY(0) scale(1.16, .84); } 46% { transform: translateY(-8px) scale(.88, 1.12); } 60% { transform: translateY(0) scale(1.14, .86); } 75% { transform: translateY(0) scale(1, 1); } }
+@keyframes msc-bounce-orbit { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 20%, 45% { transform: translate(10px, -7px) scale(.72); opacity: .55; } 60% { transform: translate(20px, 0) scale(1); opacity: 1; } 80% { transform: translate(10px, 3px) scale(1.28); opacity: 1; } 100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes msc-bounce-open-l { 0%, 100% { transform: translateX(10px); } 35%, 65% { transform: translateX(0); } }
+@keyframes msc-bounce-open-r { 0%, 100% { transform: translateX(10px); } 35%, 65% { transform: translateX(20px); } }
+@keyframes msc-bounce-open-m { 0%, 30%, 70%, 100% { transform: translate(10px, 0) scale(1, 1); } 40% { transform: translate(10px, -9px) scale(.9, 1.1); } 60% { transform: translate(10px, -9px) scale(1, 1); } 72% { transform: translate(10px, 0) scale(1.2, .8); } }
+@keyframes msc-bounce-chat { 0%, 25% { transform: translateY(0); opacity: .55; } 37% { transform: translateY(-5px); opacity: 1; } 49% { transform: translateY(0); opacity: .85; } 62% { transform: translateY(-2.5px); opacity: 1; } 75%, 100% { transform: translateY(0); opacity: .55; } }
+@keyframes msc-bounce-draw { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 12.5% { transform: translate(2.5px, -5.25px); } 25% { transform: translate(5px, -9px); } 37.5% { transform: translate(7.5px, -11.25px); } 40%, 65% { transform: translate(10px, -12px); } 74% { transform: translate(12.5px, -11.25px); } 82% { transform: translate(15px, -9px); } 91% { transform: translate(17.5px, -5.25px); } 94% { opacity: 1; } 100% { transform: translate(20px, 0); opacity: 0; } }
+@keyframes msc-bounce-trace { 0% { stroke-dashoffset: 40; opacity: .7; } 70% { stroke-dashoffset: 0; opacity: .7; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes msc-bounce-swap-a { 0%, 15% { transform: translate(0, 0); } 32% { transform: translate(10px, -11px); } 45%, 70% { transform: translate(20px, 0); } 82% { transform: translate(10px, -11px); } 100% { transform: translate(0, 0); } }
+@keyframes msc-bounce-swap-b { 0%, 15% { transform: translate(20px, 0) scale(1); } 32% { transform: translate(10px, 2px) scale(.8); } 45%, 70% { transform: translate(0, 0) scale(1); } 82% { transform: translate(10px, 2px) scale(.8); } 100% { transform: translate(20px, 0) scale(1); } }
+@keyframes msc-bounce-nod { 0%, 44%, 58%, 94%, 100% { transform: translate(10px, 0) scale(1, 1); } 50%, 97% { transform: translate(10px, 0) scale(1.2, .78); } }
+@keyframes msc-bounce-gather-l { 0% { transform: translateX(0) scale(1); opacity: 1; } 55% { transform: translateX(10px) scale(1); } 70% { transform: translateX(10px) scale(1.35); opacity: 1; } 100% { transform: translateX(10px) scale(0); opacity: 0; } }
+@keyframes msc-bounce-gather-m { 0% { transform: translateX(10px) scale(1); opacity: 1; } 55% { transform: translateX(10px) scale(1); } 70% { transform: translateX(10px) scale(1.35); opacity: 1; } 100% { transform: translateX(10px) scale(0); opacity: 0; } }
+@keyframes msc-bounce-gather-r { 0% { transform: translateX(20px) scale(1); opacity: 1; } 55% { transform: translateX(10px) scale(1); } 70% { transform: translateX(10px) scale(1.35); opacity: 1; } 100% { transform: translateX(10px) scale(0); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-bounce { animation: none !important; }
+  .msc-bounce .msc-bounce-ball, .msc-bounce .msc-bounce-ball > i, .msc-bounce-trace path { animation: none !important; }
+  .msc-bounce .msc-bounce-ball:nth-child(1) { transform: translateX(0); }
+  .msc-bounce .msc-bounce-ball:nth-child(2) { transform: translateX(10px); }
+  .msc-bounce .msc-bounce-ball:nth-child(3) { transform: translateX(20px); }
+  .msc-bounce-trace { display: none; }
+}
+
+
+/* Keep the trace in the dots stacking context and static dots evenly spaced. */
+.msc-bounce { isolation: isolate; }
+@media (prefers-reduced-motion: reduce) {
+  .msc-bounce[data-motion] .msc-bounce-ball:nth-child(n) { left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-bounce-ball,
+  .msc-bounce-ball > i { animation: none; }
+  .msc-bounce-ball:nth-child(1) { transform: translateX(0); }
+  .msc-bounce-ball:nth-child(2) { transform: translateX(10px); }
+  .msc-bounce-ball:nth-child(3) { transform: translateX(20px); }
+}
+
+/* iOS Safari zooms the whole page when a focused field's text is under 16px (and zoom is not disabled, for
+   accessibility). On touch screens every text field gets at least 16px, so focusing search or any input never zooms. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  textarea, select { font-size: max(16px, 1em) !important; }
+}

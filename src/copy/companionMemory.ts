@@ -1,0 +1,58 @@
+import type { CopyShape } from "../../shared/i18n.ts";
+import { pickCopy } from "../i18n/copy.ts";
+
+const zh = {
+  title: "和 AI 老师、同学的相处记忆",
+  hint: "选一段你在课堂上说过的话，记到一位 AI 角色那里。",
+  choosePeer: "选择记忆对象",
+  chooseSource: "从最近的课堂发言中选择原话",
+  source: (text: string) => `选用这段原话：「${text}」`,
+  exactWords: "要保存的原话片段",
+  save: "记到这个 AI 角色的相处记忆",
+  cancel: "取消",
+  saved: "已保存。你可以随时纠正或删除。",
+  staleQuote: "课堂原话已变化，请重新选择。",
+  emptySources: "你还没有在这间课堂发言。",
+  emptyMemories: (name: string) => `还没有与${name}有关的相处记忆。`,
+  memories: "这个 AI 角色记住的内容",
+  scope: (name: string) => `相处对象：${name}`,
+  originalQuote: "你确认时选择的原话",
+  edit: "纠正内容",
+  editLabel: "修改这条相处记忆",
+  saveEdit: "保存修改",
+  delete: "删除记忆",
+  saving: "正在保存…",
+  loading: "正在读取相处记忆…",
+  manage: "管理全部学习记忆",
+  unavailable: "当前账号暂不能读取学习记忆。",
+  failed: "操作未完成，请重试。",
+} as const;
+
+const en: CopyShape<typeof zh> = {
+  title: "Memories with the AI teacher and classmates",
+  hint: "Save something you said in class to one AI role.",
+  choosePeer: "Choose an AI role for this memory",
+  chooseSource: "Choose original words from your recent classroom messages",
+  source: (text: string) => `Use these original words: “${text}”`,
+  exactWords: "Original words to save",
+  save: "Save to this AI role’s memories",
+  cancel: "Cancel",
+  saved: "Saved. You can correct or delete it at any time.",
+  staleQuote: "The classroom message changed. Please select the words again.",
+  emptySources: "You have not spoken in this classroom yet.",
+  emptyMemories: (name: string) => `There are no memories with ${name} yet.`,
+  memories: "What this AI role remembers",
+  scope: (name: string) => `With ${name}`,
+  originalQuote: "Original words you confirmed",
+  edit: "Correct memory",
+  editLabel: "Edit this companion memory",
+  saveEdit: "Save changes",
+  delete: "Delete memory",
+  saving: "Saving…",
+  loading: "Loading companion memories…",
+  manage: "Manage all learning memories",
+  unavailable: "Learning memories are unavailable for this account right now.",
+  failed: "The change did not complete. Please try again.",
+};
+
+export const companionMemoryCopy = pickCopy("companionMemory", { zh, en });

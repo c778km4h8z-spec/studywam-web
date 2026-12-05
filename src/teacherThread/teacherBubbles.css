@@ -1,0 +1,229 @@
+/* S7：主页老师对话画成气泡式的一条连续对话（像 DS-Bot）。
+ * 只影响 .is-teacher-bubbles 对话列（主页老师窗格）；重做错题、讲题页、队友 / 群聊 / 房间没有这个类，样式不变。
+ * 颜色只用 theme.css 的变量，日夜都靠变量自己翻转；不用 box-shadow；动画只用主题里的时长和缓动。 */
+
+/* 居中一列：宽屏最大约 760px，手机全宽。 */
+.teacher-bubble-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.teacher-thread.is-bubbles,
+.teacher-thread.is-bubbles .teacher-thread-segment,
+.teacher-thread.is-bubbles .teacher-thread-chunk,
+.teacher-thread.is-bubbles .teacher-thread-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 旧段不再整体变淡：它们和今天的是同一条对话。 */
+.teacher-thread.is-bubbles .teacher-thread-messages { opacity: 1; }
+
+/* 居中的小字：时间行、事件行（复习进度、已评分、小结、「今天有 N 项该复习了」）。 */
+.teacher-time-row,
+.teacher-event-row {
+  margin: 6px 0;
+  text-align: center;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+
+.teacher-event-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── 转录改成气泡 ── */
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-list,
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-expanded-list {
+  gap: 14px;
+  padding-left: 0;
+}
+
+/* 第一条（学生发的题目）宽屏上也要显示：侧栏不再替它说话。 */
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-item,
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-item.is-opener {
+  display: block;
+}
+
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 0;
+}
+
+/* 老师：靠左、圆角气泡、最宽 88%。图表、公式、批注、选项、复习按钮都在气泡里或紧随其下。 */
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles :is(.msc-line-question, .msc-line-reply, .msc-line-feedback) {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-hand);
+  background: var(--vellum);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: var(--body-min);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* 学生：靠右、圆角气泡、最宽 80%。 */
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles :is(.msc-line-answer, .msc-line-problem, .msc-line-chat-ask) {
+  align-self: flex-end;
+  box-sizing: border-box;
+  max-width: 80%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-pencil);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--ui);
+  font-size: var(--body-min);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles :is(.msc-line-answer, .msc-line-problem, .msc-line-chat-ask) * {
+  color: inherit;
+}
+
+/* 页面自己放进对话的事件（复习暂停 / 小结）：居中小字，不是气泡。 */
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles [data-system-event] {
+  align-self: center;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: center;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  color: var(--ink-faint);
+}
+
+.msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles .msc-line-awaiting-row {
+  margin: 0 0 0 6px;
+}
+
+/* 这个视图不要横线纸（S6 的铺满规则对它不再需要）。 */
+.paper-solve-page.is-active .msc-conversation-column.is-teacher-bubbles .msc-conversation-scroll {
+  background: none;
+  padding: 4px 12px 12px;
+}
+
+.msc-conversation-column.is-teacher-bubbles .msc-conversation-scroll {
+  padding-inline: 12px;
+}
+
+/* ── 底部大圆角胶囊输入条：左「+」，右麦克风 / 发送 ── */
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer.msc-composer {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  align-self: stretch;
+  margin: 0 max(12px, calc((100% - 760px) / 2)) max(8px, var(--msc-composer-bottom-pad, var(--msc-keyboard-safe-bottom, var(--msc-safe-bottom, 0px))));
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-own);
+  background: var(--vellum);
+}
+/* 贴底用纸面加厚渐变托住输入条，不用透明漂白的玻璃感。 */
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer.msc-composer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -10px;
+  right: -10px;
+  bottom: -6px;
+  height: calc(100% + 32px);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--paper) 0%, transparent) 0%,
+    color-mix(in oklab, var(--paper) 92%, var(--vellum) 8%) 36%,
+    var(--paper) 52%
+  );
+}
+
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer .msc-chat-composer-row {
+  align-items: end;
+  gap: 4px;
+}
+
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer .msc-composer-input {
+  border: 0;
+  border-radius: var(--radius-own);
+  background: transparent;
+}
+
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer .msc-chat-image-button {
+  width: var(--tap);
+  min-width: var(--tap);
+  padding: 0;
+  border-radius: var(--radius-own);
+}
+
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer .msc-chat-image-button > span {
+  display: none;
+}
+
+.msc-conversation-column.is-teacher-bubbles > .msc-chat-composer .msc-chat-send {
+  width: var(--tap);
+  min-width: var(--tap);
+  padding: 0;
+  border-radius: var(--radius-own);
+}
+
+/* Phones fold the switches into "+" (phoneSlim.css); wide screens have no "+", so the switch row stays there. */
+@media (max-width: 560px) {
+  .msc-conversation-column.is-teacher-bubbles > .msc-chat-composer > .msc-composer-tools {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .msc-conversation-column.is-teacher-bubbles .msc-working-line.is-bubbles :is(.msc-line-question, .msc-line-answer, .msc-line-problem) {
+    transition: background-color var(--dur) var(--ease);
+  }
+}
+
+/* Wide screens: the bar has several rows (input, switches, note), so a full pill reads as an oval; use the hand-drawn corner. */
+@media (min-width: 561px) {
+  .msc-conversation-column.is-teacher-bubbles > .msc-chat-composer.msc-composer { border-radius: var(--radius-pencil); }
+}
+
+/* Empty slots (no earlier segments yet, no question queue) still took a flex gap above the first bubble; keep them out of the flow. */
+.msc-conversation-column.is-teacher-bubbles .msc-conversation-content > :empty { display: none; }

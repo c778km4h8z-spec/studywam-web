@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background-color: #E8E0CF; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0px, transparent 180px), radial-gradient(circle at 80% 85%, rgba(120,90,50,0.06) 0px, transparent 220px); font-family: Kalam, "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif; color: #2B2620; min-height: 100vh; }
+a { color: #2B2620; text-decoration: underline; text-underline-offset: 4px; }
+a:hover { color: #B3402A; }
+textarea:focus, input:focus { outline: 2px solid #2B2620; outline-offset: 2px; }
+</style>
+</helmet>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="pencil-rough" x="-50%" y="-50%" width="200%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="3" seed="2" result="grain"></feTurbulence>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.35" result="mask"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="mask" operator="in" result="g"></feComposite>
+      <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="7" result="wob"></feTurbulence>
+      <feDisplacementMap in="g" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+    <filter id="pencil-mid" x="-20%" y="-40%" width="140%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="3" seed="5" result="n"></feTurbulence>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.2" result="m"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="g"></feComposite>
+      <feDisplacementMap in="g" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+    <filter id="pencil-text" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="9" result="n"></feTurbulence>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.0 1.95" result="m"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="g"></feComposite>
+      <feDisplacementMap in="g" in2="n" scale="0.7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </defs>
+</svg>
+
+<div style="max-width:1320px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-bottom:16px;border-bottom:1px solid rgba(43,38,32,0.14)">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h1 style="margin:0;font-size:30px;line-height:1.3;font-weight:700">图卡原型</h1>
+      <p style="margin:0;font-size:16px;color:#4F483F;line-height:1.6;text-wrap:pretty">把模型的整段回答（或只有 JSON）贴进来，按 DIAGRAM_PLAN §5 校验，再按 §6 画成纸面图卡。</p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <sc-for list="{{ stateTabs }}" as="s" hint-placeholder-count="4">
+        <button type="button" onClick="{{ s.pick }}" style="position:relative;min-height:44px;padding:6px 12px;border:0;background:none;cursor:pointer;font:inherit;font-size:17px;line-height:28px;font-weight:{{ s.weight }};color:{{ s.color }}">{{ s.label }}<sc-if value="{{ s.on }}"><svg viewBox="0 0 110 44" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path d="M14 8 C40 1 88 2 101 13 C112 24 92 39 55 40 C22 41 4 33 6 22 C7 15 15 10 30 7" fill="none" stroke="#2B2620" stroke-width="1.8" vector-effect="non-scaling-stroke"></path></svg></sc-if></button>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px;align-items:start">
+    <!-- 输入 -->
+    <section style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;color:#5E5A55">样例</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ presets }}" as="p" hint-placeholder-count="7">
+            <button type="button" onClick="{{ p.pick }}" style="min-height:40px;padding:6px 12px;border:1.5px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;background:{{ p.bg }};color:{{ p.fg }};font:inherit;font-size:14px;line-height:1.4;cursor:pointer">{{ p.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <label style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#5E5A55">模型回答</span>
+        <textarea value="{{ input }}" onChange="{{ onInput }}" spellCheck="false" rows="12" style="width:100%;box-sizing:border-box;resize:vertical;min-height:240px;padding:12px 14px;border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;background:#FBF9F3;color:#2B2620;font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:12.5px;line-height:1.6"></textarea>
+      </label>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;color:#5E5A55">学生在对话里写过（检查 student）</span>
+          <input value="{{ student }}" onChange="{{ onStudent }}" style="min-height:44px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;background:#FBF9F3;color:#34507F;font:inherit;font-size:16px;font-weight:700"></input>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;color:#5E5A55">图上不能出现的答案（每行一个）</span>
+          <textarea value="{{ forbid }}" onChange="{{ onForbid }}" rows="2" style="min-height:44px;box-sizing:border-box;resize:vertical;padding:8px 12px;border:1.5px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;background:#FBF9F3;color:#2B2620;font:inherit;font-size:15px;line-height:1.5"></textarea>
+        </label>
+      </div>
+
+      <div style="position:relative;background:#FBF9F3;border:1px solid rgba(43,38,32,0.14);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+          <span style="font-size:17px;font-weight:700">校验</span>
+          <span style="font-size:15px;font-weight:700;color:{{ verdictColor }}">{{ verdict }}</span>
+        </div>
+        <sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;font-size:14px;line-height:1.55;color:{{ m.color }}">
+            <span style="font-weight:700">{{ m.mark }}</span><span style="overflow-wrap:anywhere">{{ m.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- 预览 -->
+    <section style="min-width:0;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;color:#5E5A55">预览 · {{ widthLabel }}</span>
+      <div style="width:100%;max-width:{{ frameMax }};position:relative;background-color:#FAF5E8;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(80,110,170,0.20) 27px, rgba(80,110,170,0.20) 28px);background-position:0 14px;padding:14px 16px 28px 0;box-sizing:border-box;border:1px solid rgba(43,38,32,0.14);min-height:420px">
+        <svg viewBox="0 0 10 600" preserveAspectRatio="none" style="position:absolute;left:29px;top:0;width:10px;height:100%;overflow:visible;pointer-events:none;filter:url(#pencil-rough)"><path d="M5 0 C6 100 4 200 5.5 300 C7 400 4 500 5 600" fill="none" stroke="#7E7972" stroke-width="2" stroke-opacity="0.95" vector-effect="non-scaling-stroke" stroke-linecap="round"></path><path d="M4.2 6 C5.4 110 3.3 190 5 310 C6.2 420 3.6 490 4.4 596" fill="none" stroke="#7E7972" stroke-width="1.2" stroke-opacity="0.5" vector-effect="non-scaling-stroke" stroke-linecap="round"></path></svg>
+        <div style="position:relative;margin-left:42px;padding-left:10px">
+          <span style="position:absolute;left:-36px;top:6px;font-size:14px;line-height:16px;font-weight:700;color:#5E5A55;filter:url(#pencil-mid)">03</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" style="position:absolute;left:-13px;top:6px;overflow:visible;filter:url(#pencil-rough)"><circle cx="8" cy="8" r="6.6" fill="#FAF5E8"></circle><path d="M9.5 1.7 C13.4 2.5 15 6 14.4 9.2 C13.7 12.9 10.2 14.8 7 14.4 C3.6 14 1.3 11 1.7 7.6 C2 4.4 4.6 1.9 8.3 1.5 C9.8 1.4 11 1.8 11.8 2.4" fill="none" stroke="#7E7972" stroke-width="1.8" stroke-linecap="round"></path></svg>
+
+          <sc-if value="{{ hasBefore }}"><div style="font-size:18px;line-height:28px;font-weight:700;color:#2B2620;white-space:pre-wrap;text-wrap:pretty">{{ before }}</div></sc-if>
+
+          <sc-if value="{{ showCard }}" hint-placeholder-val="{{ true }}">
+            <figure style="margin:6px 0 8px;position:relative;background:#FBF9F3;border:1.8px solid #2B2620;border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;padding:12px 16px 14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px">
+                <span style="font-size:13px;color:#5E5A55;filter:url(#pencil-text)">图 · {{ title }}</span>
+                <sc-if value="{{ isDone }}"><div style="display:flex;gap:16px;font-size:14px;color:#4F483F"><span style="text-decoration:underline;text-underline-offset:4px">放大</span><span style="text-decoration:underline;text-underline-offset:4px">存进书架</span></div></sc-if>
+              </div>
+
+              <sc-if value="{{ isDone }}">
+                <div style="display:block">{{ diagramSvg }}</div>
+                <sc-if value="{{ hasLegend }}">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px;font-size:14px;line-height:22px">
+                    <sc-for list="{{ scene.legend }}" as="l">
+                      <span style="display:flex;align-items:center;gap:8px;color:{{ l.color }}"><span style="width:22px;height:0;border-top:2.4px {{ l.style }} {{ l.color }}"></span>{{ l.label }}</span>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <figcaption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ alt }}</figcaption>
+              </sc-if>
+
+              <sc-if value="{{ isDrawing }}" hint-placeholder-val="{{ false }}">
+                <div style="height:230px;margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background-image:repeating-linear-gradient(-45deg, rgba(126,121,114,0.10) 0 2px, transparent 2px 9px);border:1.5px dashed rgba(43,38,32,0.30);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px">
+                  <span style="font-size:18px;font-weight:700;color:#4F483F">正在画图…</span>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:6px;padding:14px 16px;border:1.5px dashed rgba(43,38,32,0.30);border-radius:14px 5px 12px 6px / 6px 12px 5px 14px;display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:16px;font-weight:700">这张图没画出来{{ failSuffix }}</span>
+                  <sc-if value="{{ alt }}"><span style="font-size:16px;line-height:28px;color:#4F483F">{{ alt }}</span></sc-if>
+                  <span style="align-self:flex-start;font-size:14px;color:#4F483F;text-decoration:underline;text-underline-offset:4px">重新画</span>
+                </div>
+              </sc-if>
+            </figure>
+          </sc-if>
+
+          <sc-if value="{{ hasAfter }}"><div style="font-size:18px;line-height:28px;font-weight:700;color:#2B2620;white-space:pre-wrap;text-wrap:pretty">{{ after }}</div></sc-if>
+          <div style="font-size:14px;line-height:28px;color:#5E5A55;filter:url(#pencil-text)">等你写下一步…</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;previewWidth&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;mobile&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;\&quot;desktop\&quot; | \&quot;mobile\&quot;&quot;}}">
+class Component extends DCLogic {
+  state = { ready: false, preset: "plot", input: "", student: "", forbid: "", override: "auto" };
+
+  componentDidMount() {
+    import(new URL("./diagram-core.js", document.baseURI).href).then((m) => {
+      this.core = m;
+      const p = m.PRESETS[0];
+      this.setState({ ready: true, input: p.reply, student: p.student, forbid: p.forbid });
+    }).catch((e) => console.error("diagram-core 加载失败", e));
+  }
+
+  pick(p) { this.setState({ preset: p.key, input: p.reply, student: p.student, forbid: p.forbid, override: "auto" }); }
+
+  renderVals() {
+    const mobile = (this.props.previewWidth ?? "desktop") === "mobile";
+    const base = {
+      widthLabel: mobile ? "手机宽度 360" : "桌面宽度",
+      frameMax: mobile ? "360px" : "720px",
+      input: this.state.input, student: this.state.student, forbid: this.state.forbid,
+      onInput: (e) => this.setState({ input: e.target.value, preset: "" }),
+      onStudent: (e) => this.setState({ student: e.target.value }),
+      onForbid: (e) => this.setState({ forbid: e.target.value }),
+    };
+    const tabs = [["auto", "按内容"], ["drawing", "正在画"], ["done", "画好"], ["failed", "没画出来"]];
+    base.stateTabs = tabs.map(([k, label]) => {
+      const on = this.state.override === k;
+      return { label, on, weight: on ? 700 : 400, color: on ? "#2B2620" : "#6B6358", pick: () => this.setState({ override: k }) };
+    });
+    if (!this.core) {
+      return { ...base, presets: [], messages: [], verdict: "加载中", verdictColor: "#5E5A55", showCard: false, hasBefore: false, hasAfter: false, isDone: false, isDrawing: false, isFailed: false, scene: { plain: [], strokes: [], curves: [], dots: [], texts: [], legend: [], clip: {} } };
+    }
+    const { extractDiagram, validateSpec, buildScene, PRESETS } = this.core;
+    base.presets = PRESETS.map((p) => {
+      const on = p.key === this.state.preset;
+      return { label: p.label, bg: on ? "#2B2620" : "#FBF9F3", fg: on ? "#FBF9F3" : "#2B2620", pick: () => this.pick(p) };
+    });
+
+    const ex = extractDiagram(this.state.input);
+    const res = ex.found && ex.closed ? validateSpec(ex.json, { student: this.state.student, forbid: this.state.forbid.split("\n") }) : null;
+    let auto = !ex.found ? "none" : !ex.closed ? "drawing" : res.ok ? "done" : "failed";
+    let st = this.state.override === "auto" ? auto : this.state.override;
+    if (st === "done" && !(res && res.ok)) st = "failed";
+
+    const messages = [];
+    if (!ex.found) messages.push({ mark: "·", text: "这段回答里没有 <diagram>，不出图。", color: "#4F483F" });
+    else if (!ex.closed) messages.push({ mark: "…", text: "还没读到 </diagram>：流式中显示占位，收完整再校验。", color: "#4F483F" });
+    if (ex.extra) messages.push({ mark: "!", text: "出现了第二个 <diagram>，只保留第一个（§3）。", color: "#4F483F" });
+    if (res) {
+      res.errors.forEach((t) => messages.push({ mark: "✗", text: t, color: "#B3402A" }));
+      res.fixes.forEach((t) => messages.push({ mark: "~", text: "已自动修正：" + t, color: "#34507F" }));
+      if (res.ok) messages.push({ mark: "✓", text: `可以画：${res.spec.type}`, color: "#2B2620" });
+    }
+
+    let scene = { plain: [], strokes: [], curves: [], dots: [], texts: [], legend: [], clip: {} };
+    if (st === "done") {
+      try { scene = buildScene(res.spec); } catch (e) { messages.push({ mark: "✗", text: "排版出错：" + e.message, color: "#B3402A" }); st = "failed"; }
+    }
+    scene.legend = (scene.legend || []).map((l) => ({ ...l, style: l.dashed ? "dashed" : "solid" }));
+
+    const h = React.createElement;
+    const pathEl = (p, i, extra) => h("path", { key: i, d: p.d, stroke: p.stroke, strokeWidth: p.sw, strokeDasharray: p.dash || undefined, fill: p.fill || "none", ...extra });
+    const diagramSvg = st === "done" ? h("svg", { viewBox: scene.viewBox, width: "100%", role: "img", "aria-label": (res.spec && res.spec.alt) || "", style: { display: "block", overflow: "visible", fontFamily: "Kalam, 'ZCOOL KuaiLe', sans-serif" } },
+      h("defs", null, h("clipPath", { id: "dg-clip" }, h("rect", { x: scene.clip.x, y: scene.clip.y, width: scene.clip.w, height: scene.clip.h }))),
+      h("g", { strokeLinecap: "round", strokeLinejoin: "round" }, scene.plain.map((p, i) => pathEl(p, i))),
+      h("g", { strokeLinecap: "round", strokeLinejoin: "round", style: { filter: "url(#pencil-mid)" } }, scene.strokes.map((p, i) => pathEl(p, i))),
+      h("g", { strokeLinecap: "round", strokeLinejoin: "round", clipPath: "url(#dg-clip)", style: { filter: "url(#pencil-mid)" } }, scene.curves.map((p, i) => pathEl(p, i))),
+      h("g", null, scene.dots.map((c, i) => h("circle", { key: i, cx: c.cx, cy: c.cy, r: c.r, fill: c.fill, stroke: c.stroke, strokeWidth: c.sw }))),
+      h("g", null, scene.texts.map((t, i) => h("text", { key: i, x: t.x, y: t.y, fill: t.fill, fontSize: t.size, fontWeight: t.weight, textAnchor: t.anchor }, t.t)))
+    ) : null;
+    const spec = res && res.spec;
+    const verdict = !ex.found ? "没有图" : !ex.closed ? "未收完" : res.ok ? (res.fixes.length ? `可以画 · 修正 ${res.fixes.length} 处` : "可以画") : `不合格 · ${res.errors.length} 处`;
+    const before = ex.before.trim(), after = (ex.after || "").trim();
+    return {
+      ...base,
+      messages, verdict,
+      verdictColor: res && !res.ok ? "#B3402A" : "#2B2620",
+      before, after, hasBefore: !!before, hasAfter: !!after && st !== "drawing",
+      showCard: st !== "none",
+      isDone: st === "done", isDrawing: st === "drawing", isFailed: st === "failed",
+      failSuffix: spec && spec.alt ? "，先看文字版：" : "",
+      title: (spec && spec.title) || "示意图",
+      alt: (spec && spec.alt) || "",
+      scene, diagramSvg, hasLegend: scene.legend.length > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/*
+  W01 阅读位置验收页版式（只服务 test/browser/reading-position.html）。
+
+  关键一条：`overflow-anchor: none`。
+  浏览器原生的 scroll anchoring 会替应用"顺手修好"位置，那样测出来的是
+  浏览器的行为，不是产品代码的逻辑。验收必须把这条后路切断。
+*/
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--paper, #fff);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#controls {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--line, #ccc);
+}
+
+#mount {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.msc-conversation-scroll,
+.msc-conversation-viewport,
+.msc-conversation-content {
+  overflow-anchor: none;
+}
+
+/*
+  反向验证页（mutation-nofollow.html）直接挂 ConversationScroll，没有外面的
+  .msc-conversation-viewport 撑高度。不给容器一个受限高度，它会跟着内容一起长，
+  scrollHeight === clientHeight、根本不会溢出 —— 那样"不跟随"就无从谈起，
+  反向验证会变成一个什么都没测到的假通过。
+*/
+body[data-page="mutation"] .msc-conversation-scroll {
+  height: 60vh;
+}

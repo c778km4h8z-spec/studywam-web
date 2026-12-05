@@ -1,0 +1,78 @@
+/* 老师对话里往上翻到的以前的对话（只读）。 */
+.teacher-thread {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.teacher-thread-sentinel {
+  height: 1px;
+  margin-top: -1px;
+}
+
+.teacher-thread-segment {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.teacher-thread-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 6px;
+  border-top: 1px solid var(--edge);
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.teacher-thread-date {
+  flex: 0 0 auto;
+}
+
+.teacher-thread-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+/* 旧段整体略淡，和当前段分开；图表、公式照常显示。 */
+.teacher-thread-messages {
+  opacity: 0.88;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.teacher-thread > .teacher-thread-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 10px;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  color: var(--ink-faint);
+  text-align: center;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+}
+
+.teacher-thread-status.is-error {
+  color: var(--ink-soft);
+}
+
+.teacher-thread-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

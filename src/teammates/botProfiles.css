@@ -1,0 +1,27 @@
+/* AI persona settings (My → AI teacher and teammates). */
+.msc-bot-profiles { font-size: 14px; line-height: 1.7; min-width: 0; }
+.msc-bot-profiles form { display: grid; gap: 16px; }
+.msc-bot-profiles h2 { margin: 8px 0 0; font: 700 15px/1.4 var(--ui); color: var(--ink-soft); }
+.msc-bot-profile-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.msc-bot-profile-group > p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); }
+.msc-bot-profile-group legend { font-size: 16px; max-width: 100%; overflow-wrap: anywhere; padding-inline: 8px; font-weight: 700; }
+.msc-bot-profile-field { display: grid; gap: 6px; min-width: 0; }
+.msc-bot-profile-field small { color: var(--ink-faint); font-size: 12px; }
+.msc-bot-profile-field input, .msc-bot-profile-field textarea { box-sizing: border-box; width: 100%; min-height: var(--tap); padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--vellum); color: var(--ink); font: inherit; transition: border-color var(--dur-fast) var(--ease), outline-color var(--dur-fast) var(--ease); }
+.msc-bot-profile-field input:focus-visible,
+.msc-bot-profile-field textarea:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-color: var(--edge); }
+.msc-bot-profiles .msc-btn-primary { justify-self: start; }
+@media (max-width: 767px) {
+  .msc-bot-profile-group { grid-template-columns: 1fr; padding: 12px; }
+  .msc-bot-profile-field input, .msc-bot-profile-field textarea { font-size: 16px; }
+}
+
+/* Long-term memory the model keeps (teammates on the teammates page, the teacher in settings). */
+.msc-mates-memory { display: grid; gap: 8px; margin-top: 8px; font-size: 14px; }
+.msc-mates-memory h3 { margin: 0; font: 700 15px/1.4 var(--ui); }
+.msc-mates-memory dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.msc-mates-memory dt { color: var(--ink-faint); }
+.msc-mates-memory dd { margin: 0; overflow-wrap: anywhere; }
+.msc-mates-memory ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.msc-mates-memory li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.msc-mates-memory li .msc-btn { flex: 0 0 auto; min-height: var(--tap); }

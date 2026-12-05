@@ -1,0 +1,193 @@
+/* Recharts 容器在数据晚到时也占位，减轻柱图区 CLS。 */
+.paper-report-page .recharts-responsive-container {
+  min-height: 210px;
+}
+
+.max-insights {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+}
+
+.max-insights-heading,
+.max-insights-batch-heading,
+.max-insights-select-tools,
+.max-insights-result-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.max-insights h2,
+.max-insights h3,
+.max-insights h4 { margin: 0; }
+.max-insights-heading p,
+.max-insights-batch-heading p { margin: 5px 0 0; color: var(--ink-soft); line-height: 1.55; }
+
+.max-insights-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.max-insights-actions .msc-btn { display: inline-flex; align-items: center; gap: 7px; }
+
+.max-insights-locked,
+.max-insights-batch,
+.max-insights-result {
+  margin-top: 16px;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.max-insights-locked { display: grid; gap: 5px; color: var(--ink-soft); }
+.max-insights-locked strong { color: var(--ink); }
+
+.max-insights-size { display: flex; gap: 5px; flex: 0 0 auto; }
+.max-insights-size button {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 7px 9px;
+  cursor: pointer;
+}
+.max-insights-size button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.max-insights-size button:focus-visible,
+.max-insights-entry-list input:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+.max-insights-select-tools { align-items: center; margin: 14px 0 8px; font-variant-numeric: tabular-nums; }
+.max-insights-entry-list { max-height: 280px; overflow: auto; margin-bottom: 12px; border-block: 1px solid color-mix(in oklab, var(--ink) 9%, transparent); }
+.max-insights-entry-list label { display: flex; align-items: flex-start; gap: 9px; padding: 9px 3px; cursor: pointer; }
+.max-insights-entry-list label + label { border-top: 1px solid color-mix(in oklab, var(--ink) 7%, transparent); }
+.max-insights-entry-list input { margin-top: 2px; accent-color: var(--action); }
+
+.max-insights-error { color: var(--zhu); margin: 12px 0 0; }
+.max-insights-result { line-height: 1.65; }
+.max-insights-result-meta { color: var(--ink-soft); font-size: var(--fs-xs); flex-wrap: wrap; margin-bottom: 12px; }
+.max-insights-result h3 { font-size: var(--fs-xl); line-height: 1.45; }
+.max-insights-result h4 { margin-top: 16px; font-size: var(--fs-md); }
+.max-insights-result ul { margin: 6px 0 0; padding-left: 20px; }
+
+@media (max-width: 620px) {
+  .max-insights-batch-heading { flex-direction: column; }
+  .max-insights-size { width: 100%; }
+  .max-insights-size button { flex: 1; }
+}
+
+/* 题目正文用 CSS 省略号，而不是按字符数硬截断：
+   硬截断会把 $...$ 公式切断，MathText 就配不上对，页面上又变回 LaTeX 原文。 */
+.msc-report-entry-problem {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.msc-report-letter {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--paper) 88%, var(--vellum));
+}
+
+.msc-report-letter-heading,
+.msc-report-letter-block-heading,
+.msc-report-letter-action,
+.msc-report-letter-distribution li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.msc-report-letter-heading { align-items: baseline; flex-wrap: wrap; }
+.msc-report-letter h2,
+.msc-report-letter h3 { margin: 0; }
+.msc-report-letter-heading h2 { font-size: 20px; line-height: 1.35; }
+.msc-report-letter-period { color: var(--ink-soft); font: var(--meas-size) var(--ui); }
+.msc-report-letter-summary { max-width: 780px; margin: 12px 0 0; line-height: 1.65; }
+
+.msc-report-letter-grid,
+.msc-report-letter-lower-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.msc-report-letter-block,
+.msc-report-letter-change,
+.msc-report-letter-distribution {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.msc-report-letter-block-heading { align-items: baseline; }
+.msc-report-letter-block-heading h3,
+.msc-report-letter-change h3,
+.msc-report-letter-distribution h3 { font-size: var(--fs-md); }
+.msc-report-letter-block-heading span { color: var(--ink-soft); font: var(--meas-size) var(--ui); }
+.msc-report-letter-list { display: grid; gap: 10px; margin: 12px 0 0; padding-left: 22px; }
+.msc-report-letter-list li { padding-left: 2px; }
+.msc-report-letter-evidence-button {
+  display: block;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) { .msc-report-letter-evidence-button:hover { border-color: color-mix(in oklab, var(--action) 35%, transparent); background: color-mix(in oklab, var(--action) 6%, transparent); } }
+.msc-report-letter-evidence-button:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.msc-report-letter-evidence-button:disabled { cursor: default; opacity: .72; }
+.msc-report-letter-evidence-button em { display: block; margin-top: 6px; color: var(--action); font-style: normal; font-size: var(--fs-xs); }
+.msc-report-letter-evidence-button:disabled em { color: var(--ink-soft); }
+.msc-report-letter-list strong,
+.msc-report-letter-list span,
+.msc-report-letter-action strong,
+.msc-report-letter-action span { display: block; }
+.msc-report-letter-list span,
+.msc-report-letter-action span,
+.msc-report-letter-change p { margin-top: 3px; color: var(--ink-soft); font-size: var(--fs-sm); line-height: 1.55; }
+.msc-report-letter-actions { display: grid; gap: 10px; margin-top: 12px; }
+.msc-report-letter-action { align-items: center; }
+.msc-report-letter-action > div { min-width: 0; }
+.msc-report-letter-action .msc-btn { flex: 0 0 auto; }
+.msc-report-letter-change p { margin-bottom: 0; }
+.msc-report-letter-distribution ul { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.msc-report-letter-distribution li { align-items: baseline; padding-bottom: 7px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+.msc-report-letter-distribution li:last-child { padding-bottom: 0; border-bottom: 0; }
+.msc-report-letter-distribution strong { color: var(--ink-soft); font: var(--meas-size) var(--ui); white-space: nowrap; }
+
+.msc-report-support {
+  margin-top: 18px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  padding-top: 12px;
+}
+.msc-report-support summary {
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+.msc-report-support summary:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+@media (max-width: 620px) {
+  .msc-report-letter { padding: 14px; }
+  .msc-report-letter-grid,
+  .msc-report-letter-lower-grid { grid-template-columns: 1fr; }
+  .msc-report-letter-action { align-items: flex-start; flex-direction: column; }
+  .msc-report-letter-action .msc-btn { width: 100%; }
+}

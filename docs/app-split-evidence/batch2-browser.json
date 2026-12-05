@@ -1,0 +1,266 @@
+[
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/chat",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/explain",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/notebooks",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/notebooks/pending?tab=wrong",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/notebooks/pending?tab=cards",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/review",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/reports",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/history",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/account",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "day",
+    "path": "/backup",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/chat",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/explain",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/notebooks",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/notebooks/pending?tab=wrong",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/notebooks/pending?tab=cards",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/review",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/reports",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/history",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/account",
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "path": "/backup",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/chat",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/explain",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/notebooks",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/notebooks/pending?tab=wrong",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/notebooks/pending?tab=cards",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/review",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/reports",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/history",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/account",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "path": "/backup",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/chat",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/explain",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/notebooks",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/notebooks/pending?tab=wrong",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/notebooks/pending?tab=cards",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/review",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/reports",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/history",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/account",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "path": "/backup",
+    "passed": true
+  }
+]

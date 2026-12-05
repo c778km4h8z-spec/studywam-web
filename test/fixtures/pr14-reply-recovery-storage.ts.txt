@@ -1,0 +1,180 @@
+import { replyRecoveryCopy } from "../copy/replyRecovery.ts";
+import { readAllHistorySessionsRaw } from "../localStudyStorage.ts";
+
+export type ReplyRecoveryMode = "solve" | "chat" | "explain";
+export type ReplyRecoveryIdentity = {
+  ownerId: string;
+  sessionId: string;
+  studentMessageId: string;
+  replyMessageId: string;
+  kind: "reply" | "explain-check" | "discovery";
+  /** Local canonical input and context. Never contains credentials. */
+  snapshot: Record<string, any>;
+};
+export type ReplyRecoveryRecord = ReplyRecoveryIdentity & {
+  version: 1;
+  id: string;
+  generationKey: string;
+  jobId: string;
+  mode: ReplyRecoveryMode;
+  createdAt: number;
+  state: "pending" | "complete" | "failed" | "stopped" | "saved" | "expired";
+  /** Immutable original submission, reused after a lost admission response. */
+  body: Record<string, unknown>;
+  response?: { statusCode: number; body: string };
+  cancelAck?: boolean;
+};
+const DB = "studywam-reply-recovery-v1";
+const STORE = "pending";
+const MAX_RECOVERY_AGE = 7 * 24 * 60 * 60_000;
+const accountGenerations = new Map<string, number>();
+const epochKey = (ownerId: string) => `account-epoch:${ownerId}`;
+type AccountEpoch = { id: string; ownerId: "__reply_account_epoch__"; token: string };
+export const recoveryStorageError = () => Object.assign(new Error(replyRecoveryCopy.storageFailed), { reason: "study_reply_storage_failed" });
+export const recoveryStoppedError = () => Object.assign(new Error(replyRecoveryCopy.stopped), { reason: "study_job_cancelled" });
+/** A task from an older student turn cannot replace a newer local turn. */
+export function recoveryMatchesHistory(record: ReplyRecoveryRecord, session: { messages?: unknown[] }): boolean {
+  const messages = (session.messages || []) as Array<{ id?: string; role?: string }>;
+  const student = record.kind === "explain-check" ? messages[0] : [...messages].reverse().find(message => message.role === "user");
+  return student?.id === record.studentMessageId;
+}
+const result = <T>(request: IDBRequest<T>) => new Promise<T>((resolve, reject) => {
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(recoveryStorageError());
+});
+async function open(): Promise<IDBDatabase> {
+  if (typeof indexedDB === "undefined") throw recoveryStorageError();
+  const request = indexedDB.open(DB, 1);
+  request.onupgradeneeded = () => {
+    const store = request.result.createObjectStore(STORE, { keyPath: "id" });
+    store.createIndex("ownerId", "ownerId");
+  };
+  return result(request);
+}
+async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => Promise<T>): Promise<T> {
+  const db = await open();
+  const tx = db.transaction(STORE, mode);
+  const done = new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = tx.onabort = () => reject(recoveryStorageError());
+  });
+  try { const value = await run(tx.objectStore(STORE)); await done; return value; }
+  catch (error) { try { tx.abort(); } catch {} await done.catch(() => {}); throw error; }
+  finally { db.close(); }
+}
+const keyFor = (ownerId: string, generationKey: string) => JSON.stringify([ownerId, generationKey]);
+
+export async function replyJobIdentity(ownerId: string, generationKey: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([ownerId, "generation", generationKey])));
+  const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${((parseInt(hex[16], 16) & 3) | 8).toString(16)}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+export async function getReplyRecovery(ownerId: string, generationKey: string): Promise<ReplyRecoveryRecord | undefined> {
+  return transaction("readonly", store => result(store.get(keyFor(ownerId, generationKey))));
+}
+export async function prepareReplyRecovery(identity: ReplyRecoveryIdentity, generationKey: string, mode: ReplyRecoveryMode, body: Record<string, unknown>): Promise<ReplyRecoveryRecord> {
+  if (!identity.ownerId || !identity.sessionId || !identity.studentMessageId || !identity.replyMessageId || !generationKey) throw recoveryStorageError();
+  const localGeneration = accountGenerations.get(identity.ownerId) || 0;
+  const epoch = await transaction("readwrite", async store => {
+    let current: AccountEpoch | undefined = await result(store.get(epochKey(identity.ownerId)));
+    if (!current) { current = { id: epochKey(identity.ownerId), ownerId: "__reply_account_epoch__", token: crypto.randomUUID() }; store.put(current); }
+    return current.token;
+  });
+  const jobId = await replyJobIdentity(identity.ownerId, generationKey);
+  const history = await readAllHistorySessionsRaw(identity.ownerId);
+  if (!history.some(session => session.id === identity.sessionId) || localGeneration !== (accountGenerations.get(identity.ownerId) || 0)) throw recoveryStoppedError();
+  return transaction("readwrite", async store => {
+    const currentEpoch: AccountEpoch | undefined = await result(store.get(epochKey(identity.ownerId)));
+    if (currentEpoch?.token !== epoch || localGeneration !== (accountGenerations.get(identity.ownerId) || 0)) throw recoveryStoppedError();
+    const id = keyFor(identity.ownerId, generationKey);
+    const existing: ReplyRecoveryRecord | undefined = await result(store.get(id));
+    // First admission wins even when another tab changes its local annotations.
+    if (existing) return existing;
+    const record: ReplyRecoveryRecord = { ...identity, version: 1, id, generationKey, jobId, mode,
+      createdAt: Date.now(), state: "pending", body: { ...body, durable: true, recoveryProtocol: 1, jobId } };
+    store.put(record);
+    return record;
+  });
+}
+export async function listReplyRecoveries(ownerId: string, mode?: ReplyRecoveryMode): Promise<ReplyRecoveryRecord[]> {
+  if (!ownerId) return [];
+  const records: ReplyRecoveryRecord[] = await transaction("readwrite", async store => {
+    const records: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of records) if (Date.now() - record.createdAt > MAX_RECOVERY_AGE) store.put({ ...record, state: record.state === "stopped" ? "stopped" : "expired", body: {}, snapshot: {}, response: undefined });
+    return records;
+  });
+  return records.filter(record => (!mode || record.mode === mode) && Date.now() - record.createdAt <= MAX_RECOVERY_AGE)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+export async function storeReplyResponse(ownerId: string, generationKey: string, response: NonNullable<ReplyRecoveryRecord["response"]>) {
+  return transaction("readwrite", async store => {
+    const current: ReplyRecoveryRecord | undefined = await result(store.get(keyFor(ownerId, generationKey)));
+    if (!current || current.state === "stopped") throw recoveryStoppedError();
+    const next = { ...current, response, state: response.statusCode === 200 ? "complete" as const : "failed" as const };
+    store.put(next); return next;
+  });
+}
+/** Stop is a durable tombstone; returning to the foreground never clears it. */
+export async function stopReplyRecovery(ownerId: string, generationKey: string, candidate?: { sessionId: string; studentMessageId: string; replyMessageId: string; mode: ReplyRecoveryMode }): Promise<ReplyRecoveryRecord | undefined> {
+  const jobId = candidate ? await replyJobIdentity(ownerId, generationKey) : undefined;
+  return transaction("readwrite", async store => {
+    const current: ReplyRecoveryRecord | undefined = await result(store.get(keyFor(ownerId, generationKey)));
+    if (!current && !candidate) return;
+    const base: ReplyRecoveryRecord = current || { ...candidate!, ownerId, id: keyFor(ownerId, generationKey), generationKey,
+      jobId: jobId!, version: 1, createdAt: Date.now(), state: "stopped", kind: "reply", snapshot: {}, body: {} };
+    const next = { ...base, state: "stopped" as const, response: undefined, body: {}, snapshot: {}, cancelAck: base.cancelAck === true };
+    store.put(next); return next;
+  });
+}
+/** Retire only confirmed saves. Retaining the immutable receipt prevents a later
+ * retry of the same student message from starting another paid generation. */
+export async function finishReplyRecovery(ownerId: string, generationKey: string) {
+  return transaction("readwrite", async store => {
+    const current: ReplyRecoveryRecord | undefined = await result(store.get(keyFor(ownerId, generationKey)));
+    if (current?.state === "complete") store.put({ ...current, state: "saved", snapshot: {}, body: {}, response: undefined });
+  });
+}
+export async function finishSessionReplyRecoveries(ownerId: string, sessionId: string, replyMessageId: string) {
+  return transaction("readwrite", async store => {
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) if (record.sessionId === sessionId && record.replyMessageId === replyMessageId && record.state === "complete") store.put({ ...record, state: "saved", snapshot: {}, body: {}, response: undefined });
+  });
+}
+export async function forgetSessionReplyRecoveries(ownerId: string, sessionId: string) {
+  return transaction("readwrite", async store => {
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) if (record.sessionId === sessionId) store.put({ ...record, state: "stopped", snapshot: {}, body: {}, response: undefined, cancelAck: record.cancelAck === true });
+  });
+}
+export async function clearReplyRecoveries(ownerId: string) {
+  accountGenerations.set(ownerId, (accountGenerations.get(ownerId) || 0) + 1);
+  return transaction("readwrite", async store => {
+    store.put({ id: epochKey(ownerId), ownerId: "__reply_account_epoch__", token: crypto.randomUUID() } satisfies AccountEpoch);
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) store.delete(record.id);
+  });
+}
+export async function stopSessionReplyRecoveries(ownerId: string, sessionId: string, replyMessageId: string) {
+  return transaction("readwrite", async store => {
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) if (record.sessionId === sessionId && record.replyMessageId === replyMessageId) store.put({ ...record, state: "stopped", response: undefined, body: {}, snapshot: {}, cancelAck: record.cancelAck === true });
+  });
+}
+export async function acknowledgeReplyCancellation(ownerId: string, generationKey: string) {
+  return transaction("readwrite", async store => {
+    const current: ReplyRecoveryRecord | undefined = await result(store.get(keyFor(ownerId, generationKey)));
+    if (current?.state === "stopped") store.put({ ...current, cancelAck: true });
+  });
+}
+export async function finishDiscoveryRecoveries(ownerId: string) {
+  return transaction("readwrite", async store => {
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) if (record.kind === "discovery" && record.state === "complete") store.put({ ...record, state: "saved", snapshot: {}, body: {}, response: undefined });
+  });
+}
+export async function saveDiscoveryQueue(ownerId: string, queue: { selectedIds: string[]; doneIds: string[] }) {
+  return transaction("readwrite", async store => {
+    const all: ReplyRecoveryRecord[] = await result(store.index("ownerId").getAll(ownerId));
+    for (const record of all) if (record.kind === "discovery" && record.state === "complete") store.put({ ...record, snapshot: { ...record.snapshot, queue } });
+  });
+}

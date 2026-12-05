@@ -1,0 +1,453 @@
+@layer theme {
+/* StudyWAM 语义 token 源（V2 Phase 1）
+
+   本文件是**唯一**的 token 定义处。msc-theme.css 只允许消费这里的变量，
+   不允许再定义第二套 --paper/--vellum/--ink…，否则日夜主题会分叉。
+
+   命名遵循 docs/studywam-v2/DESIGN_SYSTEM.md：
+     纸 paper / 灰纸 vellum / 墨 ink·ink-soft·ink-faint
+     青 qing —— earned state，永远不是 affordance
+     朱 zhu  —— unresolved，永远不是通用 destructive
+     边 edge / 分隔 rule / 焦点 focus
+     主操作 action = ink solid
+
+   旧视觉语言（glass / backdrop-filter / bloom / shadow）已在本阶段删除，
+   对应变量不再存在。新增颜色进入本文件前，必须在 paper 与 vellum 上
+   分别实测对比度（≥4.5:1）。 */
+
+/* ─── 文档根节点：应用之外的底色（standalone 安全区、body 背景）────
+   .msc-app 之外的元素拿不到 .msc-app 上的变量，所以这里按同一套浅色值
+   兜底；夜间由下面的 :root[data-root-theme="night"] 覆盖（各外壳挂载时由 src/app/rootFlags.ts 写到 <html>）；
+   应用内部（.msc-app）的主题始终正确。 */
+/* 输入条底边距：键盘弹出时 keyboardViewport 把 safe-bottom 写成 0（home 指示条在键盘下面）；inset 恒为 0，外壳自己缩短。 */
+html[data-root-shell~="msc-app"] {
+  --msc-composer-bottom-pad: calc(var(--msc-keyboard-inset-bottom, 0px) + var(--msc-keyboard-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ink) 18%, var(--vellum) 82%);
+  color: var(--ink);
+}
+
+:root {
+  /* 字号阶梯；需要随用户字号缩放时在使用处乘 --text-scale。 */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-body: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+
+  /* 按压幅度：保留既有主按钮、小控件和宽行的反馈。 */
+  --press-scale: 0.97;
+  --press-scale-strong: 0.96;
+  --press-scale-soft: 0.98;
+  --press-scale-gentle: 0.99;
+
+  /* 保持历史层级的相等关系与严格大小关系，不重排堆叠上下文。 */
+  --z-raised: 3;
+  --z-sticky: 5;
+  --z-sticky-front: 6;
+  --z-floating: 30;
+  --z-panel: 40;
+  --z-room-drawer: 55;
+  --z-drawer: 60;
+  --z-overlay: 70;
+  --z-selection: 79;
+  --z-dialog: 80;
+  --z-dialog-front: 81;
+  --z-image-viewer: 90;
+  --z-onboarding-notice: 219;
+  --z-onboarding: 220;
+  --z-modal: 1000;
+  --z-toast: 1100;
+  --z-priority: 1200;
+
+  --paper: #E8E0CF;
+  --vellum: #FBF9F3;
+  --notebook: #FAF5E8;
+  /* 书本封面底色：前四种取自纸感画板，后四种按同一明度补齐；已存的 cover 值不变 */
+  --cover-ruled: #D8C6A0;
+  --cover-grid: #C7D1C4;
+  --cover-dot: #E1CCBE;
+  --cover-graph: #CFD3DE;
+  --cover-plain: #D6D1C7;
+  --cover-kraft: #D4B290;
+  --cover-weave: #D8CFE1;
+  --cover-manuscript: #DCD6AA;
+  --notebook-line: rgba(80, 110, 170, 0.20);
+  --pen: #34507F;
+  --pencil: #7E7972;
+  --pencil-text: #5E5A55;
+  --ink: #2B2620;
+  --scrim: color-mix(in oklab, var(--ink) 30%, transparent);
+  --scrim-viewer: color-mix(in oklab, var(--ink) 72%, transparent);
+  --row-h: 56px;
+  --row-hover-bg: var(--notebook);
+  --row-press-bg: color-mix(in oklab, var(--ink) 8%, var(--notebook));
+  --ink-soft: #4F483F;
+  --ink-faint: #6B6358;
+  --rule: rgba(43, 38, 32, 0.14);
+  --edge: #2B2620;
+  --qing: #17695D;
+  --zhu: #B3402A;
+  --zhu-ink: #FFFFFF;
+  --action: var(--ink);
+  --action-ink: var(--vellum);
+  --focus: 2px solid var(--ink);
+  --focus-offset: 2px;
+  --tabbar-bg: var(--paper);
+  --tab-active-bg: var(--action);
+  --tab-active-ink: var(--action-ink);
+  --tab-ink: var(--ink-faint);
+  --tab-selected-ink: var(--ink);
+  --voice: var(--ui);
+  --ui: Kalam, "Kalam Fallback", "ZCOOL KuaiLe", "ZCOOL KuaiLe Fallback", "PingFang SC", "Noto Sans SC", sans-serif;
+  --meas: var(--ui);
+  --meas-size: 13px;
+  --text-scale: 1;
+  --body-min: calc(15px * var(--text-scale));
+  --space: 8px;
+  --radius: 0px;
+  --msc-workspace-sidebar-width: 280px;
+  --radius-hand: 14px 5px 12px 6px / 6px 12px 5px 14px;
+  --radius-pencil: 16px 5px 14px 6px / 6px 14px 5px 16px;
+  --wam-accent: #D4714E;
+  --radius-own: 999px;
+  --line-x: 24px;
+  --node: 11px;
+  --turn-gap: 28px;
+  --turn-collapsed: 30px;
+  --tap: 46px;
+  --btn-h: 44px;
+  --btn-h-touch: 46px;
+  --btn-pad-x: 16px;
+  --btn-gap: 8px;
+  --dur-fast: 160ms;
+  --dur: 280ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-soft: cubic-bezier(.3, 1.3, .5, 1);
+  --ease: var(--ease-out);
+  --rise: 6px;
+
+  /* 图片条：固定高度，点击才全屏（DESIGN_SYSTEM.md §5.6） */
+  --strip: 88px;
+  --strip-compact: 56px;
+  --strip-min-width: 72px;
+  /* 预览条上下 padding（3+8）+ 条高；行在首图出现前也占位，避免 CLS。 */
+  --strip-row-min-height: calc(var(--strip) + 11px);
+  --strip-compact-row-min-height: calc(var(--strip-compact) + 11px);
+
+  /*
+    唯一一个不是"设计 token"的运行期变量：iOS 键盘弹出时 100dvh/100svh
+    不会收缩（只感知地址栏/工具栏的展开收起，键盘被当成盖在视口上面的
+    覆盖层，不计入视口高度），src/pwa/keyboardViewport.ts 用
+    window.visualViewport.height 实时覆盖这个值（内联样式优先级更高，
+    会盖过这里声明的默认值）。这里给它声明一个默认值，只是为了在 JS
+    还没跑到、或者浏览器完全不支持 visualViewport 时有个正常的兜底值可用；
+    消费它的地方（.msc-app 等）仍然各自写了 `var(--msc-app-height, 100dvh)`
+    这层兜底，两层兜底不冲突，只是双保险。
+  */
+  --msc-app-height: 100dvh;
+
+  /* 弹簧（第 5 批，docs/MOTION_PLAN.md）。回落值：不支持 linear() 的浏览器用现有缓动与时长。 */
+  --spring-soft: var(--ease-out);
+  --spring-soft-dur: var(--dur-slow);
+  --spring-settle: var(--ease-out);
+  --spring-settle-dur: var(--dur);
+  --spring-pop: var(--ease-soft);
+  --spring-pop-dur: var(--dur);
+}
+
+/*
+  下面三组由 src/motion/spring.ts 生成并写死（soft 170/18、settle 400/31.2、pop 320/20）；
+  test/spring.test.ts 会重算并要求完全一致。改参数：运行 scripts/print-springs.ts，把输出贴到这里。
+*/
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --spring-soft: linear(0, 0.0365, 0.1269, 0.2472, 0.3795, 0.5107, 0.6322, 0.7389, 0.8283, 0.9001, 0.9551, 0.995, 1.0222, 1.0389, 1.0474, 1.0499, 1.0482, 1.0437, 1.0377, 1.0311, 1.0246, 1.0185, 1.0132, 1.0087, 1);
+    --spring-soft-dur: 532ms;
+    --spring-settle: linear(0, 0.0386, 0.1317, 0.2522, 0.3812, 0.5062, 0.6198, 0.7181, 0.7998, 0.8652, 0.9158, 0.9535, 0.9804, 0.9986, 1.0101, 1.0166, 1.0194, 1.0198, 1.0187, 1.0166, 1.0141, 1.0115, 1.0091, 1.0069, 1);
+    --spring-settle-dur: 361ms;
+    --spring-pop: linear(0, 0.0634, 0.2155, 0.4074, 0.6025, 0.7765, 0.9163, 1.0172, 1.0808, 1.1127, 1.1201, 1.1107, 1.0915, 1.0682, 1.0449, 1.0244, 1.0082, 0.9967, 0.9896, 0.9862, 0.9856, 0.9869, 0.9893, 0.9922, 1);
+    --spring-pop-dur: 515ms;
+  }
+}
+
+:root[data-root-theme="night"][data-root-shell] {
+  --paper: #1A1815;
+  --vellum: #2B2723;
+  --notebook: #25211D;
+  --notebook-line: rgba(160, 185, 235, 0.12);
+  --cover-ruled: #4A4232;
+  --cover-grid: #39433B;
+  --cover-dot: #4B3C37;
+  --cover-graph: #3A3F4C;
+  --cover-plain: #403D38;
+  --cover-kraft: #523B2A;
+  --cover-weave: #443C4E;
+  --cover-manuscript: #46442E;
+  --pen: #A9C1EE;
+  --pencil: #9C968E;
+  --pencil-text: #B3ADA4;
+  --ink: #ECE4D6;
+  --scrim: color-mix(in oklab, var(--ink) 30%, transparent);
+  --scrim-viewer: color-mix(in oklab, var(--ink) 72%, transparent);
+  --row-h: 56px;
+  --row-hover-bg: var(--notebook);
+  --row-press-bg: color-mix(in oklab, var(--ink) 8%, var(--notebook));
+  --ink-soft: #C8BEAD;
+  --ink-faint: #B8AEA2;
+  --rule: rgba(236, 228, 214, 0.14);
+  --edge: #ECE4D6;
+  --qing: #5CC3AE;
+  --zhu: #EE8069;
+  --zhu-ink: #1A1815;
+}
+
+:root.msc-theme-changing,
+:root.msc-theme-changing body {
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+:root.msc-theme-changing .msc-app,
+:root.msc-theme-changing .msc-app *,
+:root.msc-theme-changing .msc-app *::before,
+:root.msc-theme-changing .msc-app *::after {
+  transition: background-color var(--dur-slow) var(--ease-out), border-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
+}
+
+.msc-notebook-cover-open {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.msc-notebook-cover-open:not(:disabled):active { transform: translateY(1px); }
+
+/* Portal-safe surface lifecycle. Exiting surfaces never retain interaction. */
+[data-presence="enter"] { animation: msc-surface-in var(--dur-fast) var(--ease-out) both; }
+[data-presence="exit"] { animation: msc-surface-out var(--dur) var(--ease-in) both; }
+[data-presence="exit"], [data-presence="exit"] * { pointer-events: none !important; }
+[data-presence="enter"] > :is([role="dialog"], [role="alertdialog"], [role="menu"], .msc-history-prune-card) {
+  animation: msc-spring-sheet-in var(--spring-settle-dur) var(--spring-settle) both;
+}
+[data-presence="exit"] > :is([role="dialog"], [role="alertdialog"], [role="menu"], .msc-history-prune-card) {
+  animation: msc-paper-out var(--dur) var(--ease-in) both;
+}
+@keyframes msc-surface-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msc-surface-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes msc-spring-sheet-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes msc-spring-student-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes msc-spring-answer-in { from { opacity: 0; transform: translateY(var(--rise)); } to { opacity: 1; transform: none; } }
+@keyframes msc-spring-pop-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes msc-spring-select { from { transform: scale(.94); } to { transform: none; } }
+@keyframes msc-sheet-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes msc-paper-in { from { opacity: 0; transform: translateY(var(--rise)); } to { opacity: 1; transform: none; } }
+@keyframes msc-paper-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(var(--rise)); } }
+
+/* Only the page is captured; navigation and heading remain live and stationary. */
+:root { view-transition-name: none; }
+.msc-main-column > main { view-transition-name: studywam-page; }
+::view-transition { pointer-events: none; }
+::view-transition-group(studywam-page) { animation: none; }
+::view-transition-image-pair(studywam-page) { isolation: isolate; }
+::view-transition-old(studywam-page) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(studywam-page) { animation: msc-surface-in var(--dur) var(--ease-out) both; mix-blend-mode: normal; }
+
+/* Conversation content enters once; subsequent streaming deltas retain the same element/class. */
+.msc-student-enter { animation: msc-spring-student-in var(--spring-soft-dur) var(--spring-soft) both; }
+.msc-answer-enter { animation: msc-spring-answer-in var(--spring-soft-dur) var(--spring-soft) both; }
+.msc-node-confirm { animation: msc-confirm-pop var(--dur) var(--ease-soft) both; }
+.msc-line-list { position: relative; }
+/* Exit paint never adds a second row to the scroll geometry. */
+.msc-line-item-pending[data-presence="exit"] { position: absolute; bottom: 0; inset-inline: 0; animation: msc-pending-out var(--dur) var(--ease-in) both; }
+.msc-jump-to-latest[data-presence="enter"] { animation: msc-spring-pop-in var(--spring-pop-dur) var(--spring-pop) both; }
+@keyframes msc-pending-out { to { opacity: 0; transform: scale(.96); } }
+
+/* List ghosts are only paint: writes, undo and queue progression never wait. */
+.msc-motion-row { --motion-row-height: 0px; min-width: 0; display: flow-root; }
+.msc-motion-row.is-entering { animation: msc-surface-in var(--dur) var(--ease-out) both; }
+.msc-motion-row.is-leaving { overflow: hidden; pointer-events: none; animation: msc-row-out var(--dur) var(--ease-in) both; }
+.msc-motion-row.is-leaving * { pointer-events: none !important; }
+@keyframes msc-row-out { from { height: var(--motion-row-height); opacity: 1; } to { height: 0; opacity: 0; } }
+.msc-working-line .msc-motion-row.is-line-height:not(.is-leaving) {
+  overflow: hidden;
+  height: var(--motion-row-height);
+  transition: height var(--dur) var(--ease-out);
+}
+.msc-working-line .msc-motion-row.is-line-height.is-entering {
+  animation: msc-row-in var(--dur) var(--ease-out) both;
+}
+@keyframes msc-row-in {
+  from { height: 0; opacity: 0; }
+  to { height: var(--motion-row-height); opacity: 1; }
+}
+.msc-motion-swap { position: relative; }
+.msc-motion-row.is-swap.is-entering { animation: msc-review-in var(--dur-slow) var(--ease-out) both; }
+.msc-motion-row.is-swap.is-leaving { position: absolute; inset: 0; animation: msc-review-out var(--dur-slow) var(--ease-in) both; }
+@keyframes msc-review-in { from { opacity: 0; transform: translateX(var(--rise)); } to { opacity: 1; transform: none; } }
+@keyframes msc-review-out { to { opacity: 0; transform: translateX(calc(-1 * var(--rise))); } }
+.msc-review-card-back, .msc-flashcard-answer { animation: msc-surface-in var(--dur) var(--ease-out) both; }
+.paper-progress-fill { transition: width var(--dur-slow) var(--ease-out); }
+progress::-webkit-progress-value { transition: width var(--dur-slow) var(--ease-out); }
+progress::-moz-progress-bar { transition: width var(--dur-slow) var(--ease-out); }
+.msc-review-score-actions .msc-btn, .msc-flashcard-actions .msc-btn { transition: transform var(--spring-pop-dur) var(--spring-pop); }
+.msc-review-score-actions .msc-btn:not(:disabled):active, .msc-flashcard-actions .msc-btn:not(:disabled):active { transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out); }
+/* 选中的选项：选中那一刻弹一下（只在类名刚加上时播放，之后不重复）。 */
+.msc-question-choice-item.is-selected { animation: msc-spring-select var(--spring-pop-dur) var(--spring-pop) both; }
+
+:root[data-text-size="small"] { --text-scale: 0.92; }
+:root[data-text-size="large"] { --text-scale: 1.15; }
+
+:root[data-motion="reduce"] progress::-webkit-progress-value { transition: none !important; }
+:root[data-motion="reduce"] progress::-moz-progress-bar { transition: none !important; }
+:root[data-motion="reduce"] { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; --rise: 0px; --spring-soft-dur: 1ms; --spring-settle-dur: 1ms; --spring-pop-dur: 1ms; }
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="reduce"] .msc-btn:not(:disabled):active, :root[data-motion="reduce"] .msc-notebook-cover-open:not(:disabled):active,
+:root[data-motion="reduce"] .msc-jump-to-latest:active { transform: none !important; }
+:root[data-motion="reduce"]::view-transition-old(studywam-page),
+:root[data-motion="reduce"]::view-transition-new(studywam-page) { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  progress::-webkit-progress-value { transition: none !important; }
+  progress::-moz-progress-bar { transition: none !important; }
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; --rise: 0px; --spring-soft-dur: 1ms; --spring-settle-dur: 1ms; --spring-pop-dur: 1ms; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .msc-btn:not(:disabled):active, .msc-notebook-cover-open:not(:disabled):active,
+  .msc-jump-to-latest:active { transform: none !important; }
+  ::view-transition-old(studywam-page), ::view-transition-new(studywam-page) { animation: none !important; }
+}
+
+.msc-chatgpt-entry {
+  color: var(--ink);
+}
+
+/* 桌面侧栏右边线与顶栏底边共用的分隔色（#422，原先在 desktop-shell.css 里各定义一次）：
+   放在 .msc-app 上，才会按该元素当前的日/夜 --ink / --paper 取值。 */
+.msc-app { --msc-shell-divider: color-mix(in srgb, var(--ink) 20%, var(--paper) 80%); }
+
+/* ─── 日间 06:00–19:00 ─────────────────────────────────── */
+.msc-app[data-theme="day"] {
+  /* 纸 / 灰纸 / 墨 */
+  --paper: #E8E0CF;
+  --vellum: #FBF9F3;
+  --notebook: #FAF5E8;
+  --notebook-line: rgba(80, 110, 170, 0.20);
+  --pen: #34507F;
+  --pencil: #7E7972;
+  --pencil-text: #5E5A55;
+  --ink: #2B2620;
+  --scrim: color-mix(in oklab, var(--ink) 30%, transparent);
+  --scrim-viewer: color-mix(in oklab, var(--ink) 72%, transparent);
+  --row-h: 56px;
+  --row-hover-bg: var(--notebook);
+  --row-press-bg: color-mix(in oklab, var(--ink) 8%, var(--notebook));
+  --ink-soft: #4F483F;
+  --ink-faint: #6B6358;
+
+  /* 线：rule 只做装饰性分隔；edge 用于交互边界（输入基线、次级按钮） */
+  --rule: rgba(43, 38, 32, 0.14);
+  --edge: #2B2620;
+
+  /* 青 = earned state；朱 = unresolved */
+  --qing: #17695D;
+  --zhu: #B3402A;
+  --zhu-ink: #FFFFFF;
+
+  /* 主操作是墨色实心，不是彩色 */
+  --action: var(--ink);
+  --action-ink: var(--vellum);
+
+  /* 键盘焦点：2px 墨色 + 2px offset，永不移除 */
+  --focus: 2px solid var(--ink);
+  --focus-offset: 2px;
+
+  /* 底栏 / 侧栏导航：active 用墨色实心，不用青色（青是 earned state，不是 affordance） */
+  --tabbar-bg: var(--paper);
+  --tab-active-bg: var(--action);
+  --tab-active-ink: var(--action-ink);
+  --tab-ink: var(--ink-faint);
+  --tab-selected-ink: var(--ink);
+
+  color-scheme: light;
+}
+
+/* ─── 夜间 19:00–次日 06:00 ────────────────────────────── */
+.msc-app[data-theme="night"],
+.swam-cover[data-theme="night"],
+.msc-chatgpt-entry[data-theme="night"],
+.payment-admin-page[data-theme="night"] {
+  --paper: #1A1815;
+  --vellum: #2B2723;
+  --notebook: #25211D;
+  --notebook-line: rgba(160, 185, 235, 0.12);
+  --cover-ruled: #4A4232;
+  --cover-grid: #39433B;
+  --cover-dot: #4B3C37;
+  --cover-graph: #3A3F4C;
+  --cover-plain: #403D38;
+  --cover-kraft: #523B2A;
+  --cover-weave: #443C4E;
+  --cover-manuscript: #46442E;
+  --pen: #A9C1EE;
+  --pencil: #9C968E;
+  --pencil-text: #B3ADA4;
+  --ink: #ECE4D6;
+  --scrim: color-mix(in oklab, var(--ink) 30%, transparent);
+  --scrim-viewer: color-mix(in oklab, var(--ink) 72%, transparent);
+  --row-h: 56px;
+  --row-hover-bg: var(--notebook);
+  --row-press-bg: color-mix(in oklab, var(--ink) 8%, var(--notebook));
+  --ink-soft: #C8BEAD;
+  --ink-faint: #B8AEA2;
+
+  --rule: rgba(236, 228, 214, 0.14);
+  --edge: #ECE4D6;
+
+  --qing: #5CC3AE;
+  --zhu: #EE8069;
+  --zhu-ink: #1A1815;
+
+  --action: var(--ink);
+  --action-ink: var(--vellum);
+
+  --focus: 2px solid var(--ink);
+  --focus-offset: 2px;
+
+
+  color-scheme: dark;
+}
+
+/* 青仅标记已获得/已保存态，可点按钮前景仍走墨系 action（DESIGN_SYSTEM §qing）。 */
+.msc-app .msc-btn.msc-btn-saved {
+  border: 1px solid var(--rule);
+  background: var(--vellum);
+  color: var(--ink-soft);
+  /* 左侧 3px 青条改用背景渐变画（设计规范不许 box-shadow）。 */
+  background-image: linear-gradient(var(--qing), var(--qing));
+  background-size: 3px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+/* hover 的 background 简写会冲掉上面的渐变，所以 hover 时再写一遍（hover 规则必须包在 hover: hover 里）。 */
+@media (hover: hover) {
+  .msc-app .msc-btn.msc-btn-saved:hover:not(:disabled) {
+    background-image: linear-gradient(var(--qing), var(--qing));
+    background-size: 3px 100%;
+    background-position: left top;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Gather is exit paint, with no extra row in conversation scroll geometry. */
+.msc-line-item-pending.is-gathering { position: absolute; bottom: 0; inset-inline: 0; pointer-events: none; }
+}

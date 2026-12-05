@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="t d">
+  <title id="t">StudyWAM</title>
+  <desc id="d">A warm StudyWAM mark with an open book and a check.</desc>
+  <rect width="120" height="120" rx="28" fill="#1B1A18" />
+  <path d="M 9 93 L 25 27 L 41 93" fill="none" stroke="#F5EFE6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 15 67 L 22 75 L 36 58" fill="none" stroke="#E89A80" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 52 83 Q 65 79 77 88" fill="none" stroke="#F5EFE6" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M 87 88 Q 99 79 112 83" fill="none" stroke="#F5EFE6" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M 52 83 L 52 47 Q 67 43 82 55 Q 97 43 112 47 L 112 83" fill="none" stroke="#4FB3A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

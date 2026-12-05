@@ -1,0 +1,46 @@
+.help-page { max-width: 900px; margin: 0 auto; color: var(--ink); overflow-wrap: anywhere; }
+.help-intro { padding: 28px; position: relative; }
+.help-intro h1 { margin: 4px 0 16px; font-size: clamp(28px, 4vw, 40px); }
+.help-page p { line-height: 1.8; max-width: 72ch; }
+.help-kicker { color: var(--pencil-text); font-family: var(--meas); font-size: 13px; }
+.help-contents { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 24px 0; border-block: 1px solid var(--rule); padding: 12px 0; }
+.help-page a { color: var(--ink); text-underline-offset: 4px; }
+.help-contents a, .help-sections a { display: inline-flex; min-height: 46px; align-items: center; }
+.help-contents a:not(:disabled):active,
+.help-sections a:active,
+.help-sections summary:active { transform: scale(var(--press-scale)); }
+.help-sections { padding: 8px 28px 28px; }
+.help-sections section { padding-block: 24px; border-bottom: 1px solid var(--rule); scroll-margin-top: 12px; }
+.help-sections section:last-child { border-bottom: 0; }
+.help-sections h2 { font-size: 24px; margin: 0 0 16px; line-height: 1.5; }
+.help-sections details { border-top: 1px solid var(--rule); padding: 4px 0; }
+.help-sections summary { min-height: 46px; padding-block: 12px; cursor: pointer; line-height: 1.8; }
+.help-page :is(a, summary):focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+.help-sidebar-link {
+  display: flex; width: 100%; min-height: var(--tap); align-items: center; gap: 12px;
+  padding: 11px 14px; border: 0; border-radius: var(--radius); background: transparent;
+  color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; text-align: left;
+  text-decoration: none; text-underline-offset: 4px; cursor: pointer;
+}
+@media (hover: hover) {
+  .help-sidebar-link:hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+}
+.help-sidebar-link:active { transform: scale(var(--press-scale)); }
+.help-sidebar-link[aria-current="page"] { background: var(--tab-active-bg); color: var(--tab-active-ink); }
+.help-sidebar-link:focus-visible {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.is-drawer + .help-sidebar-link { margin: 0 12px; width: auto; }
+
+@media (max-width: 719px) {
+  .help-intro, .help-sections { padding-inline: 20px; }
+  .help-contents { gap: 4px 12px; }
+  .help-sections section { scroll-margin-top: 12px; }
+}

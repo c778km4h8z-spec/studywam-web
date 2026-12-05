@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>W01 阅读位置真机验收</title>
+    <!--
+      阅读位置验收页（docs/studywam-v2/CAPABILITY_ACCEPTANCE.md §3.1）。
+      只用于人工/自动化验收，不参与生产构建（vite 只把根 index.html 当入口）。
+      版式在 reading-position.css 里，其中 overflow-anchor: none 是必须的：
+      不禁用原生 scroll anchoring，浏览器会替应用"顺手修好"位置，
+      测出来的是浏览器的行为，不是产品代码的逻辑。
+    -->
+    <link rel="stylesheet" href="/test/browser/reading-position.css" />
+  </head>
+  <body>
+    <!-- 控制条在 React 根之外：#mount 由 React 挂载 -->
+    <div id="controls">
+      <button type="button" id="append">追加一轮</button>
+      <span id="hint">先滚到中段再点，看点的是不是同一行</span>
+    </div>
+    <div id="root"><div id="mount"></div></div>
+    <script type="module" src="/test/browser/reading-position.tsx"></script>
+  </body>
+</html>

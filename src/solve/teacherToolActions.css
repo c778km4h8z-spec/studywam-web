@@ -1,0 +1,67 @@
+/* 回答下方「老师的下一步」：确认按钮、后续去处、模式切换提示。放在最新一轮回答的附加行里（lastTurnAccessory），独占一行。 */
+.msc-teacher-actions {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.msc-teacher-offer,
+.msc-teacher-follow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.msc-teacher-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.msc-teacher-choices p {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.msc-teacher-choices button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.msc-teacher-cost,
+.msc-teacher-placement {
+  margin: 0;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* F19 R3: options stored on an earlier teacher reply. The one the learner chose stays marked, the others are greyed. */
+.msc-teacher-choices.is-stored button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.msc-teacher-choices.is-stored button.is-chosen:disabled {
+  opacity: 1;
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.msc-teacher-choice-mark {
+  margin-left: 6px;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  color: var(--ink-soft);
+}

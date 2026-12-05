@@ -1,0 +1,28 @@
+.msc-ink-pad {
+  display: contents;
+}
+.msc-ink-pad > section {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.msc-ink-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--btn-gap);
+  margin-block: 8px;
+}
+.msc-ink-tools [aria-pressed="true"] {
+  outline: 1px solid var(--ink);
+  outline-offset: -2px;
+}
+.msc-ink-pad canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}

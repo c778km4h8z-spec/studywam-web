@@ -1,0 +1,17 @@
+/* 设置 · 外观：窄屏下按钮组换到标题下方，不横向溢出。 */
+.msc-appearance-row { flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.msc-appearance-row .my-link-copy { flex: 1 1 160px; min-width: 0; flex-direction: column; align-items: flex-start; }
+.msc-appearance-hint { display: block; color: var(--pencil-text); font-size: 13px; line-height: 1.4; }
+.msc-appearance-options { flex-wrap: wrap; max-width: 100%; }
+
+/* 外观设置行：间距、按下态、空态。 */
+.msc-appearance-row { column-gap: 16px; row-gap: 10px; padding: 6px 0 12px; min-height: 68px; align-items: flex-start; }
+.msc-appearance-row .my-link-copy { gap: 6px; row-gap: 4px; }
+.msc-appearance-hint { line-height: 1.55; margin-top: 2px; }
+.msc-appearance-options { gap: 6px; row-gap: 8px; padding-top: 2px; }
+.msc-appearance-row + .msc-empty,
+.msc-appearance-row .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-appearance-row .paper-language-switch button:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

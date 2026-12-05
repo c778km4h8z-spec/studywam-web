@@ -1,0 +1,49 @@
+.mcp-widget { box-sizing: border-box; min-width: 0; padding: 24px; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+.mcp-widget *, .mcp-widget *::before, .mcp-widget *::after { box-sizing: border-box; }
+.mcp-widget-header { border-bottom: 1px solid var(--rule); padding-bottom: 12px; margin-bottom: 16px; }
+.mcp-widget h2 { margin: 0; font-family: var(--voice); font-size: 24px; line-height: 1.4; font-weight: 600; }
+.mcp-widget h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.mcp-widget p { margin: 0; }
+.mcp-widget-meta { font-family: var(--meas); font-size: var(--meas-size); font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+.mcp-widget-header .mcp-widget-meta { margin-top: 8px; }
+.mcp-widget-reason, .mcp-widget-note { font-size: 15px; color: var(--ink-soft); }
+.mcp-review-front { padding: 24px 0; white-space: pre-wrap; font-size: 21px; line-height: 1.75; }
+.mcp-review-recall, .mcp-review-grade { display: grid; gap: 12px; }
+.mcp-review-answer { padding: 16px 0; margin-bottom: 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.mcp-review-answer.is-revealed { animation: mcp-answer-in var(--dur) var(--ease-out) both; }
+.mcp-review-back { white-space: pre-wrap; }
+.mcp-plain-text { white-space: pre-wrap; }
+.mcp-math-text { min-width: 0; white-space: normal; }
+.mcp-math-text :is(p, ul, ol) { margin: 0 0 12px; }
+.mcp-math-text :is(p, ul, ol):last-child { margin-bottom: 0; }
+.mcp-math-text :is(ul, ol) { padding-inline-start: 24px; }
+.mcp-math-text .katex-html { display: none; }
+.mcp-math-text .katex-error { color: inherit !important; }
+.mcp-math-text .katex-mathml { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; white-space: normal; color: inherit; background: transparent; }
+.mcp-math-text math { color: inherit; background: transparent; font-size: 1em; }
+.mcp-math-text .katex-display { display: block; max-width: 100%; overflow-x: auto; padding-block: 8px; margin-block: 12px; text-align: start; }
+.mcp-math-text math[display="block"] { display: block; width: max-content; max-width: none; text-align: start; margin: 0; }
+.mcp-review-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mcp-widget-button { min-width: 0; min-height: var(--tap); padding: 10px 16px; border: 1.5px solid var(--edge); border-radius: var(--radius); background: transparent; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.5; cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+.mcp-widget-button.is-primary { color: var(--action-ink); background: var(--action); }
+.mcp-widget-button:not(:disabled):active { transform: translateY(1px); }
+.mcp-widget-button:disabled { opacity: .55; cursor: default; }
+.mcp-widget :is(button, h3, [role="status"]):focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.mcp-widget .mcp-widget-notice { margin-top: 16px; font-size: 13px; color: var(--ink-faint); }
+.mcp-widget-failure { display: grid; gap: 12px; }
+.mcp-review-receipt { margin-top: 16px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.mcp-review-receipt .mcp-widget-meta { margin-top: 4px; }
+.mcp-node-list { list-style: none; padding: 0; margin: 24px 0 0; position: relative; }
+.mcp-node-list::before { content: ''; position: absolute; inset-block: 10px; inset-inline-start: 9px; width: 1px; background: var(--rule); }
+.mcp-node { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding-bottom: 24px; position: relative; }
+.mcp-node:last-child { padding-bottom: 0; }
+.mcp-node-margin { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.mcp-node-glyph { color: var(--edge); line-height: 1.5; font-size: 20px; background: var(--paper); }
+.mcp-node-state { color: var(--ink-faint); }
+.mcp-node.is-got_it .mcp-node-glyph, .mcp-node.is-got_it .mcp-node-state { color: var(--qing); }
+.mcp-node.is-stuck .mcp-node-glyph, .mcp-node.is-stuck .mcp-node-state { color: var(--zhu); }
+.mcp-node.is-break .mcp-node-glyph { color: var(--ink); }
+.mcp-node-label { white-space: pre-wrap; }
+@keyframes mcp-answer-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 480px) { .mcp-widget { padding: 20px; } .mcp-widget h2 { font-size: 21px; } .mcp-review-front { font-size: 19px; padding: 20px 0; } }
+@media (prefers-reduced-motion: reduce) { .mcp-review-answer { animation: none !important; } .mcp-widget-button { transition: none !important; } .mcp-widget-button:not(:disabled):active { transform: none; } }

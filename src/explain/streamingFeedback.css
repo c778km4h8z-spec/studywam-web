@@ -1,0 +1,39 @@
+.msc-explain-stream-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msc-explain-stream-scroll {
+  display: block;
+  padding: 16px 8px 24px;
+}
+
+.msc-explain-stream-scroll .msc-feedback-block {
+  gap: 12px;
+  padding: 16px;
+  margin: 0;
+}
+
+.msc-explain-stream-scroll .msc-feedback-block-head {
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.msc-explain-stream-scroll .msc-feedback-block-body {
+  gap: 10px;
+}
+
+.msc-explain-stream-scroll .msc-meta {
+  margin: 0;
+  padding: 20px 8px;
+  text-align: center;
+}
+
+.msc-explain-stream-scroll .msc-error-msg {
+  min-height: 2.75rem;
+}
+
+.msc-explain-page.is-drafting .msc-session-footer .msc-btn:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

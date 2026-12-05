@@ -1,0 +1,53 @@
+/*
+ * Keyboard focus fallback for the authenticated app shell.
+ * Individual components may add a stronger state treatment, but no control
+ * can lose its visible focus cue just because a local rule removes outline.
+ */
+.msc-app :is(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="option"],
+  [tabindex]
+):focus:not(:focus-visible) {
+  outline: none;
+}
+
+.msc-app :is(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="option"],
+  [tabindex]
+):focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* iPad / phone taps should not leave a keyboard-style ring; devices with only a coarse pointer keep
+   the ring for keyboard navigation when a fine pointer is also available (trackpad / mouse). */
+@supports selector(:focus-visible) {
+  @media not (any-pointer: fine) {
+    .msc-app :is(
+      button,
+      a,
+      input,
+      select,
+      textarea,
+      summary,
+      [role="button"],
+      [role="option"],
+      [tabindex]
+    ):focus-visible {
+      outline: none;
+    }
+  }
+}

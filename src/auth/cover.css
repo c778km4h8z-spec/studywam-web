@@ -1,0 +1,478 @@
+/* 登录封面从 theme.css 的 :root 继承纸感 token，避免第二套字体与颜色。 */
+
+.swam-cover {
+
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ui);
+}
+
+.swam-cover__inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 452px;
+  align-items: center;
+  gap: 60px;
+  padding: 64px 60px;
+}
+
+/* 左栏 */
+.swam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px 7px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-own);
+  background: rgb(255 255 255 / 66%);
+}
+
+.swam-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: transparent;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.swam-wordmark {
+  font-family: var(--voice);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.swam-badge__sep {
+  width: 1px;
+  height: 13px;
+  background: rgb(20 20 19 / 16%);
+}
+
+.swam-badge__note {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.swam-title {
+  max-width: 12ch;
+  margin: 24px 0 0;
+  font-family: var(--voice);
+  font-size: clamp(40px, 5.4vw, 68px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.swam-sub {
+  max-width: 20ch;
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.swam-rule {
+  width: 100%;
+  max-width: 420px;
+  height: 1px;
+  margin: 34px 0 0;
+  background: linear-gradient(90deg, rgb(20 20 19 / 16%), transparent);
+  transform-origin: left;
+}
+
+.swam-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.swam-module {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.swam-module__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 70%);
+}
+
+.swam-module:nth-child(1) .swam-module__icon { color: var(--zhu); }
+.swam-module:nth-child(2) .swam-module__icon { color: var(--ink-faint); }
+.swam-module:nth-child(3) .swam-module__icon { color: var(--qing); }
+
+.swam-module__name {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.swam-module__desc {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+}
+
+/* 右栏：登录卡 */
+.swam-card {
+  box-sizing: border-box;
+  padding: 34px 32px 30px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.swam-card__title {
+  margin: 0;
+  font-family: var(--voice);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.swam-card__note {
+  margin: 7px 0 0;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.swam-segmented {
+  display: flex;
+  margin-top: 20px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: rgb(20 20 19 / 5.5%);
+}
+
+.swam-segmented button {
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.swam-segmented button[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.swam-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 16px;
+}
+
+.swam-field {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 90%);
+}
+
+.swam-field svg {
+  flex: 0 0 auto;
+  color: var(--ink-faint);
+}
+
+.swam-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+}
+
+.swam-field input:focus { outline: 0; }
+.swam-field input:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.swam-field input::placeholder { color: #a9a7a0; }
+
+.swam-field:focus-within {
+  border-color: var(--edge);
+}
+
+.swam-field__toggle {
+  display: grid;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.swam-cover :is(button, input, select, textarea, summary):focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+  transition: outline-color var(--dur-fast) var(--ease);
+}
+
+.swam-otp-field {
+  min-width: 0;
+}
+
+.swam-field--otp input {
+  font-family: var(--meas);
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+.swam-field--otp {
+  min-height: 60px;
+}
+
+.swam-field__help {
+  display: block;
+  margin: 7px 2px 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.swam-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--action-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.swam-submit:active { transform: translateY(1px); }
+.swam-submit[disabled] { opacity: 0.7; cursor: default; }
+
+.swam-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+
+.swam-card__foot button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) { .swam-card__foot button:hover { color: var(--zhu); } }
+.swam-card__foot button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.swam-otp-meta {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.swam-otp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 14px;
+}
+
+.swam-otp-actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) { .swam-otp-actions button:hover { color: var(--zhu); } }
+.swam-otp-actions button:not(:disabled):active { transform: scale(var(--press-scale)); }
+.swam-otp-actions button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.swam-notice,
+.swam-error {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.swam-notice {
+  background: rgb(233 238 227 / 85%);
+  color: #556b42;
+}
+
+.swam-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid rgb(193 95 60 / 38%);
+  background: rgb(243 225 214 / 85%);
+  color: #9a4633;
+}
+
+.swam-config-error {
+  max-width: 520px;
+  margin: auto;
+  padding: 34px 32px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+.swam-config-error h1 {
+  margin: 18px 0 0;
+  font-family: var(--voice);
+  font-size: 26px;
+}
+
+.swam-config-error p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+/* 入场序列：motion is drawing, never bouncing —— 只保留 opacity 与短距离，
+   不再有模糊聚焦与光晕呼吸。 */
+@keyframes swam-title {
+  from { opacity: 0; letter-spacing: 0.02em; }
+  to { opacity: 1; letter-spacing: -0.035em; }
+}
+
+@keyframes swam-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes swam-side {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes swam-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.swam-badge { animation: swam-up var(--dur-slow) var(--ease-out) both; }
+.swam-title { animation: swam-title var(--dur-slow) var(--ease-out) both; }
+.swam-sub { animation: swam-up var(--dur-slow) var(--ease-out) both; }
+.swam-rule { animation: swam-rule var(--dur-slow) var(--ease-out) both; }
+.swam-module:nth-child(1) { animation: swam-up var(--dur-slow) var(--ease-out) both; }
+.swam-module:nth-child(2) { animation: swam-up var(--dur-slow) var(--ease-out) both; }
+.swam-module:nth-child(3) { animation: swam-up var(--dur-slow) var(--ease-out) both; }
+.swam-card { animation: swam-side var(--dur-slow) var(--ease-out) both; }
+
+.swam-cover[data-seen="1"] .swam-badge,
+.swam-cover[data-seen="1"] .swam-title,
+.swam-cover[data-seen="1"] .swam-sub,
+.swam-cover[data-seen="1"] .swam-rule,
+.swam-cover[data-seen="1"] .swam-module,
+.swam-cover[data-seen="1"] .swam-card {
+  animation-delay: 0s;
+  animation-duration: var(--dur-slow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swam-badge,
+  .swam-title,
+  .swam-sub,
+  .swam-rule,
+  .swam-module,
+  .swam-card {
+    animation: none;
+  }
+}
+
+/* 窄屏：单列，标题在上、登录卡在下。 */
+@media (max-width: 900px) {
+  .swam-cover__inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 34px;
+    max-width: 520px;
+    padding: 48px 22px;
+  }
+
+  .swam-sub,
+  .swam-rule { max-width: none; }
+  .swam-card { padding: 28px 22px 24px; animation-name: swam-up; }
+  .swam-card__title { font-size: 23px; }
+}
+
+@media (max-width: 480px) {
+  .swam-cover__inner { padding-inline: 16px; }
+  .swam-title { font-size: clamp(38px, 13vw, 54px); }
+  .swam-badge__note { display: none; }
+  .swam-badge__sep { display: none; }
+  .swam-card { border-radius: var(--radius); }
+}
+
+/* 登录封面：间距、按下态、空态。 */
+.swam-cover__inner { gap: 42px 72px; }
+.swam-modules { gap: 14px; margin-top: 24px; }
+.swam-module { gap: 12px; padding: 16px 18px; }
+.swam-card { padding: 36px 34px 32px; }
+.swam-fields { gap: 13px; margin-top: 18px; }
+.swam-segmented { margin-top: 22px; gap: 2px; }
+.swam-card__foot { gap: 16px; margin-top: 18px; }
+.swam-cover .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.swam-cover :is(.swam-segmented button, .swam-submit, .swam-card__foot button, .swam-field__toggle):not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

@@ -1,0 +1,80 @@
+{
+  "build-baseline": {
+    "roots": [
+      "index.html",
+      "src/App.tsx"
+    ],
+    "rows": [
+      {
+        "file": "assets/index-C6dEckTg.js",
+        "bytes": 361029,
+        "gzip": 118574
+      },
+      {
+        "file": "assets/jsx-runtime-NzRrq8Fq.js",
+        "bytes": 10021,
+        "gzip": 4062
+      },
+      {
+        "file": "assets/AuthContext-RQJkmf5z.js",
+        "bytes": 211278,
+        "gzip": 54546
+      },
+      {
+        "file": "assets/App-8Pf-ZeQE.js",
+        "bytes": 1205594,
+        "gzip": 341128
+      },
+      {
+        "file": "assets/MathText-BmeN9o07.js",
+        "bytes": 262367,
+        "gzip": 78278
+      }
+    ],
+    "bytes": 2050289,
+    "gzip": 596588,
+    "editorStatic": false
+  },
+  "build-a1": {
+    "roots": [
+      "index.html",
+      "src/App.tsx"
+    ],
+    "rows": [
+      {
+        "file": "assets/index-Tk_gfCnt.js",
+        "bytes": 361106,
+        "gzip": 118552
+      },
+      {
+        "file": "assets/jsx-runtime-OQpaS_Dv.js",
+        "bytes": 7773,
+        "gzip": 2986
+      },
+      {
+        "file": "assets/AuthContext-Cusl_nNG.js",
+        "bytes": 211320,
+        "gzip": 54563
+      },
+      {
+        "file": "assets/sessionRequest-JOf3_FXb.js",
+        "bytes": 2256,
+        "gzip": 1155
+      },
+      {
+        "file": "assets/App-K4GuS69s.js",
+        "bytes": 400837,
+        "gzip": 120877
+      },
+      {
+        "file": "assets/MathText-ClAy4H0H.js",
+        "bytes": 262367,
+        "gzip": 78278
+      }
+    ],
+    "bytes": 1245659,
+    "gzip": 376411,
+    "editor": "src/ui/VisualMathEditor.tsx",
+    "editorStatic": false
+  }
+}

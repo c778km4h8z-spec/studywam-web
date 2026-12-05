@@ -1,0 +1,40 @@
+.msc-review-recall-card { min-width: 0; }
+.msc-review-reason { padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.msc-review-reason > span, .msc-review-recall-label { font-family: var(--meas); font-size: var(--meas-size); color: var(--ink-faint); }
+.msc-review-reason p { margin: 4px 0 0; line-height: 1.75; overflow-wrap: anywhere; }
+.msc-review-recall-surface { touch-action: pan-y pinch-zoom; padding-top: 24px; transition: transform var(--dur-fast) var(--ease-out); }
+.msc-review-recall-surface.is-dragging { transition: none; will-change: transform; }
+.msc-review-recall-surface .msc-review-card-front { margin: 8px 0 16px; font-family: var(--voice); font-size: clamp(20px, 3vw, 28px); line-height: 1.75; }
+.msc-review-recall-surface .msc-review-card-back { background: transparent; border: 0; border-top: 1px solid var(--rule); margin: 24px 0 0; padding: 16px 0 0; line-height: 1.75; animation: f10-reveal var(--dur) var(--ease-out); }
+.msc-review-recall-label { margin: 0; }
+.msc-review-recall-hint, .msc-review-swipe-hint { color: var(--ink-soft); font-size: 14px; line-height: 1.75; margin: 8px 0 16px; }
+.msc-review-swipe-hint { display: none; margin-bottom: 0; }
+.msc-review-card-reveal { min-height: var(--tap); }
+.msc-review-recall-choice { margin-top: 24px; }
+.msc-review-recall-choice > p:first-child { margin: 0 0 8px; }
+.msc-review-binary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.msc-review-binary-actions button { min-height: var(--tap); }
+.msc-review-recall-source { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--rule); }
+.msc-review-recall-source p { color: var(--ink-faint); font-family: var(--meas); font-size: var(--meas-size); line-height: 1.75; margin: 0; }
+.msc-review-recall-source button { min-height: var(--tap); white-space: normal; text-align: left; }
+@keyframes f10-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (pointer: coarse) { .msc-review-swipe-hint { display: block; } }
+@media (prefers-reduced-motion: reduce) {
+  .msc-review-recall-surface { transition: none; transform: none !important; }
+  .msc-review-recall-surface .msc-review-card-back { animation: none; }
+}
+
+/* 翻转复习：间距、按下态、空态提示。 */
+.msc-review-recall-surface { padding-top: 28px; }
+.msc-review-recall-surface .msc-review-card-front { margin: 12px 0 20px; }
+.msc-review-recall-surface .msc-review-card-back { margin-top: 28px; padding-top: 20px; }
+.msc-review-binary-actions { gap: 16px; }
+.msc-review-recall-choice { margin-top: 28px; }
+.msc-review-binary-actions button:not(:disabled):active,
+.msc-review-card-reveal:not(:disabled):active,
+.msc-review-recall-source button:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.msc-review-recall-hint,
+.msc-review-swipe-hint { margin: 12px 0 20px; padding: 8px 4px; }

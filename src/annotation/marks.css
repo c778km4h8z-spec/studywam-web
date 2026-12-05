@@ -1,0 +1,194 @@
+/* D1-3 老师批改：作业纸、纸上的批改、带编号的老师回复（docs/POLISH_2026-10-31_PLAN.md §6）。
+   颜色只用主题变量：红（--zhu）= 错 / 漏 / 老师划重点，蓝（--pen）= 对 / 进步。 */
+
+.msc-marked-sheet {
+  position: relative;
+}
+/* 作业纸自己就是纸：放在学生回答里时，去掉外层的底色、边线和宽度限制，不出现框中框。 */
+.msc-line-answer:has(> .msc-marked-sheet),
+.msc-working-line.is-chat .msc-line-answer.is-chat:has(> .msc-marked-sheet),
+.paper-solve-page .msc-line-answer:has(> .msc-marked-sheet) {
+  background: none;
+  border: 0;
+  padding: 0;
+  max-width: none;
+}
+/* 3 倍行距的横线纸：行间留给批改；右侧 30px 留白放行尾的勾叉与编号。 */
+.msc-marked-paper {
+  position: relative;
+  background-color: var(--notebook);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(3em - 1px), var(--notebook-line) calc(3em - 1px), var(--notebook-line) 3em);
+  background-position: 0 14px;
+  border: 1px solid var(--rule);
+  padding: 14px 30px 16px 18px;
+  font-size: var(--body-min);
+  line-height: 3;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msc-mark-nowrap { white-space: nowrap; }
+.msc-mark-anchor { display: inline-block; width: 0; height: 1.15em; vertical-align: -0.2em; }
+.msc-mark-math .katex-display { display: inline; margin: 0; }
+.msc-mark-math p { display: inline; margin: 0; }
+.msc-mark-target { border-radius: var(--radius); transition: background-color var(--dur) var(--ease); }
+.msc-mark-target.is-lit.is-zhu { background: color-mix(in oklab, var(--zhu) 14%, transparent); }
+.msc-mark-target.is-lit.is-pen { background: color-mix(in oklab, var(--pen) 14%, transparent); }
+
+.msc-mark-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.msc-mark-strokes path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.msc-mark-strokes.is-zhu path { stroke: var(--zhu); }
+.msc-mark-strokes.is-pen path { stroke: var(--pen); }
+.msc-mark-strokes path.is-drawing {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: msc-mark-draw calc(var(--dur-slow) * 1.2) var(--ease) forwards;
+}
+@keyframes msc-mark-draw { to { stroke-dashoffset: 0; } }
+
+.msc-mark-insert {
+  position: absolute;
+  font-family: var(--ui);
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.msc-mark-insert.is-zhu { color: var(--zhu); }
+.msc-mark-insert.is-pen { color: var(--pen); }
+
+.msc-mark-badge {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-own);
+  display: grid;
+  place-items: center;
+  font: 500 12px/1 var(--meas);
+  color: var(--vellum);
+  cursor: pointer;
+  transition: outline-color var(--dur) var(--ease);
+}
+.msc-mark-badge.is-zhu { background: var(--zhu); }
+.msc-mark-badge.is-pen { background: var(--pen); }
+.msc-mark-badge.is-lit.is-zhu { outline: 3px solid color-mix(in oklab, var(--zhu) 24%, transparent); }
+.msc-mark-badge.is-lit.is-pen { outline: 3px solid color-mix(in oklab, var(--pen) 24%, transparent); }
+.msc-mark-badge:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.is-appearing { animation: msc-mark-appear var(--dur-slow) var(--ease) var(--dur-slow) both; }
+@keyframes msc-mark-appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* 老师回复：每段前面一个编号圆点，对应纸上那一处。 */
+.msc-marked-reply { display: grid; gap: 8px; }
+.msc-marked-para.is-ref {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+  padding: 2px 6px 2px 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+.msc-marked-para.is-ref.is-main { font-weight: 500; }
+.msc-marked-para.is-lit.is-zhu { background: color-mix(in oklab, var(--zhu) 12%, transparent); }
+.msc-marked-para.is-lit.is-pen { background: color-mix(in oklab, var(--pen) 12%, transparent); }
+.msc-marked-para.is-ref:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.msc-mark-dot {
+  width: 17px;
+  height: 17px;
+  margin-top: 0.35em;
+  border-radius: var(--radius-own);
+  display: grid;
+  place-items: center;
+  font: 500 12px/1 var(--meas);
+  color: var(--vellum);
+}
+.msc-mark-dot.is-zhu { background: var(--zhu); }
+.msc-mark-dot.is-pen { background: var(--pen); }
+.msc-marked-para-text { min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-mark-strokes path.is-drawing { animation: none; stroke-dashoffset: 0; }
+  .is-appearing { animation: none; }
+  .msc-mark-target, .msc-marked-para.is-ref, .msc-mark-badge { transition: none; }
+}
+
+/* D1-4：点开一处批改。浮在页面上，纸面直角、墨色边线，不用阴影。 */
+.msc-mark-actions {
+  position: fixed;
+  z-index: var(--z-drawer);
+  width: min(300px, calc(100vw - 16px));
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--vellum);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--body-min);
+  line-height: 1.55;
+}
+.msc-mark-actions p { margin: 0; }
+.msc-mark-actions-tag { font: 500 calc(13.5px * var(--text-scale))/1.4 var(--meas); }
+.msc-mark-actions-tag.is-zhu { color: var(--zhu); }
+.msc-mark-actions-tag.is-pen { color: var(--pen); }
+.msc-mark-actions-tag.is-muted, .msc-mark-actions-effect { color: var(--ink-faint); }
+.msc-mark-actions-effect { font-size: calc(13.5px * var(--text-scale)); }
+.msc-mark-actions-note { color: var(--pen); }
+.msc-mark-actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.msc-mark-actions-form { display: grid; gap: 6px; }
+.msc-mark-actions-form label { display: grid; gap: 4px; }
+.msc-mark-actions-form label > span { color: var(--ink-faint); font-size: calc(13.5px * var(--text-scale)); }
+.msc-mark-actions-form input,
+.msc-mark-actions-form textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: 4px 2px;
+  resize: vertical;
+}
+.msc-mark-actions-form input:focus-visible,
+.msc-mark-actions-form textarea:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+/* 老师重看后：订正对了变蓝；撤回的那一处变淡。 */
+.msc-mark-dot.is-muted { background: var(--ink-faint); }
+.msc-marked-para.is-retracted .msc-marked-para-text { color: var(--ink-faint); }
+.msc-marked-para-state { display: inline-block; margin-inline-end: 6px; font: 500 calc(13.5px * var(--text-scale))/1.4 var(--meas); }
+.msc-marked-para-state.is-pen { color: var(--pen); }
+.msc-marked-para-state.is-muted { color: var(--ink-faint); }
+
+/* 学生的「订正第 N 处 / 不同意第 N 处」消息：一行带编号的说明。 */
+.msc-learner-action { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.msc-learner-action .msc-mark-dot { margin-top: 0; align-self: center; }
+.msc-learner-action-label { color: var(--ink-faint); font-size: calc(13.5px * var(--text-scale)); }
+.msc-learner-action-body { min-width: 0; }
+
+/* 批注标记：间距、按下态、空态。 */
+.msc-marked-paper { padding: 16px 32px 18px 20px; }
+.msc-marked-reply { gap: 10px; }
+.msc-marked-para.is-ref { column-gap: 10px; padding: 4px 8px 4px 0; }
+.msc-mark-actions { gap: 8px; padding: 14px 16px; }
+.msc-mark-actions-row { gap: 8px; margin-top: 6px; }
+.msc-mark-actions-form { gap: 8px; }
+.msc-learner-action { gap: 6px 10px; }
+.msc-mark-actions .msc-empty,
+.msc-marked-reply .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.msc-mark-badge:not(:disabled):active,
+.msc-marked-para.is-ref:active,
+.msc-mark-actions button:not(:disabled):active {
+  transform: scale(var(--press-scale-soft));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

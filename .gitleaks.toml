@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# Generic fixtures and verification examples only; high-confidence rules still run.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Generic example keys in verification notes and test fixtures"
+paths = ['''^docs/verification/''', '''^test/''']

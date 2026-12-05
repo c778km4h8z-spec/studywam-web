@@ -1,0 +1,18 @@
+/* 平铺转录：保留既有正文缩进；旧节点与脊线已从渲染和样式中移除。 */
+
+.msc-working-line .msc-line-list,
+.paper-solve-page .msc-working-line.is-solve .msc-line-list {
+  padding-left: 0;
+}
+
+.msc-working-line .msc-line-body,
+.paper-solve-page .msc-line-body,
+.msc-working-line.is-chat .msc-line-body,
+.msc-working-line.is-explain .msc-line-body {
+  padding-left: 0;
+}
+
+.msc-working-line .msc-line-collapsed-row {
+  padding-left: 0;
+  padding-right: 0;
+}

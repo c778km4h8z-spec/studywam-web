@@ -1,0 +1,295 @@
+.pwa-update-banner {
+  position: fixed;
+  z-index: var(--z-modal);
+  left: 50%;
+  bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 10px 10px 10px 14px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  font-family: var(--ui);
+}
+
+.pwa-update-banner__message {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.pwa-update-banner__action,
+.pwa-update-banner__close {
+  flex: 0 0 auto;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pwa-update-banner__action {
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pwa-update-banner__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+}
+
+.pwa-update-banner button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.pwa-install-prompt {
+  position: relative;
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+.pwa-install-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 10px 9px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.pwa-install-banner__icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--zhu);
+}
+
+.pwa-install-banner__message {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pwa-install-banner__action,
+.pwa-install-banner__close,
+.pwa-install-guide__close {
+  flex: 0 0 auto;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pwa-install-banner__action {
+  padding: 6px 9px;
+  border: 1px solid color-mix(in oklab, var(--action) 48%, transparent);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--zhu);
+  font-size: var(--meas-size);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pwa-install-banner__action:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.pwa-install-banner__close,
+.pwa-install-guide__close {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+.pwa-install-banner__close:focus-visible,
+.pwa-install-guide__close:focus-visible {
+  background: var(--vellum);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .pwa-install-banner__close:hover,
+  .pwa-install-guide__close:hover {
+    background: var(--vellum);
+    color: var(--ink);
+  }
+}
+
+/* V2：这里原本复制了一整套「墨玻璃」token（--ink / --accent / --glass / --shadow…）。
+   该容器已经带 data-theme，全局语义 token 会直接生效，所以只保留本组件专有的遮罩色。 */
+.pwa-install-guide-layer {
+  --pwa-install-backdrop: rgba(10, 9, 8, 0.64);
+  position: fixed;
+  z-index: var(--z-priority);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.pwa-install-guide-layer[data-theme="day"] {
+  --pwa-install-backdrop: rgba(20, 20, 19, 0.28);
+}
+
+.pwa-install-guide-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--pwa-install-backdrop);
+  cursor: pointer;
+}
+
+.pwa-install-guide {
+  position: relative;
+  z-index: 1;
+  width: min(420px, 100%);
+  max-height: min(70dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.pwa-install-guide__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pwa-install-guide__eyebrow {
+  margin: 0 0 3px;
+  color: var(--zhu);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pwa-install-guide h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.pwa-install-guide__steps {
+  display: grid;
+  gap: 9px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-install-guide__step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.pwa-install-guide__step-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--vellum);
+  color: var(--ink-soft);
+}
+
+.pwa-install-banner button:focus-visible,
+.pwa-install-guide button:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+:where(html)[data-root-shell~="msc-app"][data-root-theme="day"] body .pwa-update-banner {
+  border-color: rgba(20, 20, 19, 0.12);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:where(html)[data-root-shell~="msc-app"][data-root-theme="day"] body .pwa-update-banner__action {
+  background: var(--action);
+  color: var(--paper);
+}
+
+@media (min-width: 720px) {
+  .pwa-update-banner {
+    bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-update-banner {
+    transition: none;
+  }
+}
+
+/* PWA 安装提示：间距、按下态、空态。 */
+.pwa-install-prompt { margin-bottom: 16px; }
+.pwa-install-banner { gap: 12px; padding: 12px 12px 12px 14px; min-height: 52px; }
+.pwa-install-banner__message { line-height: 1.55; }
+.pwa-install-banner__action { padding: 8px 11px; min-height: 36px; }
+.pwa-install-banner__close,
+.pwa-install-guide__close { width: 32px; height: 32px; min-width: var(--tap); min-height: var(--tap); }
+.pwa-install-guide { padding: 18px; }
+.pwa-install-guide__header { gap: 14px; }
+.pwa-install-guide__steps { gap: 12px; margin-top: 16px; }
+.pwa-install-guide__step { gap: 12px; padding: 2px 0; line-height: 1.55; }
+.pwa-update-banner { gap: 12px; padding: 12px 12px 12px 16px; }
+.pwa-install-prompt .msc-empty,
+.pwa-install-guide .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.pwa-install-banner :is(.pwa-install-banner__action, .pwa-install-banner__close):not(:disabled):active,
+.pwa-install-guide :is(.pwa-install-guide__close, .pwa-install-guide-backdrop):not(:disabled):active,
+.pwa-update-banner :is(.pwa-update-banner__action, .pwa-update-banner__close):not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

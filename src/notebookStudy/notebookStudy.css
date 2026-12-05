@@ -1,0 +1,53 @@
+.msc-notebook-study-lead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.has-notebook-study .msc-notebook-tabs { flex-wrap: wrap; gap: 8px 18px; }
+.msc-notebook-study-upgrade { margin: 20px 0; padding: 20px 0; border-block: 1px solid var(--rule); }
+.msc-notebook-study-upgrade h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.msc-notebook-study-upgrade p { color: var(--ink-soft); max-width: 620px; line-height: 1.75; }
+.msc-notebook-study-modes { margin: 20px 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.msc-notebook-study-modes label { display: flex; align-items: flex-start; gap: 12px; min-height: 46px; padding: 10px; border: 1px solid var(--rule); border-radius: var(--radius-hand); color: var(--ink); cursor: pointer; }
+.msc-notebook-study-modes label.is-selected { border-color: var(--ink); }
+.msc-notebook-study-modes input { margin-top: 5px; accent-color: var(--ink); }
+.msc-notebook-study-modes strong, .msc-notebook-study-modes small { display: block; }
+.msc-notebook-study-modes small { color: var(--pencil-text); line-height: 1.75; }
+.msc-notebook-study-brief { resize: vertical; line-height: 1.75; }
+.msc-notebook-study-modal .msc-notebook-field { margin-bottom: 16px; }
+.msc-notebook-study-modal .msc-notebook-modal-actions { position: sticky; bottom: 0; background: var(--paper); }
+.msc-notebook-study-modal .msc-notebook-modal-actions .msc-btn { min-height: var(--btn-h-touch); }
+.msc-notebook-study-modal-layer { opacity: 1; animation: none; transition: opacity var(--dur-fast) var(--ease); }
+.msc-notebook-study-modal-layer[data-presence="exit"] { opacity: 0; }
+.msc-notebook-study-modal-layer[data-presence] > [role="dialog"] { animation: none; }
+@starting-style {
+  .msc-notebook-study-modal-layer[data-presence="enter"] { opacity: 0; }
+}
+.msc-notebook-study-chat-heading { display: grid; gap: 6px; min-width: 0; }
+.has-notebook-study-chat .msc-session-header { display: flex; align-items: flex-start; flex: 0 0 auto; }
+.msc-notebook-study-chat-heading .msc-label { margin: 0; overflow-wrap: anywhere; }
+.msc-notebook-study-chat-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.msc-notebook-study-chat-mode select { min-height: 46px; color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius-hand); font: inherit; padding: 6px 8px; }
+.msc-notebook-study-context { margin: 0; line-height: 1.75; }
+.msc-notebook-history-label { display: block; color: var(--pencil-text); font-size: .85rem; line-height: 1.75; }
+.msc-notebook-study-mode-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--btn-gap); flex: 0 0 auto; }
+.msc-notebook-practice-stem { resize: vertical; line-height: 1.75; }
+@media (max-width: 760px) {
+  .msc-notebook-page:has(.msc-notebook-conversations) .paper-book-header { gap: 12px; }
+  .msc-notebook-study-lead { align-items: flex-start; }
+  .msc-notebook-study-lead .msc-btn { width: 100%; }
+  .msc-notebook-study-chat-heading { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msc-notebook-study-modal-layer { transition: none; }
+}
+
+/* 笔记本学习对话：间距、按下态、空态。 */
+.msc-notebook-study-lead { gap: 16px; margin: 24px 0; }
+.msc-notebook-study-modes { gap: 12px; margin: 24px 0; }
+.msc-notebook-study-modes label { padding: 14px 12px; gap: 14px; min-height: 52px; }
+.msc-notebook-study-modes label:active { transform: scale(var(--press-scale-gentle)); transition: transform var(--dur-fast) var(--ease-out); }
+.msc-notebook-study-mode-actions { gap: 12px; }
+.msc-notebook-study-mode-actions .msc-btn:not(:disabled):active,
+.msc-notebook-study-modal .msc-btn:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.msc-notebook-page .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.has-notebook-study-chat .msc-chat-welcome-copy { gap: 12px; padding: 20px 8px; }

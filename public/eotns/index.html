@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EOTNS 光纤负荷论文</title>
+<style>
+/* VOICE everyday study page for one reader, calm and exact, like an annotated journal reprint
+   IDEA the paper itself, re-set as a journal article with a working margin: every module can be poked
+   PICTURE the model's pipeline as one optical fibre running through five stations, a pulse of light travelling it
+   COLOUR white ground, near-black ink, ultramarine for the proposed model and light, warm brown for warnings
+   TYPE Spectral / Noto Serif SC for titles, Inter / Noto Sans SC for text
+   LAYOUT title across the top, pipeline full width beneath, key results row; each section = text column + its toy */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e8f1);--mute:light-dark(#585b63,#a4a7ba);--line:light-dark(#dcdee5,#2b2e44);--acc:light-dark(#1d2bd8,#9aa3ff);--tint:light-dark(#eef0ff,#161a3b);--panel:light-dark(#f5f5f7,#151726);--warn:light-dark(#9a4a12,#f0a874);--warnbg:light-dark(#fff4ea,#2a1c12);--q:light-dark(#8a8d96,#5b5f78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans SC","PingFang SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,"Noto Serif SC","Songti SC",serif;font-weight:600;letter-spacing:-.01em;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:6px}
+h3{font-size:19px;margin:0 0 8px}
+.en{display:block;font-size:.56em;color:var(--mute);font-weight:500;margin-top:6px;font-family:Spectral,serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--acc)}
+.lead{font-size:17px;max-width:62ch;margin-top:14px}
+.small{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav.scroll a:hover{border-color:var(--acc);color:var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+/* pipeline */
+.pipe{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px;padding:22px 0 8px}
+.fibre{position:absolute;left:3%;right:3%;top:58px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--acc) 25%,transparent);overflow:hidden}
+.fibre i{position:absolute;top:0;left:-20%;width:18%;height:100%;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:pulse 3.2s linear infinite}
+@keyframes pulse{to{left:105%}}
+@media(prefers-reduced-motion:reduce){.fibre i{animation:none;left:40%}html{scroll-behavior:auto}}
+.st{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 14px 12px;transition:border-color .15s}
+.st:hover,.st:focus-visible{border-color:var(--acc);outline:none}
+.st b{display:block;font-family:Spectral,"Noto Serif SC",serif;font-size:18px}
+.st span{display:block;font-size:13px;color:var(--mute);line-height:1.45;margin-top:4px}
+.st em{position:absolute;top:-11px;left:12px;font-style:normal;font-size:12px;background:var(--acc);color:var(--bg);padding:1px 8px;border-radius:99px}
+.lora{grid-column:4;margin-top:-4px;border-style:dashed;padding:10px 14px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:22px}
+.key{background:var(--tint);border-radius:14px;padding:16px 18px}
+.key .big{font-family:Spectral,serif;font-size:clamp(30px,4vw,42px);line-height:1;white-space:nowrap}
+.key .big s{color:var(--mute);text-decoration-thickness:2px;font-size:.6em;margin-right:8px}
+@media(max-width:760px){.pipe{grid-template-columns:minmax(0,1fr);gap:12px}.fibre{left:22px;right:auto;top:0;bottom:0;width:4px;height:auto}.fibre i{left:0;top:-20%;width:100%;height:18%;animation-name:pulsev}.st{margin-left:38px}.lora{grid-column:1}}
+@keyframes pulsev{to{top:105%}}
+/* sections */
+section.band{border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:18px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+blockquote.orig{margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;font-family:Spectral,serif;font-size:16.5px;line-height:1.5;max-width:68ch}
+blockquote.orig cite{display:block;font-style:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);margin-top:4px}
+.toy{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.toy h3 small{font-family:Inter,"Noto Sans SC",sans-serif;font-size:13px;font-weight:400;color:var(--mute);margin-left:6px}
+.illus{display:inline-block;font-size:12.5px;color:var(--warn);background:var(--warnbg);padding:1px 8px;border-radius:6px;margin-bottom:8px}
+.eq{font-family:"Times New Roman",Spectral,serif;font-size:18px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.eq sub,.eq sup{font-size:.68em}
+.eqx{font-size:14px;color:var(--mute);margin-top:-4px}
+.ask{margin-top:22px;border:1.5px solid var(--acc);border-radius:16px;padding:16px 18px;background:var(--bg)}
+.ask h3{color:var(--acc)}
+.ask details{border-top:1px solid var(--line);padding:10px 0}
+.ask details:first-of-type{border-top:0}
+.ask summary{cursor:pointer;font-weight:600;min-height:28px}
+.ask summary span{display:block;font-weight:400;color:var(--mute);font-size:14.5px}
+.ask details p{margin:8px 0 0;font-size:15px}
+.warnbox{background:var(--warnbg);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+.warnbox b{color:var(--warn)}
+/* controls */
+label.ctl{display:block;font-size:14px;margin:12px 0 2px}
+label.ctl output{float:right;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button,.btn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.read{font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
+.read b{color:var(--acc)}
+.fig{position:relative;min-height:200px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,"Noto Sans SC",sans-serif;fill:var(--mute)}
+/* bars */
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 10px;align-items:center;margin-top:10px;font-size:14px}
+.bars .l{white-space:nowrap}
+.bars .tr{height:20px;background:color-mix(in srgb,var(--q) 14%,transparent);border-radius:5px;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--q);border-radius:5px;transition:width .35s}
+.bars .hi i{background:var(--acc)}
+.bars .mid i{background:color-mix(in srgb,var(--acc) 45%,var(--q))}
+.bars .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+@media(max-width:480px){.bars{grid-template-columns:minmax(0,1fr) max-content}.bars .l{grid-column:1/-1;white-space:normal;margin-bottom:-4px}.bars .tr{grid-column:1}}
+/* heat */
+.heat{display:grid;gap:3px;margin-top:10px;max-width:380px}
+.heat div{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--q) 10%,transparent)}
+.heat .x{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--q) 18%,transparent) 0 3px,transparent 3px 6px)}
+.heat .c{outline:2px solid var(--warn);outline-offset:-2px}
+.hax{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:4px}
+.hour{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hour i{display:block;height:28px;border-radius:4px;background:var(--acc);transition:width .3s}
+.hour .rest{background:color-mix(in srgb,var(--q) 30%,transparent)}
+.patches{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}
+.patches i{display:block;height:14px;background:var(--acc);border-radius:2px;opacity:.85}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px;color:#fff}
+.split div{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:12px}
+.facts div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.facts b{display:block;font-family:Spectral,serif;font-size:22px;white-space:nowrap}
+.scrollx{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.me td{color:var(--acc);font-weight:600}
+td.w{white-space:normal;text-align:left}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+ul.tight{margin:0 0 12px;padding-left:20px;max-width:68ch}
+ul.tight li{margin:4px 0}
+.check li{margin:8px 0}
+footer{padding:28px max(5vw,16px) 48px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:18px">
+<div class="wrap">
+<h1>光传感驱动的负荷预测大模型<span class="en">An Optical Sensing Data-Driven Large Model Framework for Power System Load Forecasting</span></h1>
+<p class="lead">一句话：让变电站设备上的光纤传感器（测温度和振动）帮忙预测用电负荷。先把光信号压缩成小特征，再让负荷“去问”光信号哪一刻和自己有关，最后交给预训练的时序大模型，换个变电站只用 LoRA 微调一小块。点下面任一站跳到那一节。</p>
+
+<div class="pipe" aria-label="模型流程">
+<div class="fibre" aria-hidden="true"><i></i></div>
+<a class="st" href="#data"><em>输入</em><b>Inputs</b><span>光纤温度 · 振动 · 历史负荷 · 天气 · 日历</span></a>
+<a class="st" href="#rep"><em>§3.2</em><b>光学编码</b><span>温度/振动双分支，压成低秩向量 (r = 64)</span></a>
+<a class="st" href="#align"><em>§3.3</em><b>跨模态对齐</b><span>负荷当 Query 去问光纤；时间掩码 + 门控</span></a>
+<a class="st" href="#backbone"><em>§3.4</em><b>TSFM 骨干</b><span>预训练时序大模型，切 patch 学周期</span></a>
+<a class="st" href="#backbone"><em>输出</em><b>多时域解码</b><span>1 h 头（4 步）· 24 h 头（96 步）</span></a>
+<a class="st lora" href="#lora"><b>LoRA 适配 (rank 8)</b><span>换变电站/季节：只训小分支 + 预测头</span></a>
+</div>
+
+<div class="keys">
+<div class="key"><div class="small">1 小时 MAE（只用负荷的 TSFM → 本文）</div><div class="big"><s>1.31</s>1.12 MW</div><div class="small">误差降低 14.50%</div></div>
+<div class="key"><div class="small">24 小时 MAE（只用负荷的 TSFM → 本文）</div><div class="big"><s>2.35</s>2.01 MW</div><div class="small">误差降低 14.47%</div></div>
+<div class="key"><div class="small">直接拼接光特征只到</div><div class="big">2.24 MW</div><div class="small">换成注意力对齐才到 2.01：融合方式比“多加数据”更关键</div></div>
+</div>
+<p class="note">怎么用：边拖边看，哪里不懂就回 Claude Duet 问我。英文引文摘自论文原文；标着“示意”的数字是我编的教学例子，其余数字都来自论文。</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#gap">问题与缺口</a><a href="#data">传感器与数据</a><a href="#rep">低秩表示</a><a href="#align">跨模态对齐</a><a href="#backbone">骨干与多时域</a><a href="#lora">LoRA 与损失</a><a href="#results">主结果</a><a href="#ablation">消融</a><a href="#transfer">迁移与鲁棒</a><a href="#limits">局限与要核对</a><a href="#bme">连到 BME</a>
+</nav>
+
+<!-- 1 GAP -->
+<section class="band" id="gap"><div class="wrap">
+<h2>1 · 要解决什么问题<span class="en">Problem and research gap</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“Existing load forecasting methods mostly rely on power measurement data and underutilize the equipment operating condition and environmental disturbance information captured by optical sensing; moreover, traditional models face bottlenecks in generalization across regions and scenarios.”<cite>Abstract</cite></blockquote>
+<p>现在的负荷预测（load forecasting，预测未来要用多少电）大多只看电表数据。变电站里的光纤传感器其实一直在看设备的“体温”和“心跳”（温度、振动），这些信息没被用上。另外，模型换个地区、换个季节就不准了（generalization，泛化差）。</p>
+<blockquote class="orig">“There is still no unified method to compress cross frequency optical characteristics, cross mode dynamic alignment, and cross-station transfer.”<cite>§1 Introduction</cite></blockquote>
+<p>论文把缺口归成三个“跨”，每个对应一个模块：</p>
+<ul class="tight">
+<li><b>跨频率压缩</b> cross-frequency compression → 双分支编码 + 低秩瓶颈（§3.2）</li>
+<li><b>跨模态动态对齐</b> cross-modal dynamic alignment → 时间约束交叉注意力 + 门控（§3.3）</li>
+<li><b>跨站迁移</b> cross-station transfer → 预训练 TSFM + LoRA（§3.4–3.5）</li>
+</ul>
+</div>
+<div class="toy">
+<h3>前人做到哪、缺什么<small>来自 §1 引用 [1]–[5]</small></h3>
+<div class="scrollx"><table class="stack">
+<thead><tr><th>工作</th><th style="text-align:left">做到了</th><th style="text-align:left">没解决</th></tr></thead>
+<tbody>
+<tr><td data-l="工作">Ferreira [1]</td><td class="w" data-l="做到了">变电站用 Temporal Fusion Transformer 做多时域预测，注意力有效</td><td class="w" data-l="没解决">没用光传感</td></tr>
+<tr><td data-l="工作">Ahmad [2]</td><td class="w" data-l="做到了">TFTformer：特征嵌入 + 时间卷积</td><td class="w" data-l="没解决">光信号和负荷之间的异构关联</td></tr>
+<tr><td data-l="工作">Rodet [3]</td><td class="w" data-l="做到了">分布式光纤测桥梁振动，证明能连续监测</td><td class="w" data-l="没解决">不做负荷预测</td></tr>
+<tr><td data-l="工作">Park [4]</td><td class="w" data-l="做到了">Chronos + 低秩适配做建筑能耗，少样本微调省算力</td><td class="w" data-l="没解决">没有光传感这种多源输入</td></tr>
+<tr><td data-l="工作">Beichter [5]</td><td class="w" data-l="做到了">参数高效微调用于馈线优化</td><td class="w" data-l="没解决">多源状态和负荷响应的时间错位</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why use optical sensing data for load forecasting at all?<span>为什么负荷预测要用光传感数据？</span></summary><p>电表只告诉你“过去用了多少电”。光纤看到的是设备本身：负载重了变压器会升温、振动变化；设备异常也先在这里露头。它是电表之外的第二只眼睛。论文证据：只加温度，24 h MAE 就从 2.35 降到 2.19 MW（§4.3）。</p></details>
+<details><summary>What gap does your paper fill?<span>这篇填了什么空白？</span></summary><p>按论文自己的说法答三个“跨”：跨频率压缩、跨模态动态对齐、跨站迁移，前人没有一个统一框架同时处理这三件事。</p></details>
+<details><summary>What was your role in this paper?<span>你在里面做了什么？</span></summary><p>页面不替你回答这一题。你是第二作者，面试官几乎一定会问，按你真实做过的部分准备一段 30 秒的英文回答，再准备一个“具体例子”。</p></details>
+</div>
+</div></section>
+
+<!-- 2 DATA -->
+<section class="band" id="data"><div class="wrap">
+<h2>2 · 传感器测什么、数据长什么样<span class="en">Optical features and the dataset</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“The interval mean and the rate of variation are extracted from the optical fiber temperature signal, the root mean square amplitude and band pass energy from the high frequency vibration signal, and the space position and time index of each measuring point are preserved.”<cite>§2</cite></blockquote>
+<p>每 15 分钟一格，从光纤信号里提四个数：</p>
+<ul class="tight">
+<li><b>温度区间均值</b> interval mean：这 15 分钟平均多热。</li>
+<li><b>温度变化率</b> rate of variation：升温快不快。</li>
+<li><b>振动 RMS 幅值</b> root mean square amplitude：整体振得多猛。</li>
+<li><b>振动带通能量</b> band-pass energy：某个频段里有多少能量（看“哪种”振动）。</li>
+</ul>
+<p>每个测点的空间位置和时间索引也保留下来。缺失值打标记、处理离群点，归一化只用训练集的统计量（避免偷看测试集）。</p>
+<div class="eq">L̂<sub>t+1:t+H</sub> = f ( L<sub>t−T+1:t</sub> , O<sub>t−T+1:t</sub> , C<sub>t−T+1:t</sub> )</div>
+<p class="eqx">公式 (1)：用过去 T 步的负荷 L、光特征 O、环境变量 C（气温、风速、日历），预测未来 H 步的负荷 L̂。f 就是整个模型。</p>
+</div>
+<div class="toy">
+<h3>RMS 和带通能量有什么不同<small>拖一拖</small></h3>
+<span class="illus">示意：信号是我编的，不是论文数据</span>
+<label class="ctl" for="vload">设备负载 <output id="vloadO"></output></label>
+<input type="range" id="vload" min="0.2" max="1" step="0.05" value="0.6">
+<div class="seg"><button type="button" id="vshock" aria-pressed="false">加一次冲击（短暂高频振动）</button></div>
+<div class="fig" style="min-height:180px"><svg id="vib" role="img" aria-label="振动波形"></svg></div>
+<div class="read" id="vibR"></div>
+<p class="note">变压器铁芯在 50 Hz 电网下主要以 100 Hz 振动（一般物理知识，非论文内容）。拉负载：两个数一起涨。加冲击：RMS 跳得多，100 Hz 带通能量几乎不动。所以论文两个都要。</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="toy">
+<h3>数据集一览<small>§4.1</small></h3>
+<div class="facts">
+<div><b>4 个</b>变电站，同一区域电网</div>
+<div><b>2024.1–2025.12</b>两年</div>
+<div><b>15 分钟</b>一个负荷点</div>
+<div><b>280,704</b>条时序观测</div>
+</div>
+<p class="read">核对：4 站 × 731 天 × 96 点/天 = <b>280,704</b>，正好对上（2024 是闰年，两年共 731 天）。</p>
+<div class="split" aria-label="数据划分">
+<div style="width:62.4%;background:#1d2bd8">训练 62.4%</div><div style="width:12.4%;background:#6b74e6">验证</div><div style="width:25.2%;background:#585b63">测试 25.2%</div>
+</div>
+<p class="note">按时间顺序切分。我按天数推算：训练约 2024.1–2025.3，验证约 2025.4–6，测试约 2025.7–12（456/91/184 天，论文没写具体日期，是推算）。</p>
+</div>
+<div class="toy">
+<h3>“步”换成时间<small>1 步 = 15 分钟</small></h3>
+<label class="ctl" for="stp">步数 <output id="stpO"></output></label>
+<input type="range" id="stp" min="1" max="672" step="1" value="96">
+<div class="seg" id="stpSeg"><button type="button" data-v="4">4 步：超短期</button><button type="button" data-v="96">96 步：短期</button><button type="button" data-v="672">672 步：历史窗口</button></div>
+<div class="hour" id="stpBar" style="gap:0;flex-wrap:nowrap"></div>
+<p class="note">论文设定：历史输入 672 步，预测未来 4 步（1 h，ultra-short-term）和 96 步（24 h，short-term）。其余超参：AdamW，batch 32，最多 80 epoch，瓶颈维度 64，LoRA rank 8，都由验证集误差选出。</p>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why is the history window 672 steps?<span>为什么历史窗口是 672 步？</span></summary><p>672 × 15 min = 7 天，正好一周，能看到工作日和周末的周期。论文原话是“由采样间隔和典型负荷周期决定”（determined by sampling intervals and typical load periods）。“一周”是我换算的解释。</p></details>
+<details><summary>Why compute normalization only on the training set?<span>为什么归一化只用训练集？</span></summary><p>如果用全部数据的均值和方差，测试集的信息就“漏”进训练了（data leakage），结果会虚高。按时间顺序切分也是同一个道理：不能用未来预测过去。</p></details>
+<details><summary>What is an FBG sensor?<span>FBG 是什么？</span></summary><p>Fiber Bragg Grating（光纤布拉格光栅）：在光纤里刻一段周期结构，它只反射某个特定波长；温度或应变一变，这个波长就漂移，测漂移量就知道温度/应变。论文结论里提到 FBG，正文写的是“光纤温度信号”和“设备振动信号”。原理部分是通用知识，不是论文内容。</p></details>
+</div>
+</div></section>
+
+<!-- 3 REP -->
+<section class="band" id="rep"><div class="wrap">
+<h2>3 · 把光信号压成一个小向量<span class="en">Unified low-rank representation (§3.2)</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“A dual-branch temporal encoder for temperature and vibration is proposed. Firstly, a large receptive field is used to extract temperature trends, and second, a short-window multi-scale convolution is employed to capture the response in vibration.”<cite>§3.2</cite></blockquote>
+<p>温度变得慢（低频、连续），振动变得快（瞬态冲击、周期波动）。用同一种编码会丢信息，所以分两条支路：温度用“大视野”（large receptive field）看趋势，振动用“短窗口、多尺度卷积”抓瞬间反应。</p>
+<blockquote class="orig">“A bottleneck projection is employed to construct a unified low-rank representation.”<cite>§3.2</cite></blockquote>
+<div class="eq">z<sub>t</sub><sup>O</sup> = LN ( W<sub>u</sub> σ ( W<sub>d</sub> [ e<sub>t</sub><sup>T</sup> ; e<sub>t</sub><sup>V</sup> ] + b ) )</div>
+<p class="eqx">公式 (2)：把温度特征 e<sup>T</sup> 和振动特征 e<sup>V</sup> 拼起来（D 维），先用 W<sub>d</sub> 压到 r 维（瓶颈），过激活函数 σ，再用 W<sub>u</sub> 展开到 d 维（和骨干的嵌入维度一致），最后层归一化 LN。要求 r &lt; min(D, d)。</p>
+<p>像沙漏：中间那一圈细，逼模型只留下“和负荷有关”的状态信息。论文里 r = 64。</p>
+</div>
+<div class="toy">
+<h3>沙漏瓶颈省多少参数</h3>
+<span class="illus">示意：论文只给了 r = 64，没给 D 和 d；这里 d 固定 512</span>
+<label class="ctl" for="bD">拼接后维度 D <output id="bDO"></output></label>
+<input type="range" id="bD" min="64" max="1024" step="32" value="256">
+<label class="ctl" for="br">瓶颈维度 r <output id="brO"></output></label>
+<input type="range" id="br" min="8" max="256" step="8" value="64">
+<div id="hourglass" style="margin-top:12px"></div>
+<div class="read" id="bR"></div>
+<div class="warnbox"><b>消融证据：</b>去掉低秩瓶颈，24 h MAE 2.01 → 2.13 MW，1 h 1.12 → 1.19 MW（表 2）。</div>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why compress the optical features instead of feeding them in directly?<span>为什么要压缩，不直接喂？</span></summary><p>三个理由，都在论文里：高维特征有冗余；要和骨干的输入维度对齐；控制计算量。而且压缩由预测损失约束，留下的是“和负荷相关的状态信息”。消融：去掉瓶颈 24 h 误差升到 2.13。</p></details>
+<details><summary>Why two branches for temperature and vibration?<span>为什么温度和振动分两路？</span></summary><p>时间尺度不同：温度是低频连续变化，振动有瞬态和周期成分。统一编码会丢掉关键动态信息。卷积核大小按信号特征周期和采样间隔选。</p></details>
+<details><summary>How was r = 64 chosen?<span>r = 64 怎么定的？</span></summary><p>论文说瓶颈维度按“特征保留需求和计算成本”权衡，具体超参由验证集误差确定。</p></details>
+</div>
+</div></section>
+
+<!-- 4 ALIGN -->
+<section class="band" id="align"><div class="wrap">
+<h2>4 · 负荷去“问”光纤：哪一刻和我有关<span class="en">Time-constrained cross-attention and gated fusion (§3.3)</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“There is a dynamic lag between the changes in device state and load response; direct concatenation struggles to capture cross-modal dependencies.”<cite>§3.3</cite></blockquote>
+<p>设备状态变了，负荷不会同一秒跟着变，中间有滞后（lag），而且滞后长短会变。直接拼接（concatenation）只能把“同一时刻”的两条数据并排放，滞后关系得模型自己去猜。</p>
+<blockquote class="orig">“[It] treats historical load embeddings as queries and optical states as keys and values.”<cite>§3.3</cite></blockquote>
+<div class="eq">A = softmax ( Q<sub>L</sub> K<sub>O</sub><sup>⊤</sup> / √d<sub>a</sub> + M ) ,&nbsp;&nbsp; C<sub>O</sub> = A V<sub>O</sub></div>
+<p class="eqx">公式 (3)：负荷是 Query（提问者），光特征是 Key/Value（被查的资料）。A 是关联权重，M 是时间掩码：只允许看当前和过去、并且在一个有限窗口内；窗口长度由采样间隔和“状态响应滞后”的范围决定。</p>
+<div class="eq">g<sub>t</sub> = σ ( W<sub>g</sub> [ h<sub>t</sub><sup>L</sup> ; c<sub>t</sub><sup>O</sup> ] + b<sub>g</sub> ) ,&nbsp;&nbsp; u<sub>t</sub> = LN ( h<sub>t</sub><sup>L</sup> + g<sub>t</sub> ⊙ c<sub>t</sub><sup>O</sup> )</div>
+<p class="eqx">公式 (4)：门控 g（0 到 1）决定这一刻光信息“加多少”。负荷主信息 h 一直保留，光信息 c 只是按比例补进去。⊙ 是逐元素相乘。</p>
+</div>
+<div class="toy">
+<h3>注意力热图<small>行 = 负荷时刻（Query），列 = 光纤时刻（Key）</small></h3>
+<span class="illus">示意：滞后和权重是教学用的，不是论文数据</span>
+<div class="seg" id="amode"><button type="button" data-v="attn" aria-pressed="true">时间约束交叉注意力</button><button type="button" data-v="cat">直接拼接</button></div>
+<label class="ctl" for="lag">真实滞后（设备变化 → 负荷反应） <output id="lagO"></output></label>
+<input type="range" id="lag" min="0" max="5" step="1" value="2">
+<label class="ctl" for="win">掩码窗口 M 允许往回看 <output id="winO"></output></label>
+<input type="range" id="win" min="1" max="6" step="1" value="3">
+<div class="heat" id="heat"></div>
+<div class="hax"><span>← 更早的光纤时刻</span><span>斜纹 = 被掩码挡住</span><span>现在 →</span></div>
+<div class="read" id="heatR"></div>
+<label class="ctl" for="gate">门控 g（光信息补多少） <output id="gateO"></output></label>
+<input type="range" id="gate" min="0" max="1" step="0.05" value="0.6">
+<div class="bars" id="gateBars"></div>
+</div>
+</div>
+<div class="warnbox"><b>消融证据：</b>把交叉注意力换成直接拼接，24 h MAE 2.01 → 2.24 MW（升得最多的一项）；去掉门控 → 2.11 MW（表 2）。</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why is cross-attention better than simple concatenation?<span>为什么注意力比拼接好？</span></summary><p>拼接只把同一时刻对齐，设备状态和负荷之间有会变化的滞后，拼接抓不到；注意力按需给不同历史时刻分配权重。证据：TSFM 只用负荷 2.35，加光特征直接拼接只到 2.24，换成对齐机制到 2.01。也就是说，同样的数据，融合方式又多降了 0.23 MW，比“加数据”本身的 0.11 还大。</p></details>
+<details><summary>What does the mask M do?<span>掩码 M 有什么用？</span></summary><p>两件事：不许看未来（否则就是作弊）；把关联范围限制在“合理滞后”的窗口里，减少乱关联。上面玩一下：窗口比真实滞后短时，原因落在窗口外，模型就看不到。</p></details>
+<details><summary>Why is load the query and not the optical signal?<span>为什么让负荷当 Query？</span></summary><p>要预测的是负荷，以负荷为主体去“取”相关的光信息，比反过来更直接。门控再保证负荷主信息不被光信号冲掉（u = h + g⊙c）。</p></details>
+</div>
+</div></section>
+
+<!-- 5 BACKBONE -->
+<section class="band" id="backbone"><div class="wrap">
+<h2>5 · 预训练时序大模型 + 多个预测头<span class="en">Pretrained TSFM backbone and multi-horizon decoders (§3.4)</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“The Time-Series Foundation Model (TSFM), which is pretrained, is used as the prediction backbone.”<cite>§3.4</cite></blockquote>
+<p>TSFM 是在大量时间序列上预训练过的模型，可以类比 GPT 之于文字：它已经会“看周期、看长期依赖”。融合后的序列 U 被切成固定长度的片段（patch，像把句子切成词），线性投影到骨干的维度，加位置编码，送进去。</p>
+<div class="eq">H = F<sub>θ</sub> ( Patch<sub>p</sub>( U<sub>t−T+1:t</sub> ) W<sub>p</sub> + P ) ,&nbsp;&nbsp; L̂<sub>t+1:t+H<sub>j</sub></sub> = D<sub>j</sub>( H )</div>
+<p class="eqx">公式 (5)：F<sub>θ</sub> 是预训练骨干，H 是隐藏表示，D<sub>j</sub> 是第 j 个时域（1 h 或 24 h）的独立解码头。</p>
+<blockquote class="orig">“Each prediction head shares the backbone features and independently maps the target time domain, thereby preventing the accumulation of recursive prediction errors.”<cite>§3.4</cite></blockquote>
+<p>不用“先预测下一步、再拿预测值去预测下下步”的递归方式（错误会越滚越大），而是 1 h 头和 24 h 头同时从同一个 H 直接出结果。两个任务一起训（multi-temporal joint training）。</p>
+</div>
+<div class="toy">
+<h3>672 步切成多少个 patch</h3>
+<span class="illus">示意：论文没给 patch 长度 p，只说按采样间隔和典型波动周期定</span>
+<label class="ctl" for="patch">patch 长度 p <output id="patchO"></output></label>
+<input type="range" id="patch" min="0" max="6" step="1" value="3">
+<div class="patches" id="patches"></div>
+<div class="read" id="patchR"></div>
+<h3 style="margin-top:18px">递归 vs 多头</h3>
+<div class="small">递归：1 步 → 用预测值再算 2 步 → … → 96 步，每一步的误差带到下一步。</div>
+<div class="small" style="margin-top:6px">本文：骨干出 H → 1 h 头直接给 4 步，24 h 头直接给 96 步，互不依赖。</div>
+<div class="warnbox"><b>消融证据：</b>去掉多时域联合训练，24 h MAE 2.01 → 2.10 MW，1 h 1.12 → 1.16 MW（表 2）。</div>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Which TSFM did you use?<span>用的是哪个时序大模型？</span></summary><p><b>论文正文没写具体是哪个</b>（参考文献里出现过 Chronos、Tiny Time Mixers 等）。面试前要从团队那里确认，被问到能答出名字和它大致怎么预训练的。</p></details>
+<details><summary>Why patching?<span>为什么切 patch？</span></summary><p>672 步太长，切成片段能缩短序列、让注意力看“局部形状”而不是单个点，这是 PatchTST 一类模型的思路。表 1 里 PatchTST（2.52）也比 Informer（2.72）好，论文说明“分段建模有一定优势”。</p></details>
+<details><summary>Why separate decoder heads?<span>为什么每个时域单独一个头？</span></summary><p>避免递归预测的误差累积；共享骨干特征、各自映射目标时域。论文还提到这样能保证只用预测时刻已有的历史观测。</p></details>
+</div>
+</div></section>
+
+<!-- 6 LORA -->
+<section class="band" id="lora"><div class="wrap">
+<h2>6 · 换个变电站只改一小块：LoRA，以及损失函数<span class="en">Lightweight scenario adaptation and joint optimization (§3.5)</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“Full-parameter fine-tuning can easily compromise the general temporal representation of a pretrained model.”<cite>§3.5</cite></blockquote>
+<p>每个变电站负荷结构、设备配置、季节扰动都不同。全量微调（改所有参数）容易把预训练学到的通用能力弄坏，数据少时还容易过拟合。LoRA 的做法：原权重 W<sub>0</sub> 冻住不动，旁边加一个很小的低秩分支 BA，只训练它。</p>
+<div class="eq">W = W<sub>0</sub> + (α / r) · B A ,&nbsp;&nbsp; A ∈ ℝ<sup>r×d<sub>in</sub></sup>,&nbsp; B ∈ ℝ<sup>d<sub>out</sub>×r</sup></div>
+<p class="eqx">公式 (6)：r 是适配秩（论文 r = 8），α 控制更新幅度。源场景训练表示、对齐和解码参数；目标场景只更新 LoRA 分支和预测头。</p>
+<p class="note">PDF 这一段文字排版乱了，原文大意是 LoRA 分支加在注意力层的 query / value 投影上、原权重冻结；公式符号以论文原件为准。</p>
+<div class="eq" style="font-size:16px">𝓛 = Σ<sub>j=1</sub><sup>J</sup> λ<sub>j</sub> / (N H<sub>j</sub>) Σ<sub>i</sub> Σ<sub>h</sub> ρ<sub>δ</sub>( L<sub>i,h</sub> − L̂<sub>i,j,h</sub> ) + η Σ<sub>ℓ</sub> ( ‖A<sub>ℓ</sub>‖<sub>F</sub><sup>2</sup> + ‖B<sub>ℓ</sub>‖<sub>F</sub><sup>2</sup> )</div>
+<p class="eqx">公式 (7)：J 个预测任务各有权重 λ<sub>j</sub>，误差用阈值 δ 控制的 Huber 损失 ρ<sub>δ</sub>；最后一项正则化 LoRA 矩阵，防止参数漂移。权重和正则系数由验证集定。</p>
+</div>
+<div>
+<div class="toy">
+<h3>LoRA 只训多少参数<small>一个 d×d 的注意力投影</small></h3>
+<span class="illus">示意：论文只给了 r = 8，d 是假设值</span>
+<label class="ctl" for="ld">投影维度 d <output id="ldO"></output></label>
+<input type="range" id="ld" min="256" max="4096" step="256" value="1024">
+<label class="ctl" for="lr">LoRA 秩 r <output id="lrO"></output></label>
+<input type="range" id="lr" min="1" max="64" step="1" value="8">
+<div class="bars" id="loraBars"></div>
+<div class="read" id="loraR"></div>
+</div>
+<div class="toy" style="margin-top:14px">
+<h3>Huber 损失为什么抗离群点</h3>
+<label class="ctl" for="delta">阈值 δ <output id="deltaO"></output></label>
+<input type="range" id="delta" min="0.5" max="3" step="0.25" value="1">
+<div class="fig" style="min-height:190px"><svg id="hub" role="img" aria-label="Huber 与平方损失曲线"></svg></div>
+<div class="read" id="hubR"></div>
+</div>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why LoRA instead of full fine-tuning?<span>为什么用 LoRA 不用全量微调？</span></summary><p>目标站只有 10% 的样本，全量微调容易破坏预训练表示、过拟合；LoRA 参数少、成本低。论文迁移实验里 LoRA 比全量微调更好（24 h：2.45 vs 2.62 MW，见第 9 节）。</p></details>
+<details><summary>Why Huber loss rather than MSE?<span>为什么用 Huber 不用 MSE？</span></summary><p>负荷里有离群扰动。误差小时 Huber 像平方损失（精细），误差大时变成线性（不被个别大误差带偏）。论文的说法是兼顾不同预测跨度的误差尺度和离群负荷扰动。</p></details>
+<details><summary>Explain LoRA to a non-expert.<span>用大白话讲 LoRA。</span></summary><p>一本写好的百科全书不改原文，只在旁边贴几张便利贴来适应新地方。原书 = 冻结的预训练权重，便利贴 = 低秩矩阵 B 和 A。</p></details>
+</div>
+</div></section>
+
+<!-- 7 RESULTS -->
+<section class="band" id="results"><div class="wrap">
+<h2>7 · 主结果：比所有基线都准<span class="en">Comparison with baselines (Table 1)</span></h2>
+<div class="grid2">
+<div class="toy">
+<div class="seg" id="rMet"><button type="button" data-v="0" aria-pressed="true">MAE</button><button type="button" data-v="1">RMSE</button><button type="button" data-v="2">MAPE</button></div>
+<div class="seg" id="rHz"><button type="button" data-v="0">1 小时</button><button type="button" data-v="1" aria-pressed="true">24 小时</button></div>
+<div class="bars" id="rBars"></div>
+<p class="note">越短越好。蓝色 = 本文模型，浅蓝 = TSFM 加光特征直接拼接。数值为多次随机种子的均值。</p>
+</div>
+<div>
+<blockquote class="orig">“The full model achieved MAEs of 1.12 MW and 2.01 MW for the 1-hour and 24-hour tasks, respectively — which is 14.50% and 14.47% lower than the load-only TSFM.”<cite>§4.2</cite></blockquote>
+<ul class="tight">
+<li>预测越远误差越大，循环网络（LSTM、GRU）误差累积更明显。</li>
+<li>PatchTST 2.52 &lt; Informer 2.72：分段建模有优势。</li>
+<li>TSFM 只用负荷 2.35 → 加光特征直接拼接 2.24 → 本文 2.01。</li>
+</ul>
+<blockquote class="orig">“The RSD was kept within a low range in the five independent experiments … however, it was necessary to confirm the validity of the results by paired statistical tests.”<cite>§4.2</cite></blockquote>
+<p>五次独立实验波动很小（标准差约 0.05），但论文自己承认：还需要配对统计检验才能确认显著性。</p>
+</div>
+</div>
+<div class="toy" style="margin-top:18px"><h3>表 1 全部数字<small>均值 ± 标准差，MAE / RMSE 单位 MW，MAPE 单位 %</small></h3><div class="scrollx"><table id="t1"></table></div></div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>How do you know the improvement isn't just noise?<span>怎么知道提升不是随机波动？</span></summary><p>诚实答：标准差约 0.05 MW，而提升是 0.34 MW，差距远大于波动；但论文没做配对统计检验，自己也写了需要补。主动说出这一点比被追问更好。</p></details>
+<details><summary>Why compare with the load-only TSFM?<span>为什么拿只用负荷的 TSFM 比？</span></summary><p>骨干一样，只差有没有光信息、怎么融合，这样提升能归到光传感和对齐机制上，是公平的对照。</p></details>
+<details><summary>MAE vs RMSE vs MAPE?<span>三个指标有什么区别？</span></summary><p>MAE 平均绝对误差（MW）；RMSE 先平方再开根，对大误差更敏感；MAPE 是百分比误差，方便跨规模比较。</p></details>
+</div>
+</div></section>
+
+<!-- 8 ABLATION -->
+<section class="band" id="ablation"><div class="wrap">
+<h2>8 · 消融：每个零件都有用<span class="en">Feature configurations (Fig. 2) and ablation (Table 2)</span></h2>
+<div class="seg" id="aHz"><button type="button" data-v="0">1 小时</button><button type="button" data-v="1" aria-pressed="true">24 小时</button></div>
+<div class="grid2" style="margin-top:6px">
+<div class="toy">
+<h3>加哪种光信号<small>图 2(b)，MAE（MW）</small></h3>
+<div class="bars" id="fBars"></div>
+<p class="note">温度比振动帮助大（2.19 vs 2.27），两个一起最好。论文解释：温度补充较长时间的负荷变化，振动提供设备瞬态信息。</p>
+</div>
+<div class="toy">
+<h3>拿掉一个零件，误差升多少<small>表 2，MAE 增量（MW）</small></h3>
+<div class="bars" id="mBars"></div>
+<p class="note">按影响从大到小排。完整模型 = 1.12 / 2.01 MW。</p>
+</div>
+</div>
+<blockquote class="orig" style="margin-top:18px">“The elimination of gated fusion and multi-temporal joint training also resulted in a higher error rate, suggesting that different components are complementary to each other.”<cite>§4.3</cite></blockquote>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Which component matters most?<span>哪个模块最关键？</span></summary><p>除了“完全不用光信息”（+0.34），影响最大的是交叉注意力对齐（换成拼接 +0.23），其次低秩瓶颈（+0.12）、门控（+0.10）、联合训练（+0.09），24 h 数据。</p></details>
+<details><summary>Why does temperature help more than vibration?<span>为什么温度比振动帮助大？</span></summary><p>论文说温度补充较长时间尺度的负荷变化，振动给的是瞬态信息。24 h 任务看的是长时间变化，所以温度更有用；两者互补所以合起来最好。</p></details>
+</div>
+</div></section>
+
+<!-- 9 TRANSFER -->
+<section class="band" id="transfer"><div class="wrap">
+<h2>9 · 换站、换季、出异常时还准吗<span class="en">Cross-scene transfer and robustness (§4.4, Fig. 3)</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“In the target scenario, 10% of the pre-labeled samples were used for adaptation, and the rest were tested in time sequence.”<cite>§4.4</cite></blockquote>
+<p>两种迁移：留一站（leave-one-substation，用其他站训练，在没见过的那一站测试）和跨季节。目标场景只给 10% 带标签数据来适配，比较三种做法：不适配、全量微调、LoRA。</p>
+<div class="toy">
+<div class="seg" id="tTask"><button type="button" data-v="0" aria-pressed="true">跨变电站</button><button type="button" data-v="1">跨季节</button></div>
+<div class="seg" id="tHz"><button type="button" data-v="0">1 小时</button><button type="button" data-v="1" aria-pressed="true">24 小时</button></div>
+<div class="bars" id="tBars"></div>
+<div class="read" id="tR"></div>
+<p class="note">这组数字是我从图 3 的文字排布读出来的，面板归属建议对照 PDF 原图确认（见下方提醒）。</p>
+</div>
+</div>
+<div>
+<blockquote class="orig">“The model that integrated the optical state information showed a lower absolute prediction error, suggesting that the equipment state awareness and cross-modal fusion could reduce the influence of the environment disturbance and abnormal operation conditions.”<cite>§4.4</cite></blockquote>
+<div class="toy">
+<h3>异常工况下的 24 h MAE<small>按气象记录和设备告警分组</small></h3>
+<div id="robust"></div>
+<p class="note">设备异常时提升最大：光纤直接“看见”设备状态。正常组 2.25 / 1.93 比总体 2.35 / 2.01 低，是因为总体里也含异常样本。1 h 结果在图 3(c)，正常组 1.24 → 1.08 MW。</p>
+</div>
+</div>
+</div>
+<div class="warnbox"><b>要核对：</b>§4.4 正文说 3.20 / 2.62 / 2.45 是“跨季节”结果，但结论说“跨站迁移 LoRA 降到 2.45”，而图 3 里这组数字看起来在 (a) Cross-Substation 面板。正文和图的标签很可能对调了，面试前对照原图确认，被问到时能说清楚。</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>Why does the model help most under equipment anomalies?<span>为什么设备异常时帮助最大？</span></summary><p>只看负荷的模型不知道设备出了状况；光纤测的温度、振动直接反映设备状态，所以异常组误差降得最多（3.55 → 2.79，约 21%）。</p></details>
+<details><summary>Why is LoRA better than full fine-tuning with 10% data?<span>为什么 10% 数据下 LoRA 比全量微调好？</span></summary><p>样本少时全量微调会过拟合、破坏预训练的通用时序表示；LoRA 只改少量参数，保住通用能力又能适配新场景。</p></details>
+<details><summary>Is 4 substations enough to claim generalization?<span>4 个站够证明泛化吗？</span></summary><p>不够强，论文结论自己也说验证受站点数量、观测时长、异常样本覆盖的限制。答的时候承认这一点，再说未来计划（见下一节）。</p></details>
+</div>
+</div></section>
+
+<!-- 10 LIMITS -->
+<section class="band" id="limits"><div class="wrap">
+<h2>10 · 局限，和面试前要自己核对的地方<span class="en">Limitations and things to check</span></h2>
+<div class="grid2">
+<div>
+<blockquote class="orig">“The current verification is still restricted by the number of substations, the duration of observation, and the coverage of abnormal samples.”<cite>§5 Conclusions</cite></blockquote>
+<p>论文自己承认的：只有 4 个站、2 年数据、异常样本不多。</p>
+<blockquote class="orig">“In the future, incremental learning and self-supervised time-series pretraining can be used to improve the performance of cross-region generalization, online update efficiency, and adaptive edge deployment.”<cite>§5</cite></blockquote>
+<p>未来方向：增量学习（新数据来了不用从头训）、自监督预训练、在边缘设备上部署。</p>
+</div>
+<div class="toy">
+<h3>我读 PDF 时发现的问题<small>我的判断，不是论文结论</small></h3>
+<ol class="check">
+<li><b>迁移标签对调：</b>见第 9 节，正文和图 3 / 结论说法不一致。</li>
+<li><b>没有显著性检验：</b>只报均值 ± 标准差，论文自己说需要配对检验。</li>
+<li><b>单位对不上：</b>图 2(a) 曲线纵轴大约 650–1100；如果单位是 MW，2 MW 的误差只有约 0.2%，和表里 2.6% 的 MAPE 对不上。按 MAE ÷ MAPE 反推，平均负荷约 77 MW。确认一下图的纵轴单位和曲线代表哪个站。</li>
+<li><b>细节没写：</b>用的是哪个 TSFM、D 和 d 多大、patch 长度 p、LoRA 的 α。</li>
+<li><b>用词：</b>正文多处写 “low level bottleneck / low level representation”，从公式看指的是 low-rank（低秩），面试时说 low-rank。</li>
+</ol>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>What are the weaknesses of your paper?<span>这篇论文的不足？</span></summary><p>挑两三条讲：数据规模（4 站、2 年、同一电网）、没做显著性检验、异常样本覆盖有限。然后给一句怎么改：更多站点、配对检验、更长时间和更多异常事件。</p></details>
+<details><summary>If you had more time, what would you do next?<span>再给你时间会做什么？</span></summary><p>按论文的未来方向：增量学习、自监督预训练、边缘部署；也可以加上补配对统计检验和扩展到更多地区。</p></details>
+</div>
+</div></section>
+
+<!-- 11 BME -->
+<section class="band" id="bme"><div class="wrap">
+<h2>11 · 连回 BME：同一套思路能用在医学上<span class="en">Linking back to biomedical engineering</span></h2>
+<p class="small">这一节是论文之外的延伸，帮你在 BME 面试里把电力论文讲成“和你要读的专业有关”。</p>
+<div class="grid2">
+<div class="toy">
+<h3>光纤传感器在医学里</h3>
+<ul class="tight">
+<li><b>能进 MRI：</b>光纤不含金属、不受电磁干扰，可以在 MRI 里测温度、呼吸和心率。</li>
+<li><b>热消融测温：</b>肿瘤热消融时用光纤实时测组织温度。</li>
+<li><b>导管和穿刺针：</b>FBG 测力和弯曲形状，帮助微创手术。</li>
+<li><b>可穿戴：</b>织进衣服里测呼吸、姿态。</li>
+</ul>
+<p class="note">以上是光纤传感的常见医学应用（一般知识），不是论文内容。</p>
+</div>
+<div class="toy">
+<h3>论文的方法怎么迁移</h3>
+<ul class="tight">
+<li><b>时间滞后对齐 → </b>连续血糖仪测的是组织间液，读数比血糖本身滞后大约十几分钟；“让一个信号跨滞后去问另一个信号”正好用得上。</li>
+<li><b>多模态融合 → </b>心电 + 光电容积脉搏 + 加速度，和本文的温度 + 振动 + 负荷是同一个问题。</li>
+<li><b>LoRA 少样本适配 → </b>新医院、新设备数据很少，冻住大模型只调小分支。</li>
+<li><b>异常鲁棒 → </b>运动伪影、传感器脱落，类似设备异常工况。</li>
+</ul>
+</div>
+</div>
+<div class="ask"><h3>面试可能会问</h3>
+<details><summary>How is a power-grid paper relevant to biomedical engineering?<span>电力论文和 BME 有什么关系？</span></summary><p>可以这样说（按你自己的话改）：“The core problem is the same: fusing a sensor signal with a target time series when the two are related with a time lag, and adapting a pretrained model to a new site with very little data. In BME, that is exactly the problem of continuous physiological monitoring.” 中文意思：核心问题一样，都是“传感信号 + 目标时序 + 时间滞后 + 新场景数据少”，在 BME 里就是连续生理监测。</p></details>
+<details><summary>Why are fibre-optic sensors useful in medicine?<span>光纤传感在医学里为什么有用？</span></summary><p>体积小、不导电、不受电磁干扰（MRI 兼容）、一根光纤可以串很多测点。</p></details>
+</div>
+</div></section>
+
+<footer><div class="wrap">来源：EOTNS 2026 论文 “An Optical Sensing Data-Driven Large Model Framework for Power System Load Forecasting”（Drive · CUHK BME 面试）。标“示意”的交互里的数字是教学用的，其余数字取自论文正文、表 1、表 2 和图 2、图 3。</div></footer>
+
+<script src="/eotns/app.js" defer></script>
+</body>
+</html>

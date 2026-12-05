@@ -1,0 +1,17 @@
+.msc-last-stopped-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px; }
+.msc-last-stopped-copy { min-width: 0; }
+.msc-last-stopped-title { margin: 0; font: 700 19px/1.5 var(--ui); overflow-wrap: anywhere; }
+.msc-last-stopped-copy p { margin: 10px 0 0; }
+.msc-last-stopped-card > button { align-self: flex-start; margin-top: auto; }
+
+/* 手机首页：卡片限高可滚，不占满吸底输入条上方的可视区。 */
+@media (max-width: 560px) {
+  .msc-last-stopped-card {
+    max-height: min(220px, 36dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-shrink: 1;
+  }
+  .msc-last-stopped-card > button { margin-top: 8px; }
+}
+.paper-stopped-detail { color: var(--zhu); font-size: 15px; line-height: 1.5; }

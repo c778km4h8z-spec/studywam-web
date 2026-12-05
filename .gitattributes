@@ -1,0 +1,2 @@
+# PDF fixtures contain fixed-width cross-reference records; preserve their bytes.
+*.pdf binary

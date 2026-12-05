@@ -1,0 +1,8 @@
+.study-mascot { display: block; width: 64px; height: 64px; flex-shrink: 0; }
+.study-mascot path { stroke-linecap: round; stroke-linejoin: round; }
+.study-mascot__paper { fill: var(--notebook); stroke: var(--pencil); stroke-width: 1.5; }
+.study-mascot__crease { fill: var(--vellum); stroke: var(--pencil); stroke-width: 1.3; }
+.study-mascot__pencil { fill: none; stroke: var(--pencil); stroke-width: 1; }
+.study-mascot__face { fill: none; stroke: var(--ink); stroke-width: 2.8; }
+.study-mascot__smile { stroke-width: 1.6; }
+.paper-auth-brand > .study-mascot { margin-bottom: 12px; }

@@ -1,0 +1,111 @@
+/* 2026-10-16 主要页面排布重整（docs/LAYOUT_REFRESH_PLAN.md）。保留纸感，只调层级、宽度与对齐。
+ * 最后加载；选择器以 .msc-app 开头，避免被按需加载的页面样式覆盖。 */
+
+/* ── 第 1 批：做题首页 ─────────────────────────────────────────── */
+/* 桌上没有待复习 / 未完成的内容时，不再留出右栏，提问纸占满一栏。 */
+@media (min-width: 1180px) {
+  .msc-app .paper-solve-page .msc-welcome-copy:not(:has(> .paper-desk-notes)) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+  }
+}
+@media (min-width: 1024px) {
+  .msc-app .paper-solve-page .msc-welcome-copy:not(:has(> .paper-desk-notes)) { margin-top: clamp(16px, 8vh, 88px); }
+}
+
+/* ── 第 2 批：聊天、讲题检查 ───────────────────────────────────── */
+/* 聊天空状态：问候与可选开头贴在输入框上方、左对齐，和输入框同宽，不再居中做大标题。 */
+.msc-app .msc-chat-empty-state .msc-chat-welcome-scroll { align-items: flex-end; justify-content: center; padding-bottom: 24px; }
+.msc-app .msc-chat-welcome-copy {
+  width: 100%; margin: 0; padding-inline: 12px; box-sizing: border-box; align-self: flex-end; text-align: left; transform: none;
+}
+.msc-app .msc-chat-welcome-copy h2 { font-size: 28px; font-weight: 700; letter-spacing: 0; text-wrap: initial; }
+.msc-app .msc-chat-welcome-lead { margin: 8px 0 0; max-width: none; }
+.msc-app .msc-chat-starters { flex-direction: column; align-items: flex-start; gap: 2px; max-width: none; margin: 14px 0 0; padding: 0; }
+.msc-app .msc-chat-starter,
+.msc-app .msc-chat-starter:nth-child(odd),
+.msc-app .msc-chat-starter:nth-child(even) {
+  min-height: var(--tap); padding: 6px 0; border: 0; background: transparent; color: var(--ink-soft); transform: none; text-align: left;
+}
+.msc-app .msc-chat-starter::before { content: "→ "; color: var(--ink-faint); }
+@media (hover: hover) { .msc-app .msc-chat-starter:hover { color: var(--ink); background: transparent; transform: none; text-decoration: underline; text-underline-offset: 4px; } }
+.msc-app .msc-chat-starter:active { transform: scale(var(--press-scale)); color: var(--ink); }
+@media (min-width: 1024px) {
+  .msc-app .msc-chat-page > .msc-conversation-column.msc-chat-empty-state > .msc-chat-welcome-scroll {
+    width: 100%; padding-inline: 0; flex: 1 1 auto; align-self: stretch;
+  }
+}
+
+/* ── 我的：像系统设置一样分组成行，点进去再看详情 ─────────────────────── */
+.msc-app .my-settings, .msc-app .my-settings-detail { max-width: 640px; margin: 0 auto; padding: 8px 0 32px; display: grid; gap: 20px; }
+.msc-app .my-settings-title { margin: 4px 4px 0; font: 700 26px/1.3 var(--ui); color: var(--ink); }
+.msc-app .my-settings-group { display: grid; gap: 8px; }
+.msc-app .my-settings-group-title { margin: 0 4px; font: 600 13px/1.4 var(--ui); color: var(--ink-faint); }
+.msc-app .my-settings-group > .my-link-list,
+.msc-app .my-settings-profile {
+  background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius);
+}
+.msc-app .my-settings-group .my-link-row {
+  min-height: var(--row-h); padding: 0 16px; gap: 14px; border-bottom: 1px solid var(--rule); align-items: center;
+}
+.msc-app .my-settings-group .my-link-row:active:not(:disabled) {
+  background: var(--row-press-bg);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.msc-app .my-settings-group .my-link-row:last-child { border-bottom: 0; }
+.msc-app .my-settings-group .my-link-row:first-child { padding-top: 0; }
+.msc-app .my-settings-group .my-link-row:focus-visible { color: inherit; background: var(--notebook); }
+@media (hover: hover) { .msc-app .my-settings-group .my-link-row:hover { color: inherit; background: var(--row-hover-bg); } }
+.msc-app .my-settings-group .my-link-icon { width: 22px; height: 22px; background: transparent; color: var(--ink-soft); }
+.msc-app .my-settings-group .my-link-copy strong { font-size: 16px; font-weight: 600; }
+.msc-app .my-settings-group .my-link-copy span { display: none; }
+.msc-app .my-settings-value { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-faint); font-size: 14px; }
+.msc-app .my-settings-static { cursor: default; }
+@media (hover: hover) { .msc-app .my-settings-static:hover { background: transparent; } }
+.msc-app .my-settings-signout .my-link-copy strong, .msc-app .my-settings-signout .my-link-icon { color: var(--zhu); }
+.msc-app .my-settings-profile { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.msc-app .my-settings-avatar {
+  display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: var(--radius-own);
+  border: 1.5px solid var(--edge); color: var(--ink); font: 700 18px/1 var(--ui);
+}
+.msc-app .my-settings-profile-copy { display: grid; gap: 2px; min-width: 0; }
+.msc-app .my-settings-profile-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--ink); }
+.msc-app .my-settings-profile-copy span { color: var(--ink-faint); font-size: 14px; }
+.msc-app .my-settings-back {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: var(--tap); padding: 0 4px;
+  border: 0; background: transparent; color: var(--ink-soft); font: 600 15px/1 var(--ui); cursor: pointer;
+}
+@media (hover: hover) { .msc-app .my-settings-back:hover { color: var(--ink); } }
+.msc-app .my-settings-back:not(:disabled):active { transform: scale(var(--press-scale)); }
+.msc-app .my-settings-detail h1 { margin: 0 0 8px; font: 700 24px/1.3 var(--ui); color: var(--ink); }
+.msc-app .my-settings-panel { display: grid; gap: 12px; padding: 16px; background: var(--vellum); border: 1px solid var(--rule); }
+.msc-app .my-settings-panel h1 { margin-bottom: 4px; }
+
+/* ── 第 4 批：复习、书架与「我的」子页面 ───────────────────────────── */
+/* 子页面的返回与「我的」二级视图一致：无框文字返回。 */
+.msc-app .msc-subpage-backbar .msc-btn { min-height: var(--tap); padding-inline: 4px; border: 0; background: transparent; color: var(--ink-soft); font-weight: 600; }
+@media (hover: hover) { .msc-app .msc-subpage-backbar .msc-btn:hover { color: var(--ink); } }
+/* 页面标题统一字号，不再各自加波浪线。 */
+.msc-app :is(.msc-review-heading h2, .msc-notebook-page-header h1, .msc-memory-page h1, .subscription-title) {
+  margin: 0; padding-bottom: 0; font: 700 26px/1.3 var(--ui); letter-spacing: 0; color: var(--ink);
+}
+.msc-app :is(.msc-memory-page h1, .subscription-title) .paper-squiggle { display: none; }
+/* 复习空状态：一句话 + 一个按钮，左对齐，不再居中大字。 */
+.msc-app .msc-review-empty { text-align: left; align-items: flex-start; padding: 20px; }
+.msc-app .msc-review-empty h2 { font-size: 18px; margin: 0 0 12px; }
+.msc-app .msc-review-empty .msc-review-empty-actions { justify-content: flex-start; }
+/* 套餐卡：特性列表紧跟价格，不再用固定高度撑出空白。 */
+@media (min-width: 761px) { .msc-app .subscription-plan-grid .subscription-card { min-height: 0; } }
+.msc-app .subscription-bullets { min-height: 0; }
+/* 记忆页：桌面端页头本身是隐藏的，内容区标题需要显示出来。 */
+@media (min-width: 1024px) {
+  .msc-app .msc-memory-header h1 { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+}
+.msc-app :is(.subscription-card-summary, .subscription-card-description, .subscription-card-note, .subscription-card-quota) { min-height: 0; }
+.msc-app :is(.subscription-card-summary, .subscription-card-description).is-empty { display: none; }
+.msc-app .subscription-card .subscription-bullets { margin-top: 12px; }
+
+/* 我的: title with the settings gear on the right. */
+.msc-app .my-settings-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.msc-app .my-settings-titlebar .my-settings-title { margin: 0; }
+.msc-app .my-settings-gear { min-width: var(--tap); min-height: var(--tap); padding: 0; }

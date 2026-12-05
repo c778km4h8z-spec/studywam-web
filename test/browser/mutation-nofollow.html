@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>W01 反向验证：停掉内容观测后应当不跟随</title>
+    <!--
+      反向验证（CAPABILITY_ACCEPTANCE §3.1 要求的 mutation check）。
+
+      `virtual:w01-conversation-scroll-no-follow` 由 vite.config.js 里的
+      开发态插件提供：它把 ConversationScroll 源码读进来、在内存里注掉
+      "观测内容高度"那一行再交给浏览器。磁盘上的产品文件不动。
+
+      期望：同一个「停在最底 → 追加内容」动作**不再跟随**。
+      如果停掉它之后照样跟随，说明跟随另有来源（浏览器原生 scroll anchoring），
+      那么正常那份数据就不能算应用代码的功劳。
+    -->
+    <link rel="stylesheet" href="/test/browser/reading-position.css" />
+  </head>
+  <body data-page="mutation">
+    <div id="controls">
+      <button type="button" id="append">追加一段</button>
+      <span id="hint">反向验证：内容观测已停用</span>
+    </div>
+    <div id="root"><div id="mount"></div></div>
+    <script type="module">
+      /*
+        必须把产品样式表也加载进来：滚动容器的 overflow / 高度全在 msc-theme.css 里。
+        少了它，容器 computed overflow 是 visible、内容直接铺开 —— 根本不会溢出，
+        也就没有"跟不跟随"可言，反向验证会变成一次什么都没测到的假通过。
+      */
+      import "/src/theme.css";
+      import "/src/msc-theme.css";
+      import { createElement, useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import ConversationScroll from "virtual:w01-conversation-scroll-no-follow";
+
+      const PARAGRAPH = "这一段内容用来把容器撑出滚动条。".repeat(40);
+      document.body.dataset.mutation = "applied";
+
+      function Harness() {
+        const [count, setCount] = useState(6);
+        window.__appendBlock = () => setCount((c) => c + 1);
+        return createElement(
+          ConversationScroll,
+          { contentKey: "mutation-fixed", className: "msc-solve-scroll" },
+          Array.from({ length: count }, (_, i) =>
+            createElement("p", { key: i, style: { margin: 0 } }, `第 ${i + 1} 段：${PARAGRAPH}`),
+          ),
+        );
+      }
+
+      createRoot(document.getElementById("mount")).render(createElement(Harness));
+      document.getElementById("append").addEventListener("click", () => window.__appendBlock());
+    </script>
+  </body>
+</html>

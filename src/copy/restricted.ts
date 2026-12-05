@@ -1,0 +1,61 @@
+import type { CopyShape } from "../../shared/i18n.ts";
+import { pickCopy } from "../i18n/copy.ts";
+
+/** 封禁账号页面的界面文案。 */
+const zh = {
+  exportStarted: (missing: number) => `备份下载已开始。请确认文件保存成功${missing ? `；${missing} 张图片不在当前设备，未包含在备份中` : ""}。`,
+  deletePhrase: "永久删除我的账号",
+  localNotCleared: "线上账号已删除，但当前设备的离线资料未完全清理，请在浏览器设置中清除此站点数据。",
+  appealSubject: "StudyWAM 账号封禁申诉",
+  appealBody: (email: string, id: string) => `账号邮箱：${email}\n账号 ID：${id}\n申诉说明：\n`,
+  title: "账号已封禁",
+  reasonLabel: "封禁原因：",
+  intro: "此账号已停止使用学习服务。你仍可导出资料、通过工作邮箱申诉，或注销账号。",
+  exportTitle: "导出自己的资料",
+  retentionOver: "90 天保留期已结束，线上学习资料已清理。",
+  retention: (until: string) => `资料自封禁之日起保留 90 天${until ? `，至 ${until}` : ""}`,
+  exporting: "正在整理资料…",
+  export: "导出资料",
+  exportNote: "备份包含云端文字记录及当前设备可读取的题目图片；其他设备独有的图片需在原设备导出。",
+  appealTitle: "通过工作邮箱申诉",
+  appealHint: "请说明账号邮箱、封禁原因和申诉理由。",
+  appealLink: (email: string) => `邮件申诉 · ${email}`,
+  appealMissing: "申诉工作邮箱尚未配置，请联系产品管理员。",
+  deleteTitle: "注销账号并立即删除全部内容",
+  deleteWarning: "注销后，账号、学习记录、生成结果、反馈、订单个人信息与余额记录将被删除，无法恢复；仅保留不含个人信息的交易流水用于对账。请先确认备份已保存。已下载到其他设备的离线副本需在对应设备清理。",
+  deleteLabel: (phrase: string) => `输入「${phrase}」确认`,
+  deleting: "正在删除…",
+  delete: "注销并永久删除",
+  recheck: "重新检查申诉结果",
+  signOut: "退出登录",
+} as const;
+
+const en: CopyShape<typeof zh> = {
+  exportStarted: (missing) => `Your backup download has started. Please make sure the file saved${missing ? `; ${missing} image${missing === 1 ? " isn't" : "s aren't"} on this device and weren't included` : ""}.`,
+  deletePhrase: "DELETE MY ACCOUNT",
+  localNotCleared: "Your online account has been deleted, but offline data on this device wasn't fully cleared. Please clear this site's data in your browser settings.",
+  appealSubject: "StudyWAM account suspension appeal",
+  appealBody: (email, id) => `Account email: ${email}\nAccount ID: ${id}\nAppeal:\n`,
+  title: "Account suspended",
+  reasonLabel: "Reason: ",
+  intro: "This account can no longer use the study service. You can still export your data, appeal by email, or delete the account.",
+  exportTitle: "Export your data",
+  retentionOver: "The 90-day retention period has ended and online study data has been removed.",
+  retention: (until) => `Data is kept for 90 days from the suspension${until ? `, until ${until}` : ""}`,
+  exporting: "Preparing your data…",
+  export: "Export data",
+  exportNote: "The backup includes your cloud text records and question images readable on this device. Images only on other devices must be exported there.",
+  appealTitle: "Appeal by email",
+  appealHint: "Include your account email, the suspension reason and why you're appealing.",
+  appealLink: (email) => `Email appeal · ${email}`,
+  appealMissing: "The appeal email isn't set up yet. Please contact the product admin.",
+  deleteTitle: "Delete the account and all content now",
+  deleteWarning: "Deleting removes your account, study records, generated results, feedback, personal information in orders and balance records. Transaction records without personal information are retained for accounting. This can't be undone. Make sure your backup is saved first. Offline copies on other devices must be cleared on those devices.",
+  deleteLabel: (phrase) => `Type "${phrase}" to confirm`,
+  deleting: "Deleting…",
+  delete: "Delete permanently",
+  recheck: "Check appeal status again",
+  signOut: "Sign out",
+};
+
+export const restrictedCopy = pickCopy("restricted", { zh, en });

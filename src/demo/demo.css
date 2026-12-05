@@ -1,0 +1,54 @@
+.demo-app { display: flex; flex-direction: column; font-family: var(--ui); color: var(--ink); }
+.demo-header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: calc(12px + var(--msc-safe-top)) calc(24px + var(--msc-safe-right)) 12px calc(24px + var(--msc-safe-left)); border-bottom: 1px solid var(--rule); flex: 0 0 auto; }
+.demo-header .paper-wordmark { font-size: 27px; }
+.demo-header > button { margin-left: auto; display: inline-flex; flex-shrink: 0; align-items: center; gap: 8px; font-size: 16px; }
+.demo-body { display: flex; flex: 1; min-width: 0; min-height: 0; padding-inline: var(--msc-safe-left) var(--msc-safe-right); overflow-y: auto; }
+.demo-sidebar { flex: 0 0 190px; padding: 24px 20px; border-right: 1px solid var(--rule); overflow-y: auto; }
+.demo-subjects { display: flex; flex-direction: column; gap: 12px; }
+.demo-subject { text-align: left; background: none; color: var(--ink); border: 1px solid var(--edge); border-radius: var(--radius-hand); padding: 12px; min-height: var(--tap); font: inherit; cursor: pointer; }
+.demo-subject small { display: block; color: var(--pencil-text); margin-top: 4px; }
+.demo-subject[aria-current] { border-color: var(--ink); text-decoration: underline wavy; text-underline-offset: 5px; }
+.demo-offline { color: var(--pencil-text); font-size: 14px; line-height: 1.75; margin-top: 28px; }
+.demo-main { flex: 1; min-width: 0; min-height: 0; padding: 20px 24px 0; }
+.demo-heading { display: block; flex: 0 0 auto; margin: 0 0 18px; }
+.demo-heading h1 { font-size: 26px; line-height: 1.5; margin: 0 0 6px; }
+.demo-heading p { margin: 0; line-height: 1.75; }
+.demo-conversation { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.demo-controls { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 12px calc(24px + var(--msc-safe-right)) calc(12px + var(--msc-safe-bottom)) calc(24px + var(--msc-safe-left)); border-top: 1px solid var(--rule); background: var(--paper); }
+.demo-controls button { min-height: var(--tap); gap: 6px; }
+.demo-progress { margin-right: auto; white-space: nowrap; }
+.demo-completion { padding: 24px; margin: 28px 12px 16px 52px; line-height: 1.75; }
+.demo-completion h2 { font-size: 24px; margin-top: 0; }
+.demo-completion > .msc-btn { max-width: 100%; white-space: normal; min-height: var(--tap); }
+.demo-review-illustration { margin-block: 20px; padding-block: 12px; border-block: 1px solid var(--rule); }
+.demo-review-illustration p { margin: 6px 0; }
+.demo-app button:focus-visible, .demo-heading h1:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.demo-app .msc-line-question, .demo-app .msc-line-answer { overflow-wrap: anywhere; }
+@media (max-width: 1023px) {
+  .demo-body { display: grid; grid-template-rows: max-content minmax(360px, 1fr); }
+  .demo-sidebar { flex: 0 0 auto; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .demo-sidebar > p { display: none; }
+  .demo-subjects { flex-direction: row; gap: 8px; }
+  .demo-subject { flex: 1; padding: 8px; text-align: center; }
+  .demo-subject small { font-size: 12px; text-decoration: none; }
+  .demo-app .demo-main { display: grid; grid-template-rows: max-content minmax(240px, 1fr); height: auto; min-height: 0; padding: 12px 12px 0; }
+  .demo-conversation { min-height: 0; }
+  .demo-heading h1 { font-size: 22px; }
+  .demo-heading { margin-bottom: 10px; }
+  .demo-header { padding: calc(8px + var(--msc-safe-top)) calc(16px + var(--msc-safe-right)) 8px calc(16px + var(--msc-safe-left)); gap: 8px; }
+  .demo-header .paper-wordmark { font-size: 23px; }
+  .demo-header > button { font-size: 14px; gap: 4px; }
+  .demo-controls { gap: 4px; padding: 8px calc(12px + var(--msc-safe-right)) calc(8px + var(--msc-safe-bottom)) calc(12px + var(--msc-safe-left)); }
+  .demo-controls > button {
+    flex: 1 1 calc(50% - 4px);
+    flex-direction: column;
+    min-width: 5.5rem;
+    min-height: var(--tap);
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .demo-progress { flex-basis: 100%; text-align: center; margin: 0; }
+  .demo-completion { margin-left: 42px; margin-right: 0; padding: 20px 16px; }
+  .demo-completion h2 { font-size: 21px; }
+}

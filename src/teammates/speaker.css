@@ -1,0 +1,42 @@
+/* Speaker identity: the teacher and each teammate get one hue, shared by the problem panel and the
+ * teammates page. The name is always written out; color and badge only help scanning. */
+[data-speaker] { --speaker: var(--ink-faint); }
+[data-speaker="teacher"] { --speaker: var(--ink); }
+.msc-speaker-badge {
+  display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; margin-right: 6px;
+  vertical-align: -5px; border: 1.5px solid var(--speaker); border-radius: var(--radius-hand);
+  color: var(--speaker); background: var(--vellum); font: 700 12px/1 var(--ui);
+}
+/* The learner's own teammates are coloured by their place in the roster. */
+[data-speaker-slot="0"] { --speaker: var(--pen); }
+[data-speaker-slot="1"] { --speaker: var(--qing); }
+[data-speaker-slot="2"] { --speaker: var(--zhu); }
+[data-speaker-slot="3"] { --speaker: var(--wam-accent); }
+[data-speaker-slot="4"] { --speaker: var(--ink-soft); }
+
+/* Generated faces (mateLook.ts): ink lines on paper, hair and accessories in the speaker's colour. */
+.msc-mate-avatar { overflow: hidden; padding: 0; }
+.msc-mate-face { display: block; width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.msc-mate-skin { fill: var(--vellum); }
+.msc-mate-hair-fill { fill: var(--speaker); }
+.msc-mate-hair-stroke { stroke: var(--speaker); stroke-width: 2.4; }
+.msc-mate-ink-fill { fill: var(--ink); stroke: none; }
+.msc-mate-blush { fill: var(--zhu); opacity: .3; stroke: none; }
+/* Whoever is answering right now breathes with the shared waiting pulse. */
+.msc-mate-avatar[data-state="speaking"] { animation: msc-skeleton-pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .msc-mate-avatar[data-state="speaking"] { animation: none; } }
+/* Editors show the face large next to the title. */
+.msc-mates-editor-title { display: flex; align-items: center; gap: 12px; }
+.msc-mate-portrait .msc-speaker-badge { width: 52px; height: 52px; margin: 0; border-width: 2px; }
+
+/* 发言徽章：间距、按下态、空态。 */
+.msc-speaker-badge { margin-right: 8px; width: 24px; height: 24px; }
+.msc-mates-editor-title { gap: 14px; row-gap: 10px; }
+.msc-mate-portrait .msc-speaker-badge { width: 54px; height: 54px; }
+.msc-speaker-empty,
+.msc-mates-editor-title + .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+button:is(.msc-speaker-badge, .msc-mate-avatar):not(:disabled):active,
+.msc-mate-portrait button:not(:disabled):active {
+  transform: scale(var(--press-scale-soft));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

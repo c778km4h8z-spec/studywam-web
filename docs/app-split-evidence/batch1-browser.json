@@ -1,0 +1,58 @@
+[
+  {
+    "width": 1280,
+    "theme": "day",
+    "layout": {
+      "overflow": false,
+      "theme": "day",
+      "sidebar": true,
+      "dock": true
+    },
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "theme": "night",
+    "layout": {
+      "overflow": false,
+      "theme": "night",
+      "sidebar": true,
+      "dock": true
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "theme": "day",
+    "layout": {
+      "overflow": false,
+      "theme": "day",
+      "sidebar": true,
+      "dock": true
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "theme": "night",
+    "layout": {
+      "overflow": false,
+      "theme": "night",
+      "sidebar": true,
+      "dock": true
+    },
+    "errors": []
+  },
+  {
+    "scenario": "delayed",
+    "passed": true
+  },
+  {
+    "scenario": "failed",
+    "passed": true
+  },
+  {
+    "scenario": "offline",
+    "passed": true
+  }
+]

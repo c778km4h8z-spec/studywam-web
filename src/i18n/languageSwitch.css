@@ -1,0 +1,38 @@
+/* 语言切换：两枚文字按钮，选中项用水笔波浪下划线（与导航选中一致）。 */
+.paper-language-switch { display: inline-flex; gap: 4px; }
+.paper-language-option {
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--pencil-text);
+  font: 400 15px/28px var(--ui);
+  cursor: pointer;
+}
+.paper-language-option[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline wavy;
+  text-underline-offset: 6px;
+}
+.paper-language-option:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+
+/* 「我的」横线列表里的一行：标题坐在第一条线上，按钮热区上下收回，文字中心对齐这一行。 */
+.paper-language-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 28px; padding-bottom: 28px; line-height: 28px; }
+.paper-language-row > strong { font-size: 17px; line-height: 28px; }
+.paper-language-row .paper-language-option { height: var(--tap); margin-block: calc((28px - var(--tap)) / 2); }
+
+/* 登录页卡片下方，居中。 */
+.paper-auth-language { display: flex; justify-content: center; margin-top: 16px; }
+
+/* 语言切换：间距、按下态、空态。 */
+.paper-language-switch { gap: 6px; padding: 2px 0; }
+.paper-language-option { padding: 0 12px; min-height: calc(var(--tap) + 2px); }
+.paper-language-row { gap: 14px; min-height: 32px; padding-bottom: 30px; }
+.paper-language-row > strong { padding-top: 2px; }
+.paper-auth-language { margin-top: 20px; gap: 4px; }
+.paper-language-switch .msc-empty { padding: 28px 12px; text-align: center; line-height: 1.65; }
+.paper-language-option:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition: transform var(--dur-fast) var(--ease-out);
+}

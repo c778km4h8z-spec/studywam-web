@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StudyWAM 重做准备态滚动与公式编辑验收</title>
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/src/app-base.css" />
+    <link rel="stylesheet" href="/src/theme.css" />
+    <link rel="stylesheet" href="/src/msc-theme.css" />
+    <link rel="stylesheet" href="/src/desktop-shell.css" />
+    <link rel="stylesheet" href="/src/focus.css" />
+    <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css" />
+  </head>
+  <body>
+    <div class="msc-app" data-theme="night">
+      <div class="msc-main-column">
+        <header class="msc-header">
+          <div class="msc-title-row">
+            <h1 class="msc-desktop-page-title">做题</h1>
+          </div>
+        </header>
+        <main class="msc-page msc-page-session msc-solve-page is-redo">
+          <div id="mount" class="msc-conversation-column msc-welcome-state">
+            <div class="msc-conversation-scroll msc-welcome-scroll is-empty">
+              <div class="msc-welcome-copy"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/test/browser/redo-preparation.tsx"></script>
+  </body>
+</html>

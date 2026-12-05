@@ -1,0 +1,41 @@
+import { pickCopy } from "../i18n/copy.ts";
+import type { CopyShape } from "../../shared/i18n.ts";
+const zh = {
+  disconnect: "暂停连接收帧", reconnectNow: "恢复连接并 hello",
+  manual: "手动分阶段", automatic: "自动演示", send: "发送示例问题", step: "执行下一次 alarm / 补查", complete: "完成任务（不通知）", notify: "投递终态通知", hello: "模拟刷新 hello（保留内存）",
+  "late-read-once": "迟到读取失败一次", "late-read-exhaust": "迟到读取持续失败",
+  onceExpected: "耗尽九次补查后完成并通知；首次读取暂时失败，下一次交付重试成功。",
+  exhaustExpected: "耗尽九次补查后完成并通知；五次交付读取失败后停止，模拟 hello 后补取成功。",
+  stages: { delivered: "答案已交付", "delivery-exhausted": "交付预算耗尽，等待 hello", idle: "待发送", sent: "已发送", checking: "补查中", exhausted: "补查耗尽", completed: "任务完成，尚未通知", notified: "已通知，等待 alarm", retry: "交付读取 / 重试", hello: "hello 已请求，等待 alarm" },
+  telemetry: (stage: string, alarm: boolean, thinking: boolean, unknown: boolean) => `阶段：${stage} · 待执行 alarm：${alarm ? "是" : "否"} · 真实界面思考中：${thinking ? "可见" : "无"} · 未知提示：${unknown ? "可见" : "无"}`,
+  error: "离线演示未能运行。请刷新页面重试。",
+  title: "房间离线验收", warning: "仅开发环境 · 内存假任务 · 刷新后丢失 · 无生产网络或模型调用",
+  normal: "正常完成", reconnect: "断开 → 完成 → 重连", duplicate: "同一终态投递三次", late: "补查耗尽后迟到",
+  manualExpected: "通过按钮逐步推进；每次 alarm 只执行一次。任务完成与通知投递分开操作，真实时间不会推进任务。",
+  expected: "预期", idle: "选择场景后，发送框和消息区使用真实房间组件。",
+  normalExpected: "约 1 秒后出现一条回复，思考结束。", reconnectExpected: "断线期间完成；重连后日志补发一条回复，思考结束。",
+  duplicateExpected: "同一通知投递三次，答案只出现一次。", lateExpected: "1 秒代表 1 分钟；约 13.25 秒停止补查并提示未知，约 15 秒收到迟到答案。",
+  stats: (reads: number, status: string, notifications: number, connected: number) => `状态查询：${reads} · 假任务：${status} · 通知：${notifications} · 连接：${connected}`,
+  progress: (seconds: number) => `已运行 ${seconds.toFixed(1)} 秒`, question: "@老师 请解释 1 + 1", answer: "1 + 1 = 2。这是离线内存任务返回的演示答案。",
+  room: "离线演示房间", host: "演示同学", teacher: "老师", back: "返回场景选择",
+} as const;
+const en: CopyShape<typeof zh> = {
+  disconnect: "Pause socket delivery", reconnectNow: "Resume connection and hello",
+  manual: "Manual stages", automatic: "Automatic demo", send: "Send sample question", step: "Run next alarm / status check", complete: "Finish task without notification", notify: "Deliver terminal notification", hello: "Simulate refresh hello (keep memory)",
+  "late-read-once": "One late read failure", "late-read-exhaust": "Repeated late read failures",
+  onceExpected: "Finish and notify after nine checks stop. The first read fails temporarily; the next delivery retry succeeds.",
+  exhaustExpected: "Finish and notify after nine checks stop. Five delivery reads fail, then stop. Simulate hello to retrieve the result.",
+  stages: { delivered: "Answer delivered", "delivery-exhausted": "Delivery budget exhausted, awaiting hello", idle: "Ready", sent: "Sent", checking: "Checking", exhausted: "Checks exhausted", completed: "Completed, not notified", notified: "Notified, awaiting alarm", retry: "Delivery read / retry", hello: "Hello requested, awaiting alarm" },
+  telemetry: (stage, alarm, thinking, unknown) => `Stage: ${stage} · Alarm pending: ${alarm ? "yes" : "no"} · Real UI thinking: ${thinking ? "visible" : "absent"} · Unknown notice: ${unknown ? "visible" : "absent"}`,
+  error: "The offline demonstration could not run. Refresh the page to try again.",
+  title: "Offline room acceptance", warning: "Development only · In-memory tasks · Refresh discards data · No production network or model calls",
+  normal: "Normal completion", reconnect: "Disconnect → finish → reconnect", duplicate: "Deliver one terminal event three times", late: "Late result after checks stop",
+  manualExpected: "Advance with the buttons; each alarm runs once. Finish the task and deliver its notification separately. Wall-clock time does not advance the task.",
+  expected: "Expected", idle: "Select a scenario. The composer and message log use the real room component.",
+  normalExpected: "One reply appears after about one second and thinking ends.", reconnectExpected: "Finish while disconnected; reconnect replays one reply and clears thinking.",
+  duplicateExpected: "Deliver the same notification three times; show the answer once.", lateExpected: "One second represents one minute. Stop checks with an unknown-state notice at about 13.25 seconds; deliver the late answer at about 15 seconds.",
+  stats: (reads, status, notifications, connected) => `Status reads: ${reads} · Fake task: ${status} · Notifications: ${notifications} · Connections: ${connected}`,
+  progress: seconds => `Elapsed: ${seconds.toFixed(1)} seconds`, question: "@Teacher explain 1 + 1", answer: "1 + 1 = 2. This demonstration answer comes from an offline in-memory task.",
+  room: "Offline demonstration room", host: "Demo learner", teacher: "Teacher", back: "Back to scenarios",
+};
+export const roomMockCopy = pickCopy("roomMock", { zh, en });

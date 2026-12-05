@@ -1,0 +1,84 @@
+/* Review in the conversation (F19 R2): the line at the top and what sits under a review item. Shared tokens only. */
+.msc-review-chat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 12px;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.msc-review-chat-item {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.msc-review-chat-label,
+.msc-review-chat-hint,
+.msc-review-chat-graded {
+  margin: 0;
+  font-family: var(--meas);
+  font-size: var(--meas-size);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.msc-review-chat-stuck,
+.msc-review-chat-question {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.msc-review-chat-back {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-left: 2px solid var(--rule);
+}
+
+.msc-review-chat-buttons,
+.msc-review-chat-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.msc-review-chat-error {
+  margin: 0;
+}
+
+.msc-review-chat-rate {
+  position: relative;
+}
+
+.msc-review-chat-rate > .msc-review-chat-buttons ~ .msc-review-chat-hint,
+.msc-review-chat-rate > .msc-review-chat-buttons ~ .msc-review-chat-error {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 8px;
+  /* 覆盖正文时用清楚的墨线分隔，不依赖模糊投影。 */
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--vellum);
+}
+
+/* 在老师标题行里（返回 / 名字 与「…」之间）：一行小字；出错时错误和「重试」仍收在同一行。 */
+.msc-review-chat-bar.is-inline { flex: 0 1 auto; min-width: 0; margin-inline: auto; padding: 0; flex-wrap: nowrap; white-space: nowrap; }
+.msc-review-chat-bar.is-inline.has-error { flex: 0 1 auto; justify-content: center; }
+.msc-review-chat-bar.is-inline .msc-review-chat-error { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin: 0; flex: 0 1 auto; }
+.msc-review-chat-bar.is-inline .msc-error-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 手机顶栏版（S5，phoneSlim.css 6.）：出错的那一行只在老师窗格单栏时显示（phoneSlim.css 打开）；其它情况标题行里的那份负责。 */
+.msc-review-chat-bar.is-top-error { display: none; }

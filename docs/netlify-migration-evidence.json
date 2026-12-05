@@ -1,0 +1,194 @@
+[
+  {
+    "source": "netlify/functions/_lib/account-access.ts",
+    "destination": "cloudflare/compat/_lib/account-access.ts",
+    "sha256": "8d5bfeddfaf757991f40454d14a6472252aa87ad3fceee37f1b77bc2de086aa7",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/account-lifecycle.ts",
+    "destination": "cloudflare/compat/_lib/account-lifecycle.ts",
+    "sha256": "4907b6ab85890ae46e308a9adf0f679778542a32b360b6ff62f60e9325a72a46",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/advance-orders.js",
+    "destination": "cloudflare/compat/_lib/advance-orders.js",
+    "sha256": "8da8b58bd5b29b0818f5f264e0d27489d17e83c69a4ecab35d28cd1733888b56",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/batch-check-errors.js",
+    "destination": "cloudflare/compat/_lib/batch-check-errors.js",
+    "sha256": "f4bd9bcb963893ce76617790af313c3a1edd60171001b9619a6dc68478c77b83",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/batch-check-logging.js",
+    "destination": "cloudflare/compat/_lib/batch-check-logging.js",
+    "sha256": "1e435211d465049ab644289283b7b068e259cdbe7d4f92a5dc3ffb140d1ca91e",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/card-jobs.ts",
+    "destination": "cloudflare/compat/_lib/card-jobs.ts",
+    "sha256": "68a3b2d57a845f751e2904de67bf4b04d0ad0db1728b9f5adf4587a7ded9e450",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/conversation-prompts.ts",
+    "destination": "cloudflare/compat/_lib/conversation-prompts.ts",
+    "sha256": "713c24a9b9945359688d3cec3b9fb38b5a6d912a69908f75ce4237b18815ae9a",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/deepseek-billing.js",
+    "destination": "cloudflare/compat/_lib/deepseek-billing.js",
+    "sha256": "cdfbb5ac9ab30ed8ab070bf69322c2699923fa18149ffab8e355b494fa4b9869",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/effective-entitlement.ts",
+    "destination": "cloudflare/compat/_lib/effective-entitlement.ts",
+    "sha256": "3c425b6915780fd1f9362d60776b42b16397b927c89e958bf251a9ca86ce65fb",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/feature-access.ts",
+    "destination": "cloudflare/compat/_lib/feature-access.ts",
+    "sha256": "aaa4fd2ff74660b7f399d0e21ca35fc73612b2907fe64057d4ce6644f7fe469f",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/feature-http.ts",
+    "destination": "cloudflare/compat/_lib/feature-http.ts",
+    "sha256": "414270456b95ad970842005172fdf90a49f681f91e344fa51921b70220373e53",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/job-execution-fencing.ts",
+    "destination": "cloudflare/compat/_lib/job-execution-fencing.ts",
+    "sha256": "2dd2afd0be15a6110cd979c57ad328cdbe13a8ef0616b6f08259f9e31a595204",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/payment-repository.js",
+    "destination": "cloudflare/compat/_lib/payment-repository.js",
+    "sha256": "b070e7ed363db438180dda5501c09304b78565b9c76850be25fff7b65140d0a0",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/practice-jobs.ts",
+    "destination": "cloudflare/compat/_lib/practice-jobs.ts",
+    "sha256": "4cc873f38cf4b09c6967213ba3642731f2ef12c94117aadf96a5b68817e19e56",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/product-mode.ts",
+    "destination": "cloudflare/compat/_lib/product-mode.ts",
+    "sha256": "18dbda64e7e086f77f37f1cae917601e5dae9ed7333e807765c1ba62a5d246d9",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/study-job-recovery.ts",
+    "destination": "cloudflare/compat/_lib/study-job-recovery.ts",
+    "sha256": "5725088c03e5adf8600f73cec5e8f0b4ee5194b9fe01ff74a77ae8ed9417c025",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/study-jobs.ts",
+    "destination": "cloudflare/compat/_lib/study-jobs.ts",
+    "sha256": "aca4f58314fb2a25f8796ee61fadd59eb849ea86c9645e640c6edee8b4e95a8b",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/study-prompts.js",
+    "destination": "cloudflare/compat/_lib/study-prompts.js",
+    "sha256": "da78b425684dff00bc1cef457fbedcec094a761a6eb8d14978bc016b7b382194",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/study-request.js",
+    "destination": "cloudflare/compat/_lib/study-request.js",
+    "sha256": "788d66095c99180514c3288ccf3b1a635cc8a7ae607c5f2b93a288e5cb383c69",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/study-timing.ts",
+    "destination": "cloudflare/compat/_lib/study-timing.ts",
+    "sha256": "c5baa43b96dade5204f8a53bde5fa3158a139f35fd8428ce7ef03ba1dd6aa051",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/supabase.js",
+    "destination": "cloudflare/compat/_lib/supabase.js",
+    "sha256": "52f6dea3c51910f491ad53ce2fd21086933d9f8e4491a792a8b3e3969120752a",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/_lib/wrong-book-image-storage.ts",
+    "destination": "cloudflare/compat/_lib/wrong-book-image-storage.ts",
+    "sha256": "67274c9c9a97ba848afbfcf8b57e4a2722ca02b145ae63c5cbd39b5c96fb2c14",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/account-retention-scheduled.ts",
+    "destination": "cloudflare/compat/account-retention-scheduled.ts",
+    "sha256": "4db933609d43ddbe53ea7fc33d88c7a2e6547bced81760997904739424f4b55d",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/app-settings.ts",
+    "destination": "cloudflare/compat/app-settings.ts",
+    "sha256": "7d4e6478ac0f122836e830cd1ccb775a09a27cf3eeb31009ab66e76011151af0",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/ask-claude.js",
+    "destination": "cloudflare/compat/ask-claude.js",
+    "sha256": "15816fdd7c680c1a672236354e66085032c6b18ba475cdb7a8e345d5e55440f5",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/batch-check-status.js",
+    "destination": "cloudflare/compat/batch-check-status.js",
+    "sha256": "c7ab9a430d5a998064fc0e227ead623735749f961aa79409db1af60dfa08317e",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/batch-check-submit.js",
+    "destination": "cloudflare/compat/batch-check-submit.js",
+    "sha256": "d373f820dda40e2b00fc8e571d01400430f4cd1fb993c7f1931891d1f2060c99",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/batch-check-worker-background.js",
+    "destination": "cloudflare/compat/batch-check-worker-background.js",
+    "sha256": "5014840fac01e51e4cb77ec51a75bd9549cfe86171be8f67da17aceaa1ecc71d",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/check-usage.js",
+    "destination": "cloudflare/compat/check-usage.js",
+    "sha256": "67890735a7fc972ea8dc3223a31ef67faa33f71d51ccfaf7c800a9b92ba62274",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/community.ts",
+    "destination": "cloudflare/compat/community.ts",
+    "sha256": "1cf4aa619e8d2386764a7008f7646e27c1971e4e7e760a2ce4804e6fc75ff1cc",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/manual-payment.js",
+    "destination": "cloudflare/compat/manual-payment.js",
+    "sha256": "c1f4e7f104ba27be773b613b71249faea9f1af34e62cb23774ffbcc5b425e338",
+    "businessImplementationUnchanged": true
+  },
+  {
+    "source": "netlify/functions/payment-maintenance-scheduled.ts",
+    "destination": "cloudflare/compat/payment-maintenance-scheduled.ts",
+    "sha256": "fbb795b3fd3f64508ce80fa415d6aab46e4638de94c2097c44282353ff9502c8",
+    "businessImplementationUnchanged": true
+  }
+]

@@ -1,0 +1,103 @@
+/* Layer order: reset < app-base < theme; feature overrides remain unlayered. */
+@layer reset, app-base, theme;
+
+@layer reset {
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+html {
+  background: var(--paper);
+  /* 触屏点按不闪系统灰块；按压反馈由各控件自己的按下缩小承担。 */
+  -webkit-tap-highlight-color: transparent;
+  /* 中文手写体 ZCOOL KuaiLe 只有一个字重。写了 600 / 700 的地方，浏览器会把笔画描粗一圈来冒充粗体，
+     字糊成一团。这里关掉合成：中文按字体本来的样子显示，拉丁字母和数字照常用 Kalam 的真粗体。 */
+  font-synthesis-weight: none;
+}
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+  font-family: var(--ui);
+}
+/* 浏览器默认不让表单控件继承字体（按钮会落到 Arial / 系统字体）；
+   只继承字体族，字号与字重仍由各组件自己决定。 */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+#root {
+  width: 100%;
+  max-width: 720px;
+}
+:where(html)[data-root-shell~="auth-loading"] body #root {
+  max-width: 920px;
+}
+:where(html)[data-root-shell~="brand-loading"] body {
+  padding: 0;
+  background: var(--paper);
+}
+:where(html)[data-root-shell~="brand-loading"] body #root {
+  max-width: none;
+}
+:where(html)[data-root-shell~="swam-cover"] body {
+  padding: 0;
+  background: transparent;
+}
+:where(html)[data-root-shell~="swam-cover"] body #root {
+  max-width: none;
+}
+:where(html)[data-root-shell~="payment-admin"] body #root {
+  max-width: 1120px;
+}
+
+/* 登录后的 StudyWAM 使用固定 app shell：页面本身不再跟着内容滚动，
+   只有中间内容区负责滚动，避免 iOS standalone 的橡皮筋露出外层背景。
+   键盘弹出时 --msc-app-height 缩成键盘上方的可视高度，输入条随外壳留在键盘上方（见 keyboardViewport.ts）。 */
+html[data-root-shell~="msc-app"],
+:where(html)[data-root-shell~="msc-app"] body {
+  height: var(--msc-app-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+
+:where(html)[data-root-shell~="msc-app"] body {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: var(--msc-app-height, 100dvh);
+  min-height: 0;
+  display: block;
+  padding: 0;
+}
+
+:where(html)[data-root-shell~="msc-app"] body #root {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: var(--msc-app-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  background: var(--paper);
+}
+
+/* 登录后的外层背景与当前主题一致，避免 standalone 安全区露出默认底色。 */
+html[data-root-shell~="msc-app"],
+:where(html)[data-root-shell~="msc-app"] body {
+  background: var(--paper);
+}
+}

@@ -1,0 +1,149 @@
+/* Teammates page: a conversation list beside one open conversation, like a chat app.
+ * Phones show one of the two at a time (data-view). */
+.msc-mates-page {
+  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 24px;
+  box-sizing: border-box; width: 100%; height: 100%; min-height: 0; font-family: var(--ui); color: var(--ink);
+}
+.msc-mates-list {
+  display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 16px;
+  border-right: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper) 82%);
+}
+.msc-mates-list h1 { margin: 4px 0 12px; font: 700 26px/1.3 var(--ui); }
+.msc-mates-list ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.msc-mates-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--row-h); padding: 8px 10px; border: 0; border-radius: var(--radius-own);
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .msc-mates-row:hover:not(.is-active) { background: var(--row-hover-bg); } }
+.msc-mates-row.is-active { background: var(--row-hover-bg); }
+.msc-mates-row:active:not(.is-active) { background: var(--row-press-bg); }
+.msc-mates-row.is-active:active { background: var(--row-hover-bg); }
+.msc-mates-row:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+.msc-mates-faces {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-start;
+  width: 68px;
+  max-width: 68px;
+  height: 28px;
+  overflow: hidden;
+}
+.msc-mates-faces > span + span .msc-speaker-badge { margin-left: -8px; }
+.msc-mates-faces .msc-speaker-badge { width: 28px; height: 28px; margin-right: 0; font-size: 13px; }
+.msc-mates-row-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 2px; }
+.msc-mates-row-copy strong { overflow: hidden; font-size: 15px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.msc-mates-row-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: calc(2 * 1.35 * 13px);
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+.msc-mates-add { justify-content: flex-start; gap: 6px; min-height: var(--tap); }
+.msc-mates-list > .msc-meta {
+  display: flex;
+  align-items: center;
+  margin: 0 10px;
+  min-height: 56px;
+  line-height: 1.35;
+}
+
+.msc-mates-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.msc-mates-back { display: none; }
+.msc-mates-chat-head { display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; }
+.msc-mates-pill { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 16px; border: 1px solid var(--rule); border-radius: var(--radius-own); background: var(--vellum); }
+.msc-mates-pill .msc-speaker-badge { margin-right: 0; }
+.msc-mates-pill > span + span .msc-speaker-badge { margin-left: -8px; }
+.msc-mates-pill strong { font-size: 15px; }
+.msc-mates-chat-actions { position: absolute; right: 0; top: 50%; display: flex; align-items: center; gap: 4px; transform: translateY(-50%); }
+.msc-mates-chat-more { display: contents; }
+.msc-mates-chat-actions .msc-btn-ghost { min-width: var(--tap); min-height: var(--tap); padding: 0; }
+.msc-mates-pane .msc-teammates { flex: 1 1 auto; width: min(100%, 48rem); }
+.msc-mates-pane .msc-teammates.is-page .msc-teammates-head { justify-content: flex-end; }
+
+.msc-mates-add-form, .msc-mates-editor { width: min(100%, 40rem); margin: 8vh auto 0; }
+.msc-mates-editor { margin-top: 0; overflow-y: auto; }
+.msc-mates-add-form h2, .msc-mates-editor h2 { margin: 0 0 16px; font: 700 22px/1.4 var(--ui); }
+.msc-mates-add-row { display: flex; gap: 8px; }
+.msc-mates-add-row input {
+  flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 12px; border: 1.5px solid var(--edge); border-radius: var(--radius);
+  background: var(--vellum); color: var(--ink); font: inherit; font-size: 16px;
+}
+.msc-mates-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.msc-mates-remove { margin-left: auto; color: var(--zhu); }
+
+/* 单栏断点与 teammates/paneHistory.ts → PAGE_SINGLE_COLUMN_QUERY (max-width: 767px) */
+@media (max-width: 767px) {
+  .msc-mates-page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .msc-mates-list { padding-right: 0; border-right: 0; }
+  .msc-mates-page[data-view="list"] .msc-mates-pane, .msc-mates-page[data-view="pane"] .msc-mates-list { display: none; }
+  /* 单栏：显示出来的那一栏从旁边弹入（从 display:none 变为显示时动画会重播，不需要 JS）。 */
+  .msc-mates-page[data-view="list"] .msc-mates-list { animation: msc-mates-slide-from-left var(--spring-soft-dur) var(--spring-soft) both; }
+  .msc-mates-page[data-view="pane"] .msc-mates-pane { animation: msc-mates-slide-from-right var(--spring-soft-dur) var(--spring-soft) both; }
+  .msc-mates-back {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: var(--tap); padding: 0; border: 0;
+    background: none; color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .msc-mates-back.is-icon { justify-content: center; width: 44px; min-height: 44px; color: var(--ink); }
+  .msc-mates-add-form { margin-top: 16px; }
+}
+/* The app header already names the page on wide screens. */
+@media (min-width: 768px) {
+  .msc-mates-list h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .msc-mates-list { padding-top: 12px; }
+  /* The chat's name pill and its buttons would touch the divider under the app header; the list beside it keeps the same room. */
+  .msc-mates-chat-head { margin-top: 12px; }
+}
+
+/* Section headings in the list: groups, then teammates. */
+.msc-mates-section { margin: 0; color: var(--ink-faint); font: 700 12px/1.4 var(--ui); letter-spacing: .04em; }
+/* The heading with its small "+" at the right end (the click area is 44px, the mark itself small). */
+.msc-mates-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0 10px; }
+.msc-mates-section-add {
+  display: inline-grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; margin-block: -8px; padding: 0; border: 0; border-radius: var(--radius-own);
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+}
+.msc-mates-section-add.is-active { background: var(--notebook); color: var(--ink); }
+@media (hover: hover) { .msc-mates-section-add:hover { background: var(--notebook); color: var(--ink); } }
+.msc-mates-section-add:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }
+/* Why an add did nothing (limit reached), asked for by tapping add: a small panel in the middle, a sheet at the bottom on phones. */
+.msc-mates-limit {
+  position: fixed; z-index: 1; top: 50%; left: 50%; display: grid; gap: 14px; width: min(360px, calc(100vw - 32px)); padding: 18px;
+  transform: translate(-50%, -50%); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--vellum); color: var(--ink); pointer-events: auto;
+}
+.msc-mates-limit p { margin: 0; font: 600 15px/1.6 var(--ui); }
+.msc-mates-limit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.msc-mates-limit-layer .msc-action-menu-backdrop { background: var(--scrim); }
+.msc-mates-faces > span:empty { display: none; }
+.msc-mates-group-form { display: grid; gap: 14px; }
+.msc-mates-group-form input[type="text"], .msc-mates-group-form #mate-group-name {
+  min-height: var(--tap); padding: 0 12px; border: 1.5px solid var(--edge); border-radius: var(--radius); background: var(--vellum); color: var(--ink); font: inherit; font-size: 16px;
+}
+.msc-mates-group-members { display: grid; gap: 4px; margin: 0; padding: 12px; border: 1px solid var(--rule); border-radius: var(--radius); }
+.msc-mates-group-members legend { color: var(--ink-soft); padding-inline: 6px; font-weight: 700; }
+.msc-mates-check { display: flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
+.msc-mates-check input { width: 18px; height: 18px; accent-color: var(--ink); }
+.msc-mates-check .msc-speaker-badge { margin-right: 0; }
+/* Learning level: three choices in one row, the hint below. */
+.msc-mates-aptitude { grid-template-columns: 1fr; gap: 6px; margin-bottom: 14px; }
+.msc-mates-aptitude-options { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.msc-mates-aptitude small { color: var(--ink-soft); }
+.msc-mates-tag { margin-right: 6px; color: var(--ink-soft); font-weight: 600; }
+/* Gender when adding a teammate: boy / girl / random in one row. */
+.msc-mates-gender { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 12px 0 0; padding: 0; border: 0; }
+.msc-mates-gender legend { float: left; margin-right: 6px; padding: 0; color: var(--ink-soft); font-size: 14px; }
+.msc-mates-gender small { flex-basis: 100%; color: var(--ink-soft); font-size: 13px; }
+.msc-mates-gender-fixed { margin: 14px 0 0; color: var(--ink-soft); font-size: 14px; }
+@keyframes msc-mates-slide-from-right { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes msc-mates-slide-from-left { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
